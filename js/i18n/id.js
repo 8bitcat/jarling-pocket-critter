@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Tap the glowing button": "Ketuk tombol yang bersinar",
     "Pip": "Pip",
     "Hatches from the glowing egg.": "Menetas dari telur yang bersinar.",
     "Hopling": "Lonci",

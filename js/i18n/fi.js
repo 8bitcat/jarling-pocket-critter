@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Tap the glowing button": "Napauta hehkuvaa nappia",
     "Pip": "Pip",
     "Hatches from the glowing egg.": "Kuoriutuu hehkuvasta munasta.",
     "Hopling": "Hyppeli",

@@ -295,6 +295,7 @@ export default {
     "Keep all 5 hearts on every care day of the second form, and have a streak of 10 days when it transforms.": "Tieni tutti e 5 i cuori in ogni giorno di cure della seconda forma e abbi una serie di 10 giorni quando si trasforma.",
     "The Whole Jar": "Il barattolo intero",
     "Everything at once: the Second Egg, the Form Lantern, the Starter Jar and 3,000 glimmer.": "Tutto insieme: il Secondo uovo, la Lanterna delle forme, il Barattolo iniziale e 3.000 luccichii.",
-    "Best value": "Più conveniente"
+    "Best value": "Più conveniente",
+    "Tap the glowing button": "Tocca il pulsante che brilla"
   }
 };

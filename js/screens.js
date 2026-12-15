@@ -664,15 +664,22 @@ M.guide = (c) => {
   const n = GUIDE.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [target, t, body] = GUIDE[i];
   const done = () => { G.close(); G.st8('guide_klar'); };
   const R = G.screen === 'home' ? G.rects[target] : null;
-  // slöja med en ram runt den riktiga knappen
-  rect(c, 0, 0, V.W, V.H, 'rgba(42,28,30,0.55)');
+  const next = () => { if (i < n - 1) G.guideStep = i + 1; else done(); };
+  // grundregel 1c: allt utom den riktiga knappen tonas ned, och ett tryck på knappen tar nästa steg
+  const veil = 'rgba(42,28,30,0.62)';
+  if (R) {
+    const x0 = R.x - 3, y0 = R.y - 3, x1 = R.x + R.w + 3, y1 = R.y + R.h + 3;
+    rect(c, 0, 0, V.W, y0, veil); rect(c, 0, y1, V.W, V.H - y1, veil);
+    rect(c, 0, y0, x0, y1 - y0, veil); rect(c, x1, y0, V.W - x1, y1 - y0, veil);
+  } else rect(c, 0, 0, V.W, V.H, veil);
   hit(0, 0, V.W, V.H, null, { quiet: true });
+  if (R) hit(R.x - 3, R.y - 3, R.w + 6, R.h + 6, next);
   if (R) {
     const p = Math.floor(G.t * 4) % 2;
     rect(c, R.x - 3 - p, R.y - 3 - p, R.w + 6 + p * 2, 2, '#fff0a0'); rect(c, R.x - 3 - p, R.y + R.h + 1 + p, R.w + 6 + p * 2, 2, '#fff0a0');
     rect(c, R.x - 3 - p, R.y - 3 - p, 2, R.h + 6 + p * 2, '#fff0a0'); rect(c, R.x + R.w + 1 + p, R.y - 3 - p, 2, R.h + 6 + p * 2, '#fff0a0');
   }
-  const w = Math.min(V.cw - 16, 214), h = 112 + Math.max(0, wrap(L(body), w - 16).length - 3) * LINE;
+  const w = Math.min(V.cw - 16, 214), h = 112 + (R ? LINE + 2 : 0) + Math.max(0, wrap(L(body), w - 16).length - 3) * LINE;
   const below = R && R.y + R.h / 2 < V.H / 2;
   const x = Math.round(V.W / 2 - w / 2), y = R ? (below ? Math.min(V.H - V.bot - h - 6, R.y + R.h + 12) : Math.max(V.top + 4, R.y - h - 12)) : Math.round(V.H / 2 - h / 2);
   panel(c, x, y, w, h, 'cream');
@@ -680,11 +687,14 @@ M.guide = (c) => {
   if (R) { const ax = Math.round(Math.max(x + 10, Math.min(x + w - 14, R.x + R.w / 2 - 3))), ay = below ? y - 5 : y + h; for (let k = 0; k < 5; k++) rect(c, ax + k - (below ? 0 : 0), below ? ay + 4 - k : ay + k, 7 - k * 2 > 0 ? 7 - k * 2 : 1, 1, PAL.tra4); }
   text(c, L(t), x + w / 2, y + 6, { align: 'c', color: PAL.red2 });
   para(c, L(body), x + 8, y + 20, w - 16, { color: PAL.ink1 });
+  if (R) text(c, L(['Tap the glowing button', 'Tryck på den lysande knappen']), x + w / 2, y + h - 52, { align: 'c', color: PAL.red2 });
   for (let k = 0; k < n; k++) { const dx = Math.round(x + w / 2 - (n - 1) * 5 + k * 10 - 3); rect(c, dx, y + h - 38, 6, 6, PAL.ink0); rect(c, dx + 1, y + h - 37, 4, 4, k === i ? '#ff9ec4' : PAL.cream2); }
   const bw = (w - 20) / 2, by = y + h - 26;
   if (i > 0) button(c, x + 6, by, bw, 20, L(['Back', 'Tillbaka']), () => { G.guideStep = i - 1; }, { kind: 'cream', noDeco: true });
   else button(c, x + 6, by, bw, 20, L(['Skip', 'Hoppa över']), done, { kind: 'cream', noDeco: true });
-  button(c, x + w - bw - 6, by, bw, 20, i < n - 1 ? L(['Next', 'Nästa']) : L(['Done', 'Klar']), () => { if (i < n - 1) G.guideStep = i + 1; else done(); }, { kind: 'red', noDeco: true });
+  // «Nästa» bara på steg som enbart förklarar (ingen knapp att peka på), annars «Hoppa över»
+  if (!R) button(c, x + w - bw - 6, by, bw, 20, i < n - 1 ? L(['Next', 'Nästa']) : L(['Done', 'Klar']), next, { kind: 'red', noDeco: true });
+  else if (i > 0) button(c, x + w - bw - 6, by, bw, 20, L(['Skip', 'Hoppa över']), done, { kind: 'cream', noDeco: true });
 };
 
 // ---------- fler spel ----------

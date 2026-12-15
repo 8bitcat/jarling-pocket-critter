@@ -295,6 +295,7 @@ export default {
     "Keep all 5 hearts on every care day of the second form, and have a streak of 10 days when it transforms.": "Hold alle 5 hjertene hver omsorgsdag i den andre formen, og ha en rekke på 10 dager når den forvandles.",
     "The Whole Jar": "Hele krukka",
     "Everything at once: the Second Egg, the Form Lantern, the Starter Jar and 3,000 glimmer.": "Alt på én gang: Det andre egget, Formlykta, Startkrukka og 3 000 glimmer.",
-    "Best value": "Best verdi"
+    "Best value": "Best verdi",
+    "Tap the glowing button": "Trykk på den lysende knappen"
   }
 };

@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Tap the glowing button": "Tryk på den lysende knap",
     "Pip": "Pip",
     "Hatches from the glowing egg.": "Klækkes af det lysende æg.",
     "Hopling": "Hoppling",

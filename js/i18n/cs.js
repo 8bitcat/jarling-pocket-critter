@@ -1,5 +1,6 @@
 export default {
   t: {
+    "Tap the glowing button": "Klepni na zářící tlačítko",
     "Pip": "Pip",
     "Hatches from the glowing egg.": "Vylíhne se ze zářícího vejce.",
     "Hopling": "Hopsík",

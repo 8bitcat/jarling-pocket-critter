@@ -295,6 +295,7 @@ export default {
     "Keep all 5 hearts on every care day of the second form, and have a streak of 10 days when it transforms.": "Mantenha os 5 corações em cada dia de cuidados da segunda forma e tenha uma sequência de 10 dias quando ele se transformar.",
     "The Whole Jar": "O pote completo",
     "Everything at once: the Second Egg, the Form Lantern, the Starter Jar and 3,000 glimmer.": "Tudo de uma vez: o Segundo ovo, a Lanterna das formas, o Pote inicial e 3.000 brilhos.",
-    "Best value": "Melhor oferta"
+    "Best value": "Melhor oferta",
+    "Tap the glowing button": "Toque no botão que brilha"
   }
 };

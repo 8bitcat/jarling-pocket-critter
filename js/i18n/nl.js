@@ -295,6 +295,7 @@ export default {
     "Keep all 5 hearts on every care day of the second form, and have a streak of 10 days when it transforms.": "Houd op elke zorgdag van de tweede vorm alle 5 hartjes en heb een reeks van 10 dagen als hij verandert.",
     "The Whole Jar": "De hele pot",
     "Everything at once: the Second Egg, the Form Lantern, the Starter Jar and 3,000 glimmer.": "Alles in één keer: het Tweede ei, de Vormlantaarn, de Startpot en 3000 glinster.",
-    "Best value": "Beste koop"
+    "Best value": "Beste koop",
+    "Tap the glowing button": "Tik op de gloeiende knop"
   }
 };
