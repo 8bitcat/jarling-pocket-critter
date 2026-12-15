@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Bocal d’éclats",
-   "500 éclats pour meubles et nourriture"
-  ],
-  "andraagget": [
-   "Deuxième œuf",
-   "Un 2e bocal avec un œuf et 8 formes"
-  ],
-  "formlyktan": [
-   "Lanterne des formes",
-   "Révèle les formes rares, 3 thèmes rares"
-  ],
-  "startpaket": [
-   "Bocal de départ",
-   "300 éclats, lit champignon, lanterne dorée"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Bocal d’éclats",
+      "500 éclats pour meubles et nourriture"
+    ],
+    "andraagget": [
+      "Deuxième œuf",
+      "Un 2e bocal avec un œuf et 8 formes"
+    ],
+    "formlyktan": [
+      "Lanterne des formes",
+      "Révèle les formes rares, 3 thèmes rares"
+    ],
+    "startpaket": [
+      "Bocal de départ",
+      "300 éclats, lit champignon, lanterne dorée"
+    ],
+    "helaburken": [
+      "Le bocal entier",
+      "Deuxième œuf, lanterne, bocal de départ, 3000 éclats"
+    ]
+  }
 }

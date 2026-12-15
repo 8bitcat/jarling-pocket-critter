@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Barattolo di luccichii",
-   "500 luccichii per mobili e cibo"
-  ],
-  "andraagget": [
-   "Secondo uovo",
-   "Un altro barattolo con uovo e 8 forme"
-  ],
-  "formlyktan": [
-   "Lanterna delle forme",
-   "Svela le forme rare e 3 temi rari"
-  ],
-  "startpaket": [
-   "Barattolo iniziale",
-   "300 luccichii, letto fungo, lanterna d'oro"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Barattolo di luccichii",
+      "500 luccichii per mobili e cibo"
+    ],
+    "andraagget": [
+      "Secondo uovo",
+      "Un altro barattolo con uovo e 8 forme"
+    ],
+    "formlyktan": [
+      "Lanterna delle forme",
+      "Svela le forme rare e 3 temi rari"
+    ],
+    "startpaket": [
+      "Barattolo iniziale",
+      "300 luccichii, letto fungo, lanterna d'oro"
+    ],
+    "helaburken": [
+      "Il barattolo intero",
+      "Secondo uovo, lanterna, barattolo e 3000 luccichii"
+    ]
+  }
 }

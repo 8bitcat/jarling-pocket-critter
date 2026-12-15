@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Glimmerkrukke",
-   "500 glimmer til møbler og mat"
-  ],
-  "andraagget": [
-   "Det andre egget",
-   "En krukke til med et egg og 8 egne former"
-  ],
-  "formlyktan": [
-   "Formlykta",
-   "Viser sjeldne former, 3 sjeldne temaer"
-  ],
-  "startpaket": [
-   "Startkrukka",
-   "300 glimmer, soppseng og gulllykt"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Glimmerkrukke",
+      "500 glimmer til møbler og mat"
+    ],
+    "andraagget": [
+      "Det andre egget",
+      "En krukke til med et egg og 8 egne former"
+    ],
+    "formlyktan": [
+      "Formlykta",
+      "Viser sjeldne former, 3 sjeldne temaer"
+    ],
+    "startpaket": [
+      "Startkrukka",
+      "300 glimmer, soppseng og gulllykt"
+    ],
+    "helaburken": [
+      "Hele krukka",
+      "Det andre egget, Formlykta, Startkrukka, 3000 glimmer"
+    ]
+  }
 }

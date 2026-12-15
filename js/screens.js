@@ -443,6 +443,7 @@ const PTEXT = {
   andraagget: { name: ['Second Egg', 'Andra ägget'], what: ['A second jar with a twilight egg that can become 8 forms of its own. Switch jars with the arrows.', 'En andra burk med ett skymningsägg som kan bli 8 egna former. Byt burk med pilarna.'] },
   formlyktan: { name: ['Form Lantern', 'Formlyktan'], what: ['Shows exactly what every rare form needs, and gives three rare jar themes.', 'Visar exakt vad varje sällsynt form behöver, och ger tre sällsynta burkteman.'] },
   startpaket: { name: ['Starter Jar', 'Startburken'], what: ['300 glimmer, the Mushroom Bed and the Golden Lantern right away.', '300 glimmer, Svampsängen och Guldlyktan direkt.'] },
+  helaburken: { name: ['The Whole Jar', 'Hela burken'], what: ['Everything at once: the Second Egg, the Form Lantern, the Starter Jar and 3,000 glimmer.', 'Allt på en gång: Andra ägget, Formlyktan, Startburken och 3 000 glimmer.'] },
 };
 let busy = false;
 export async function doBuy(k) {
@@ -460,17 +461,21 @@ M.shop = (c, d) => {
   const r = modal(c, 244, 372, L(['Shop', 'Butik']), G.close);
   let y = r.y;
   if (d.pitch) y += para(c, d.pitch, r.x + 2, y, r.w - 4, { color: PAL.red2, align: 'c' }) * LINE + 4;
-  const h = 74, top = y, bot = r.y + r.h - 26;
-  const off = scroll(c, 'shop', r.x, top, r.w, bot - top, ORDER.length * (h + 6) + 34);
+  // Startburken syns bara de 72 timmarna efter erbjudandet (G2), eller när den är köpt
+  const list = ORDER.filter((k) => k !== 'startpaket' || owns(k) || startLeft() > 0);
+  const hOf = (k) => (k === 'helaburken' ? 86 : 74), top = y, bot = r.y + r.h - 26;
+  const off = scroll(c, 'shop', r.x, top, r.w, bot - top, list.reduce((a, k) => a + hOf(k) + 6, 0) + 34);
   y = top - off;
-  for (const k of ORDER) {
-    const mark = d.mark === k, own = owns(k) && PRODUCTS[k].once;
+  for (const k of list) {
+    const h = hOf(k), mark = d.mark === k, own = owns(k) && PRODUCTS[k].once;
     if (y > bot || y + h < top) { y += h + 6; continue; }
     panel(c, r.x, y, r.w - 2, h, mark ? 'brass' : 'cream', false);
     if (mark) { rect(c, r.x - 1, y - 1, r.w, 1, '#ff9ec4'); rect(c, r.x - 1, y + h, r.w, 1, '#ff9ec4'); }
     if (k === 'andraagget') egg(c, r.x + 18, y + 40, { t: G.t, fam: 's' });
     else if (k === 'startpaket') { icon(c, 'gift', r.x + 6, y + 6); icon(c, 'glimmer', r.x + 12, y + 26); }
+    else if (k === 'helaburken') { egg(c, r.x + 14, y + 50, { t: G.t, fam: 's' }); icon(c, 'lantern', r.x + 14, y + 8); icon(c, 'glimmer', r.x + 4, y + 26); }
     else icon(c, PRODUCTS[k].icon, r.x + 10, y + 14);
+    if (PRODUCTS[k].best && !own) { const bt = L(['Best value', 'Bäst värde']), bw = textW(bt) + 8; rect(c, r.x + r.w - bw - 6, y + 3, bw, 11, selout('#e070a0')); rect(c, r.x + r.w - bw - 5, y + 4, bw - 2, 9, '#ff9ec4'); text(c, bt, r.x + r.w - bw - 2, y + 5, { color: PAL.ink0 }); }
     if (k === 'startpaket' && !own) { const left = startLeft(); if (left > 0) text(c, L(['{0} h left', '{0} h kvar'], left), r.x + r.w - 8, y + 6, { align: 'r', color: PAL.red1 }); }
     text(c, productName(k), r.x + 36, y + 6, { color: PAL.red2 });
     para(c, L(PTEXT[k].what), r.x + 36, y + 18, r.w - 44, { color: PAL.ink1 });

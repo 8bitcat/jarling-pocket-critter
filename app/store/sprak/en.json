@@ -1,21 +1,25 @@
 {
- "_info": "Källa (engelska) för köpens texter per språk. Gränser: iap namn<=30 beskrivning<=45. Inga emojier. Jarling 1.0 har inga prestationer, topplistor eller händelser.",
- "iap": {
-  "glimmerburk": [
-   "Glimmer Jar",
-   "500 glimmer for furniture and food"
-  ],
-  "andraagget": [
-   "Second Egg",
-   "A second jar with an egg and 8 new forms"
-  ],
-  "formlyktan": [
-   "Form Lantern",
-   "Shows rare form needs, 3 rare jar themes"
-  ],
-  "startpaket": [
-   "Starter Jar",
-   "300 glimmer, Mushroom Bed, Golden Lantern"
-  ]
- }
+  "_info": "Källa (engelska) för köpens texter per språk. Gränser: iap namn<=30 beskrivning<=45. Inga emojier. Jarling 1.0 har inga prestationer, topplistor eller händelser.",
+  "iap": {
+    "glimmerburk": [
+      "Glimmer Jar",
+      "500 glimmer for furniture and food"
+    ],
+    "andraagget": [
+      "Second Egg",
+      "A second jar with an egg and 8 new forms"
+    ],
+    "formlyktan": [
+      "Form Lantern",
+      "Shows rare form needs, 3 rare jar themes"
+    ],
+    "startpaket": [
+      "Starter Jar",
+      "300 glimmer, Mushroom Bed, Golden Lantern"
+    ],
+    "helaburken": [
+      "The Whole Jar",
+      "Second Egg, Form Lantern, Starter Jar, 3000 glimmer"
+    ]
+  }
 }

@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Glinsterpot",
-   "500 glinster voor meubels en eten"
-  ],
-  "andraagget": [
-   "Tweede ei",
-   "Een tweede pot met een ei en 8 vormen"
-  ],
-  "formlyktan": [
-   "Vormlantaarn",
-   "Toont zeldzame vormen, 3 zeldzame thema's"
-  ],
-  "startpaket": [
-   "Startpot",
-   "300 glinster, paddenstoelbed, gouden lamp"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Glinsterpot",
+      "500 glinster voor meubels en eten"
+    ],
+    "andraagget": [
+      "Tweede ei",
+      "Een tweede pot met een ei en 8 vormen"
+    ],
+    "formlyktan": [
+      "Vormlantaarn",
+      "Toont zeldzame vormen, 3 zeldzame thema's"
+    ],
+    "startpaket": [
+      "Startpot",
+      "300 glinster, paddenstoelbed, gouden lamp"
+    ],
+    "helaburken": [
+      "De hele pot",
+      "Tweede ei, Vormlantaarn, Startpot, 3000 glinster"
+    ]
+  }
 }

@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Parıltı Kavanozu",
-   "Mobilya ve yiyecek için 500 parıltı"
-  ],
-  "andraagget": [
-   "İkinci Yumurta",
-   "Yumurtalı ikinci kavanoz, 8 yeni form"
-  ],
-  "formlyktan": [
-   "Form Feneri",
-   "Nadir formları gösterir, 3 nadir tema"
-  ],
-  "startpaket": [
-   "Başlangıç Kavanozu",
-   "300 parıltı, mantar yatak, altın fener"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Parıltı Kavanozu",
+      "Mobilya ve yiyecek için 500 parıltı"
+    ],
+    "andraagget": [
+      "İkinci Yumurta",
+      "Yumurtalı ikinci kavanoz, 8 yeni form"
+    ],
+    "formlyktan": [
+      "Form Feneri",
+      "Nadir formları gösterir, 3 nadir tema"
+    ],
+    "startpaket": [
+      "Başlangıç Kavanozu",
+      "300 parıltı, mantar yatak, altın fener"
+    ],
+    "helaburken": [
+      "Bütün Kavanoz",
+      "İkinci Yumurta, fener, başlangıç seti, 3000 parıltı"
+    ]
+  }
 }

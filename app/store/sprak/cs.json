@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Sklenice třpytu",
-   "500 třpytu na nábytek a jídlo"
-  ],
-  "andraagget": [
-   "Druhé vejce",
-   "Druhá sklenice s vejcem a 8 novými podobami"
-  ],
-  "formlyktan": [
-   "Lucerna podob",
-   "Ukáže vzácné podoby a 3 vzácná témata"
-  ],
-  "startpaket": [
-   "Startovní sklenice",
-   "300 třpytu, houbová postel, zlatá lucerna"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Sklenice třpytu",
+      "500 třpytu na nábytek a jídlo"
+    ],
+    "andraagget": [
+      "Druhé vejce",
+      "Druhá sklenice s vejcem a 8 novými podobami"
+    ],
+    "formlyktan": [
+      "Lucerna podob",
+      "Ukáže vzácné podoby a 3 vzácná témata"
+    ],
+    "startpaket": [
+      "Startovní sklenice",
+      "300 třpytu, houbová postel, zlatá lucerna"
+    ],
+    "helaburken": [
+      "Celá sklenice",
+      "Druhé vejce, lucerna, startovní sklenice, 3000 třpytu"
+    ]
+  }
 }

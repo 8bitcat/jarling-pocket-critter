@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Tarro de destellos",
-   "500 destellos para muebles y comida"
-  ],
-  "andraagget": [
-   "Segundo huevo",
-   "Otro tarro con un huevo y 8 formas nuevas"
-  ],
-  "formlyktan": [
-   "Farol de formas",
-   "Revela formas raras y 3 temas raros"
-  ],
-  "startpaket": [
-   "Tarro inicial",
-   "300 destellos, cama seta y farol dorado"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Tarro de destellos",
+      "500 destellos para muebles y comida"
+    ],
+    "andraagget": [
+      "Segundo huevo",
+      "Otro tarro con un huevo y 8 formas nuevas"
+    ],
+    "formlyktan": [
+      "Farol de formas",
+      "Revela formas raras y 3 temas raros"
+    ],
+    "startpaket": [
+      "Tarro inicial",
+      "300 destellos, cama seta y farol dorado"
+    ],
+    "helaburken": [
+      "El tarro completo",
+      "Segundo huevo, farol, tarro inicial y 3000 destellos"
+    ]
+  }
 }

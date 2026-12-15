@@ -59,12 +59,12 @@ export function mossLeft() { if (S.food.d !== today()) { S.food = { d: today(), 
 export function takeMoss() { if (mossLeft() <= 0) return false; S.food.mossa = (S.food.mossa | 0) + 1; persist(); return true; }
 
 // ---------- möbler och teman ----------
-export const ownsFurn = (id) => !!S.furn[id] || (id === 'guldlykta' && !!kop.own.startpaket) || (id === 'svampsang' && !!kop.own.startpaket);
+export const ownsFurn = (id) => !!S.furn[id] || ((id === 'guldlykta' || id === 'svampsang') && owns('startpaket'));
 export function buyFurn(id) {
   const f = FURN.find((x) => x.id === id); if (!f || ownsFurn(id) || f.only || S.glimmer < f.cost) return false;
   S.glimmer -= f.cost; S.furn[id] = 1; persist(); return true;
 }
-export const ownsTheme = (id) => !!S.themes[id] || (['stjarnnatt', 'korall', 'guldglas'].includes(id) && !!kop.own.formlyktan);
+export const ownsTheme = (id) => !!S.themes[id] || (['stjarnnatt', 'korall', 'guldglas'].includes(id) && owns('formlyktan'));
 
 // ---------- sviten (dagar i rad med minst en omsorgsdag). Förlåtande: ett frysskydd i veckan ----------
 export function streakNow() {
@@ -112,16 +112,19 @@ export const PRODUCTS = {
   andraagget: { once: true, usd: '$4.99', icon: 'egg' },
   formlyktan: { once: true, usd: '$3.99', icon: 'lantern' },
   startpaket: { once: true, usd: '$0.99', icon: 'gift' },
+  // «Allt» (SPELMENYER, G3): Andra ägget + Formlyktan + Startburken + 3 000 glimmer, värt ~$22
+  helaburken: { once: true, usd: '$19.99', icon: 'jar', best: true, ingar: ['andraagget', 'formlyktan', 'startpaket'] },
 };
-export const ORDER = ['startpaket', 'glimmerburk', 'formlyktan', 'andraagget'];
+export const ORDER = ['helaburken', 'startpaket', 'glimmerburk', 'formlyktan', 'andraagget'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
-export const owns = (k) => !!kop.own[k];
+export const owns = (k) => !!kop.own[k] || (k !== 'helaburken' && !!kop.own.helaburken && PRODUCTS.helaburken.ingar.includes(k));
 export function grantProduct(k) {
   const p = PRODUCTS[k];
   if (!p) return false;
   if (p.once && kop.own[k]) return false;
+  if (k === 'helaburken') { if (!S.seen.helaGlimmer) { S.seen.helaGlimmer = 1; S.glimmer += 3000; } if (!S.seen.startGlimmer) { S.seen.startGlimmer = 1; S.glimmer += 300; } if (S.jars.length < 2) S.jars.push(freshJar('s')); }
   if (p.once) kop.own[k] = true;
   if (k === 'glimmerburk') S.glimmer += 500;
   if (k === 'startpaket' && !S.seen.startGlimmer) { S.seen.startGlimmer = 1; S.glimmer += 300; }

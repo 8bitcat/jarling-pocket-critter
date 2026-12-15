@@ -19,8 +19,19 @@ const r = await pg.evaluate(async () => {
   o.jars0 = St.S.jars.length; await Sc.doBuy('andraagget'); o.jars1 = St.S.jars.length; o.fam = St.S.jars[1]?.fam; o.egg = St.S.jars[1]?.stage;
   await Sc.doBuy('andraagget'); o.jars2 = St.S.jars.length;
   o.tema0 = St.ownsTheme('stjarnnatt'); await Sc.doBuy('formlyktan'); o.tema1 = St.ownsTheme('stjarnnatt') && St.ownsTheme('korall') && St.ownsTheme('guldglas'); o.lykta = St.owns('formlyktan');
+  // Hela burken på en ny spelare
+  localStorage.clear();
   return o;
 });
+const h = await pg.evaluate(async () => { location.reload(); return 1; }).catch(() => 1);
+await pg.waitForFunction(() => window.__jl?.ready);
+const r2 = await pg.evaluate(async () => {
+  const Sc = await import('/js/screens.js'), St = await import('/js/state.js');
+  const g0 = St.S.glimmer; await Sc.doBuy('helaburken');
+  return { g: St.S.glimmer - g0, jars: St.S.jars.length, agg: St.owns('andraagget'), lykta: St.owns('formlyktan'), start: St.owns('startpaket'), tema: St.ownsTheme('korall'), furn: St.ownsFurn('guldlykta'), igen: await (await import('/js/shop.js')).buy('andraagget') };
+});
+console.log(r2);
+kolla(r2.g === 3300 && r2.jars === 2 && r2.agg && r2.lykta && r2.start && r2.tema && r2.furn && r2.igen === 'owned', 'Hela burken ger allt: 3 300 glimmer, andra burken, lyktan, temana, möblerna; Andra ägget räknas som ägt');
 console.log(r);
 kolla(r.glim === 500 && r.glim2 === 1000, 'Glimmerburk ger 500 varje gång');
 kolla(r.start === 300 && r.startFurn && r.start2 === 0, 'Startburken ger 300 + Svampsäng + Guldlykta, en gång');

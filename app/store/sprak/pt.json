@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Pote de brilhos",
-   "500 brilhos para móveis e comida"
-  ],
-  "andraagget": [
-   "Segundo ovo",
-   "Outro pote com um ovo e 8 formas novas"
-  ],
-  "formlyktan": [
-   "Lanterna das formas",
-   "Revela formas raras e 3 temas raros"
-  ],
-  "startpaket": [
-   "Pote inicial",
-   "300 brilhos, cama-cogumelo, lanterna dourada"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Pote de brilhos",
+      "500 brilhos para móveis e comida"
+    ],
+    "andraagget": [
+      "Segundo ovo",
+      "Outro pote com um ovo e 8 formas novas"
+    ],
+    "formlyktan": [
+      "Lanterna das formas",
+      "Revela formas raras e 3 temas raros"
+    ],
+    "startpaket": [
+      "Pote inicial",
+      "300 brilhos, cama-cogumelo, lanterna dourada"
+    ],
+    "helaburken": [
+      "O pote completo",
+      "Segundo ovo, lanterna, pote inicial, 3000 brilhos"
+    ]
+  }
 }

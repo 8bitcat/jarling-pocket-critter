@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Toples Kilau",
-   "500 kilau untuk perabot dan makanan"
-  ],
-  "andraagget": [
-   "Telur Kedua",
-   "Toples kedua berisi telur dan 8 wujud"
-  ],
-  "formlyktan": [
-   "Lentera Wujud",
-   "Menunjukkan wujud langka, 3 tema langka"
-  ],
-  "startpaket": [
-   "Toples Pemula",
-   "300 kilau, ranjang jamur, lentera emas"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Toples Kilau",
+      "500 kilau untuk perabot dan makanan"
+    ],
+    "andraagget": [
+      "Telur Kedua",
+      "Toples kedua berisi telur dan 8 wujud"
+    ],
+    "formlyktan": [
+      "Lentera Wujud",
+      "Menunjukkan wujud langka, 3 tema langka"
+    ],
+    "startpaket": [
+      "Toples Pemula",
+      "300 kilau, ranjang jamur, lentera emas"
+    ],
+    "helaburken": [
+      "Toples Lengkap",
+      "Telur Kedua, Lentera Wujud, Toples Pemula, 3000 kilau"
+    ]
+  }
 }

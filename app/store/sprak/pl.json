@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Słoik blasku",
-   "500 blasku na meble i jedzenie"
-  ],
-  "andraagget": [
-   "Drugie jajo",
-   "Drugi słoik z jajem i 8 nowymi formami"
-  ],
-  "formlyktan": [
-   "Latarnia form",
-   "Pokazuje rzadkie formy, 3 rzadkie motywy"
-  ],
-  "startpaket": [
-   "Słoik startowy",
-   "300 blasku, łóżko-grzyb, złota latarnia"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Słoik blasku",
+      "500 blasku na meble i jedzenie"
+    ],
+    "andraagget": [
+      "Drugie jajo",
+      "Drugi słoik z jajem i 8 nowymi formami"
+    ],
+    "formlyktan": [
+      "Latarnia form",
+      "Pokazuje rzadkie formy, 3 rzadkie motywy"
+    ],
+    "startpaket": [
+      "Słoik startowy",
+      "300 blasku, łóżko-grzyb, złota latarnia"
+    ],
+    "helaburken": [
+      "Cały słoik",
+      "Drugie jajo, latarnia, słoik startowy, 3000 blasku"
+    ]
+  }
 }

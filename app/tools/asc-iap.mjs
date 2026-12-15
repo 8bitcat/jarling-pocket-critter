@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847475800';   // Jarling: Pocket Critter
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone JPEG 1242×2208 – görs av spelsessionen
-const REVIEW = "The shop opens with the Shop button in the bottom row of the jar screen and lists all four purchases. Glimmer Jar (consumable): 500 glimmer, the in-game currency for furniture and food; offered at the earliest on day 2 in the furniture shop when an item costs a little more than the player has. Second Egg (non-consumable): a second jar with a new egg that hatches into a second Jarling with 8 forms of its own; offered in the form book after the first transformation. Form Lantern (non-consumable): shows exactly what each rare form needs and unlocks 3 rare jar themes; offered in the form book after looking at a locked form. Starter Jar (non-consumable): 300 glimmer, the Mushroom Bed and the Golden Lantern right away. No purchase is shown during the first session. The Jarling can never die or run away, and all 24 forms can be reached without paying. Restore Purchases is in the shop and in Settings.";
+const REVIEW = "The shop opens with the Shop button in the bottom row of the jar screen and lists the purchases. The Whole Jar (non-consumable): everything at once, i.e. the Second Egg, the Form Lantern, the Starter Jar and 3,000 glimmer; listed first in the shop. Glimmer Jar (consumable): 500 glimmer, the in-game currency for furniture and food; offered at the earliest on day 2 in the furniture shop when an item costs a little more than the player has. Second Egg (non-consumable): a second jar with a new egg that hatches into a second Jarling with 8 forms of its own; offered in the form book after the first transformation. Form Lantern (non-consumable): shows exactly what each rare form needs and unlocks 3 rare jar themes; offered in the form book after looking at a locked form. Starter Jar (non-consumable): 300 glimmer, the Mushroom Bed and the Golden Lantern right away; offered once from the third session after the first transformation and shown in the shop for 72 hours (to review it right away, buy The Whole Jar, which includes it). No purchase is shown during the first session. The Jarling can never die or run away, and all 24 forms can be reached without paying. Restore Purchases is in the shop and in Settings.";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -53,6 +53,9 @@ const PRODUKTER = [
     'en-US': ['Form Lantern', 'Shows rare form needs, 3 rare jar themes'], sv: ['Formlyktan', 'Visar vägen till sällsynta former, 3 teman'] } },
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', kr: 12, loc: {
     'en-US': ['Starter Jar', '300 glimmer, Mushroom Bed, Golden Lantern'], sv: ['Startburken', '300 glimmer, svampsäng och guldlykta'] } },
+  // «Allt» (grundregel G3, 15 dec): Andra ägget + Formlyktan + Startburken + 3 000 glimmer. 199 kr ≈ $19.99 (kollas med lista)
+  { sku: PFX + 'helaburken', typ: 'NON_CONSUMABLE', kr: 199, loc: {
+    'en-US': ['The Whole Jar', 'Second Egg, Form Lantern, Starter Jar, 3000 glimmer'], sv: ['Hela burken', 'Andra ägget, Formlyktan, Startburken, 3000 glimmer'] } },
 ];
 // de 13 övriga språken ur app/store/sprak/<id>.json (iap: { glimmerburk: [namn, beskrivning], … })
 const BUTIK = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };

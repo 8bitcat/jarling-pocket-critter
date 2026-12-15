@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Glimmerkrukke",
-   "500 glimmer til møbler og mad"
-  ],
-  "andraagget": [
-   "Det andet æg",
-   "En krukke mere med et æg og 8 egne former"
-  ],
-  "formlyktan": [
-   "Formlygten",
-   "Viser sjældne former, 3 sjældne temaer"
-  ],
-  "startpaket": [
-   "Startkrukken",
-   "300 glimmer, svampeseng og guldlygte"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Glimmerkrukke",
+      "500 glimmer til møbler og mad"
+    ],
+    "andraagget": [
+      "Det andet æg",
+      "En krukke mere med et æg og 8 egne former"
+    ],
+    "formlyktan": [
+      "Formlygten",
+      "Viser sjældne former, 3 sjældne temaer"
+    ],
+    "startpaket": [
+      "Startkrukken",
+      "300 glimmer, svampeseng og guldlygte"
+    ],
+    "helaburken": [
+      "Hele krukken",
+      "Det andet æg, Formlygten, Startkrukken, 3000 glimmer"
+    ]
+  }
 }

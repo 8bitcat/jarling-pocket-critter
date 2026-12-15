@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Glimmerglas",
-   "500 Glimmer für Möbel und Futter"
-  ],
-  "andraagget": [
-   "Zweites Ei",
-   "Ein zweites Glas mit Ei und 8 neuen Formen"
-  ],
-  "formlyktan": [
-   "Formlaterne",
-   "Zeigt seltene Formen, 3 seltene Glasthemen"
-  ],
-  "startpaket": [
-   "Startglas",
-   "300 Glimmer, Pilzbett und Goldlaterne"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Glimmerglas",
+      "500 Glimmer für Möbel und Futter"
+    ],
+    "andraagget": [
+      "Zweites Ei",
+      "Ein zweites Glas mit Ei und 8 neuen Formen"
+    ],
+    "formlyktan": [
+      "Formlaterne",
+      "Zeigt seltene Formen, 3 seltene Glasthemen"
+    ],
+    "startpaket": [
+      "Startglas",
+      "300 Glimmer, Pilzbett und Goldlaterne"
+    ],
+    "helaburken": [
+      "Das ganze Glas",
+      "Zweites Ei, Formlaterne, Startglas, 3000 Glimmer"
+    ]
+  }
 }

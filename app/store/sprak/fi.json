@@ -1,20 +1,24 @@
 {
- "iap": {
-  "glimmerburk": [
-   "Kimallepurkki",
-   "500 kimallusta huonekaluihin ja ruokaan"
-  ],
-  "andraagget": [
-   "Toinen muna",
-   "Toinen purkki, muna ja 8 omaa muotoa"
-  ],
-  "formlyktan": [
-   "Muotolyhty",
-   "Näyttää harvinaiset muodot, 3 teemaa"
-  ],
-  "startpaket": [
-   "Aloituspurkki",
-   "300 kimallusta, sienisänky, kultalyhty"
-  ]
- }
+  "iap": {
+    "glimmerburk": [
+      "Kimallepurkki",
+      "500 kimallusta huonekaluihin ja ruokaan"
+    ],
+    "andraagget": [
+      "Toinen muna",
+      "Toinen purkki, muna ja 8 omaa muotoa"
+    ],
+    "formlyktan": [
+      "Muotolyhty",
+      "Näyttää harvinaiset muodot, 3 teemaa"
+    ],
+    "startpaket": [
+      "Aloituspurkki",
+      "300 kimallusta, sienisänky, kultalyhty"
+    ],
+    "helaburken": [
+      "Koko purkki",
+      "Toinen muna, lyhty, aloituspurkki, 3000 kimallusta"
+    ]
+  }
 }
