@@ -301,8 +301,8 @@ M.formbok = (c) => {
     para(c, L(['The Second Egg gives you a second jar with a twilight egg. It can become 8 forms of its own.', 'Andra ägget ger dig en andra burk med ett skymningsägg. Det kan bli 8 egna former.']), r.x + 2, y + 4, r.w - 4, { align: 'c', color: PAL.ink3 });
     y += 40;
   }
-  // rutnätet: fyra i bredd
-  const per = 4, cw = Math.floor((r.w - 2 - (per - 1) * 3) / per), ch = 48, sel = G.fbSel;
+  // rutnätet: tre i bredd (formernas namn ryms på alla språk)
+  const per = 3, cw = Math.floor((r.w - 2 - (per - 1) * 3) / per), ch = 52, sel = G.fbSel;
   const rows = Math.ceil(list.length / per), gridH = rows * (ch + 3);
   const detailH = sel ? 92 : 0, bottom = r.y + r.h - detailH - 2;
   const off = scroll(c, 'formbok' + tab, r.x, y, r.w, bottom - y, gridH + 4);
@@ -315,7 +315,7 @@ M.formbok = (c) => {
     c.save(); c.beginPath(); c.rect(x + 1, yy + 1, cw - 2, ch - 12); c.clip();
     if (have) creature(c, f.id, x + cw / 2, yy + ch - 14, { t: G.t + i, noGlow: true }); else silhouette(c, f.id, x + cw / 2, yy + ch - 14, mix('#8a8278', '#d8c8ac', 0.3));
     c.restore();
-    text(c, have ? formName(f.id) : '???', x + cw / 2, yy + ch - 10, { align: 'c', color: have ? PAL.ink1 : PAL.st4 });
+    text(c, have ? fit(formName(f.id), cw - 2) : '???', x + cw / 2, yy + ch - 10, { align: 'c', color: have ? PAL.ink1 : PAL.st4 });
     hit(x, yy, cw, ch, () => {
       G.fbSel = f.id; play('klick');
       if (f.rare && !have && !owns('formlyktan') && !S.seen.offerLykta && S.sessions >= 2) { S.seen.offerLykta = 1; persist(); G.st8('erbjudande_visat_formlyktan'); setTimeout(() => G.show('shop', { mark: 'formlyktan', pitch: L(['Curious? The Form Lantern shows exactly what every rare form needs, and gives three rare jar themes.', 'Nyfiken? Formlyktan visar exakt vad varje sällsynt form behöver, och ger tre sällsynta burkteman.']) }), 400); }

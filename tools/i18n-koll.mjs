@@ -30,12 +30,10 @@ const ph = (s) => (String(s).match(/\{\d\}/g) || []).sort().join('') + '|' + (St
 globalThis.document ??= { createElement: () => ({ getContext: () => ({ fillRect() {} }) }) };
 const { textW } = await import(pathToFileURL(path.join(ROOT, 'js/font.js')).href);
 const D = await import(pathToFileURL(path.join(ROOT, 'js/data.js')).href);
-const BREDD = { NEW: 26, 'Skip guide': 60, Mystery: 47, Workshop: 46, Map: 46, Daily: 46, Shop: 46, Companions: 200, None: 44 };
-for (const q of D.QUESTS) BREDD[q.t[0]] = 150;                         // uppdragen: texten med siffran, plumen till höger
-for (const l of Object.values(D.LOOKS)) BREDD[l.short[0]] = 64;        // drakrutorna i ateljén (3 per rad)
-for (const a of D.ACH) BREDD[a.name[0]] = 170;                          // prestationens namn (beskrivningen radbryts)
-for (const k of ['Best today: {0} m', 'Not climbed yet today']) BREDD[k] = 160;
-const PETORD = Object.values(D.PETS).map((p) => p.name[0]);            // följeslagarna: sista ordet i rutan (4 per rad)
+// Jarling: knapparna i de två raderna (~55 px), flikarna, märket i butiken och formernas namn i formboken (4 per rad)
+const BREDD = { Feed: 54, Play: 54, Clean: 54, Sleep: 54, Wake: 54, Forms: 54, Furniture: 54, Friends: 54, Shop: 54, 'Best value': 90, Skip: 90, Back: 90, Next: 90, Done: 90, Visit: 48 };
+for (const f of D.FORMS) BREDD[f.name[0]] = 64;
+const PETORD = [];
 const MATT = (s) => textW(String(s).replace(/\{\d\}/g, '888'));
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ALLA;
 let fel = 0, varn = 0;
@@ -66,6 +64,7 @@ for (const id of ids) {
     const MD = fs.readFileSync(mf, 'utf8').replace(/\r\n/g, '\n');
     for (const [rub, max] of [['Name', 30], ['Subtitle', 30], ['Promotional Text', 170], ['Description', 4000], ['Keywords', 100], ["What's New", 4000]]) {
       const m = MD.match(new RegExp(`\\*\\*${rub}\\*\\*[^\\n]*\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``));
+      if (!m && rub === "What's New") continue;   // 1.0 har inga nyheter (App Store tar inte emot dem för första versionen)
       if (!m) { F(id, `**${rub}** saknas i appstore-${id}.md`); continue; }
       const t = m[1].trim();
       if (t.length > max) F(id, `${rub} ${t.length}/${max}`);
@@ -79,10 +78,10 @@ for (const id of ids) {
   else {
     const S = JSON.parse(fs.readFileSync(sf, 'utf8'));
     for (const [k] of Object.entries(KALLA.iap)) { const [n, d] = S.iap?.[k] || []; if (!n || !d) F(id, `iap ${k} saknas`); else { if (n.length > 30) F(id, `iap ${k} namn ${n.length}/30`); if (d.length > 45) F(id, `iap ${k} beskrivning ${d.length}/45 «${d}»`); } }
-    for (const [k] of Object.entries(KALLA.ach)) { const [n, f, e] = S.ach?.[k] || []; if (!n || !f || !e) F(id, `ach ${k} saknas`); else { if (n.length > 30) F(id, `ach ${k} namn ${n.length}/30`); if (f.length > 200 || e.length > 200) F(id, `ach ${k} text över 200`); } }
-    for (const [k] of Object.entries(KALLA.tavlor)) { const t = S.tavlor?.[k]; if (!t || t.length !== 3 || !t[0]) F(id, `tavla ${k} saknas`); else if (t[0].length > 30) F(id, `tavla ${k} namn ${t[0].length}/30`); }
+    for (const [k] of Object.entries(KALLA.ach || {})) { const [n, f, e] = S.ach?.[k] || []; if (!n || !f || !e) F(id, `ach ${k} saknas`); else { if (n.length > 30) F(id, `ach ${k} namn ${n.length}/30`); if (f.length > 200 || e.length > 200) F(id, `ach ${k} text över 200`); } }
+    for (const [k] of Object.entries(KALLA.tavlor || {})) { const t = S.tavlor?.[k]; if (!t || t.length !== 3 || !t[0]) F(id, `tavla ${k} saknas`); else if (t[0].length > 30) F(id, `tavla ${k} namn ${t[0].length}/30`); }
     const [en_, ek, el] = S.event || [];
-    if (!en_ || !ek || !el) F(id, 'event saknas'); else { if ([...en_].length > 30) F(id, `event namn ${[...en_].length}/30`); if ([...ek].length > 50) F(id, `event kort ${[...ek].length}/50`); if ([...el].length > 120) F(id, `event lång ${[...el].length}/120`); }
+    if (!KALLA.event) { /* ingen händelse i 1.0 */ } else if (!en_ || !ek || !el) F(id, 'event saknas'); else { if ([...en_].length > 30) F(id, `event namn ${[...en_].length}/30`); if ([...ek].length > 50) F(id, `event kort ${[...ek].length}/50`); if ([...el].length > 120) F(id, `event lång ${[...el].length}/120`); }
     if (/\p{Extended_Pictographic}/u.test(JSON.stringify(S))) F(id, 'emojier i sprak-json');
   }
 }
