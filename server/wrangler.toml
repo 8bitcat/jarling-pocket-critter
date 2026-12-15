@@ -1,20 +1,22 @@
-# Kitebell Tower – servern: kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push.
+# Jarling: Pocket Critter – servern: kompisar via sexsiffrig kod, burkbilder, presenter med push och kom tillbaka-push.
 # Gratisnivån: Worker + en SQLite-Durable Object med ett alarm (ingen cron).
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
 # Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
-name = "kitebell"
+name = "jarling"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
 workers_dev = true
-routes = [{ pattern = "kitebell.8bitcat.io", custom_domain = true }]
+routes = [{ pattern = "jarling.8bitcat.io", custom_domain = true }]
 
 [vars]
 TEAM_ID = "GYTVJ3CTBJ"
-TOPIC = "io.eightbitcat.kitebelltower"
+TOPIC = "io.eightbitcat.jarling"
 APNS_KEY_ID = "LSUKCX663J"
 
-# kom tillbaka-push: hubbens eget alarm var 20:e minut (inga cron-triggers kvar på gratisnivån, 2026-12-14)
+# kom tillbaka-push: hubbens eget alarm var 20:e minut (kontots fem gratis cron-triggers är slut sedan 2026-12-13)
 # högst 40 notiser per varv (gratisnivåns gräns för utgående anrop)
+[triggers]
+crons = []
 
 [[durable_objects.bindings]]
 name = "HUB"
