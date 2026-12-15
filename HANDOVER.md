@@ -11,10 +11,12 @@
 ## Nästa steg (när 1.0 är godkänd)
 1. **Självuppdatering 1.0.1** (redan committad, inte släppt): guiden enligt grundregel 1c (5916a4d) – trycket på den
    lysande knappen tar nästa steg, resten tonas ned. Prov: `node tools/guideprov.mjs sv` (ALLA OK).
-2. **AI-ljud**: jobbet job-000120 (gpu:46) väntade på grafikkortet 09:13. Kedjan: `D:/GamesProjects/ai-ljud/jl_kedja.sh`,
-   sedan `venv-ace/Scripts/python.exe jl_valj.py auto` (logg ut-jl-kedja.log / ut-jl-valj.log). Dör sessionen innan:
-   kör om med `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor gpu:46 --utan-heavy -- bash /d/GamesProjects/ai-ljud/jl_kedja.sh`.
-   Uppdatera audio/KALLOR.md.
+2. **AI-ljud**: jobbet job-000120 (gpu:46) körs **fristående** sedan 15 dec 09:14 (node-PID 113188, startad med
+   PowerShell Start-Process, överlever att fönstret stängs) och väntar på grafikkortet:
+   `jobb.mjs kor job-000120 --utan-heavy --vakta ai-ljud/ut-jl --vakta ai-ljud/ut-jl-kedja.log -- "C:\Program Files\Git\bin\bash.exe" D:/GamesProjects/ai-ljud/jl_fristaende.sh`.
+   Skriptet kör `jl_kedja.sh` och sedan `jl_valj.py auto`. Loggar i D:/GamesProjects/ai-ljud: ut-jl-jobb.log (köläget),
+   ut-jl-kedja.log, ut-jl-valj.log. Jobbet blir klart eller fel av sig självt, och tornet väcker sessionen.
+   Kopiera sedan de valda ljuden till spelet och uppdatera audio/KALLOR.md.
 3. Provkör `node tools/rok.mjs sv`, `node tools/guideprov.mjs sv`, `node tools/utan-nat.mjs`, och släpp:
    `node tools/slapp.mjs 1.0.1 "Ny guide och nya ljud"`.
 
