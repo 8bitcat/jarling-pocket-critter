@@ -6,7 +6,7 @@ const pg = await br.newPage({ viewport: { width: 393, height: 852 } });
 const sant = [], errs = [];
 pg.on('pageerror', (e) => errs.push(e.message));
 await pg.route('**/stats.8bitcat.io/**', (r) => { sant.push(r.request().postData() || r.request().url()); r.fulfill({ status: 204, body: '' }); });
-await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"123456","vanner":[]}' }));
+await pg.route('**/jarling.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"123456","vanner":[]}' }));
 await pg.addInitScript(() => { Object.defineProperty(navigator, 'webdriver', { get: () => false }); });
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=en&testkop=1&stats8=1`);
 await pg.waitForFunction(() => window.__qm?.ready, null, { timeout: 20000 });

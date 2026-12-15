@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Lägger upp Kitebell Tower som SwiftPM-projekt för xtool i WSL
+# Lägger upp Jarling som SwiftPM-projekt för xtool i WSL
 # (~/xt/<APPNAMN>, se variant.sh). Mallen är ios-linux/mall/ (@BUNDLE@, @APPNAMN@ … byts här).
 # Före: på Windows i repot  cd app && npm ci && node build.mjs && npx cap sync ios
 # (bygg.sh gör allt i ordning).
-#   bash ios-linux/forbered.sh <version> <byggnummer> [kitebell]      (t.ex. 1.0 1)
+#   bash ios-linux/forbered.sh <version> <byggnummer> [jarling]      (t.ex. 1.0 1)
 set -euo pipefail
 VERSION=${1:?version}
 BUILD=${2:?byggnummer}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-kitebell}"
+. "$HAR/variant.sh" "${3:-jarling}"
 REPO=$(cd "$HAR/.." && pwd)
 APP="$REPO/app"
 UT="${UT:-$HOME/xt/$APPNAMN}"
@@ -36,7 +36,7 @@ tr -d '\r' < "$IOS/AppDelegate.swift" | sed -e 's/^@UIApplicationMain/@main/' \
 grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
 cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
-# appens egna tillägg (1.1: Game Center) ligger bredvid AppDelegate och registreras i packageClassList nedan
+# appens egna tillägg (inga i Jarling 1.0) ligger bredvid AppDelegate och registreras i packageClassList nedan
 for f in "$IOS"/*Plugin.swift; do [ -f "$f" ] && tr -d '\r' < "$f" > "$UT/Sources/$APPNAMN/$(basename "$f")"; done
 
 mkdir -p "$UT/plugins"

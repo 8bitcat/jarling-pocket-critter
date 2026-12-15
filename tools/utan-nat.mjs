@@ -10,12 +10,12 @@ pg.on('pageerror', (e) => errs.push(e.message));
 await pg.route((u) => !u.href.startsWith(`http://127.0.0.1:${PORT}/`), (r) => r.abort('internetdisconnected'));
 const t0 = Date.now();
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=en`);
-await pg.waitForFunction(() => window.__kb?.ready, null, { timeout: 15000 });
+await pg.waitForFunction(() => window.__jl?.ready, null, { timeout: 15000 });
 const ms = Date.now() - t0;
-for (const m of ['friends', 'shop', 'more', 'dagens']) { await pg.evaluate((k) => { const G = window.__kb.G; G.queue = []; G.modal = k; G.mdata = {}; }, m); await pg.waitForTimeout(1200); }
-await pg.evaluate(() => { const k = window.__kb; k.G.modal = null; k.startClimb(0); });
+for (const m of ['friends', 'shop', 'more', 'dagens']) { await pg.evaluate((k) => { const G = window.__jl.G; G.queue = []; G.modal = k; G.mdata = {}; }, m); await pg.waitForTimeout(1200); }
+await pg.evaluate(() => { const k = window.__jl; k.G.modal = null; k.startClimb(0); });
 await pg.waitForTimeout(800);
-const ok = await pg.evaluate(() => !!window.__kb.current()?.W);
+const ok = await pg.evaluate(() => !!window.__jl.current()?.W);
 await pg.screenshot({ path: 'shots/utan-nat.png' });
 console.log(`start utan nät: ${ms} ms · klättring igång: ${ok} · sidfel: ${errs.length ? errs.join(' | ') : 'inga'}`);
 await br.close(); srv.close?.();

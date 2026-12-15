@@ -11,7 +11,7 @@ const errs = [];
 pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
-await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"123456","vanner":[{"kod":"222333","namn":"Brass Owl","rang":1,"streak":4,"idag":{"stjarnor":3,"tips":0,"ledtradar":5},"inne":true},{"kod":"444555","namn":"Inky Fox","rang":0,"streak":0,"idag":null,"inne":false}]}' }));
+await pg.route('**/jarling.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"123456","vanner":[{"kod":"222333","namn":"Brass Owl","rang":1,"streak":4,"idag":{"stjarnor":3,"tips":0,"ledtradar":5},"inne":true},{"kod":"444555","namn":"Inky Fox","rang":0,"streak":0,"idag":null,"inne":false}]}' }));
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1&dag=2026-12-14`);
 await pg.waitForFunction(() => window.__qm?.ready, null, { timeout: 20000 });
 const n = { i: 0 };

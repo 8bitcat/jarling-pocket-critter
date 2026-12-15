@@ -1,14 +1,14 @@
 {
-  "appId": "io.eightbitcat.kitebelltower",
-  "appName": "Kitebell Tower",
+  "appId": "io.eightbitcat.jarling",
+  "appName": "Jarling: Pocket Critter",
   "webDir": "www",
-  "backgroundColor": "#22263b",
+  "backgroundColor": "#3e2a26",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#22263b"
+    "backgroundColor": "#3e2a26"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#f2b134"
+      "iconColor": "#e8849a"
     }
   }
 }

@@ -6,7 +6,7 @@
 //   node ios-linux/asc-xtool.mjs uppladdning <buildUploadId>         status för en uppladdning
 //   node ios-linux/asc-xtool.mjs bygge <version> <bygge> [--vanta]   bygget i ASC: processingState (--vanta: tills VALID)
 //   node ios-linux/asc-xtool.mjs nasta                               nästa lediga byggnummer (bara siffran)
-//   --variant kitebell (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: kitebell = Kitebell Tower)
+//   --variant jarling (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: jarling = Jarling: Pocket Critter)
 // Körs med Windows-node (node.exe från WSL): nyckelsökvägarna nedan är Windows-sökvägar.
 import fs from 'fs';
 import os from 'os';
@@ -18,8 +18,8 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const DISTKEY = path.join(os.homedir(), '.secrets', 'apple-dist-8bitcat.key');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const VARIANTER = { kitebell: ['io.eightbitcat.kitebelltower', '6846888788'] };
-const VAR = opt('variant', 'kitebell');
+const VARIANTER = { jarling: ['io.eightbitcat.jarling', '6847475800'] };
+const VAR = opt('variant', 'jarling');
 if (!VARIANTER[VAR]) { console.error(`okänd variant ${VAR}`); process.exit(1); }
 const BUNDLE = opt('bundle', VARIANTER[VAR][0]);
 const APPID = opt('app', VARIANTER[VAR][1]);
@@ -71,8 +71,8 @@ async function signering(ut) {
   // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
   // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Kitebell Tower bygge 1, 13 dec).
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
-  // 1.1: GAME_CENTER (com.apple.developer.game-center i App.entitlements, topplistor och prestationer)
-  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER']) {
+  // Jarling 1.0 har inget Game Center: bara push och köp (Kitebell 1.1 slog också på GAME_CENTER här)
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE']) {
     if (har.has(typ)) continue;
     await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
     console.log(`förmåga påslagen på App ID: ${typ}`);
@@ -83,7 +83,7 @@ async function signering(ut) {
     if (p.attributes.profileType !== 'IOS_APP_STORE' || p.attributes.profileState !== 'ACTIVE') continue;
     // en profil gjord innan push slogs på saknar aps-environment → ta bort den, en ny skapas nedan
     const inneh = Buffer.from(p.attributes.profileContent || '', 'base64').toString('latin1');
-    const saknas = ['aps-environment', 'com.apple.developer.game-center'].filter((k) => !inneh.includes(k));
+    const saknas = ['aps-environment'].filter((k) => !inneh.includes(k));
     if (saknas.length) {
       await call('DELETE', `/v1/profiles/${p.id}`);
       console.log(`profil utan ${saknas.join(', ')} borttagen: ${p.attributes.name} (${p.id})`);

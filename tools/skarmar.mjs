@@ -9,10 +9,10 @@ const b = await chromium.launch();
 const pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true });
 const fel = [];
 pg.on('pageerror', (e) => fel.push('pageerror: ' + e.message + ' ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')));
-await pg.route('**/kitebell.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[{"kod":"222333","namn":"Frosty Toad","rang":3,"streak":4,"inne":true,"idag":{"stjarnor":2,"tips":12}},{"kod":"555111","namn":"Mossy Lantern","rang":1,"streak":0,"inne":false,"idag":null}]}' }));
+await pg.route('**/jarling.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[{"kod":"222333","namn":"Frosty Toad","rang":3,"streak":4,"inne":true,"idag":{"stjarnor":2,"tips":12}},{"kod":"555111","namn":"Mossy Lantern","rang":1,"streak":0,"inne":false,"idag":null}]}' }));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 // en spelare som har spelat lite: två dammar vunna, en kista på väg
-await pg.addInitScript(() => { localStorage.setItem('kitebell.save', JSON.stringify({ v: 1, wins: { 0: 1, 1: 1 }, matches: 4, stones: { river: 1, slate: 1, granite: 1 }, sweepers: { pip: 1 }, stone: 'granite', chest: { n: 2, ready: 0, opened: 0 }, gift: { i: 2, last: '' }, streak: { n: 3, last: '2026-12-12', best: 3, freeze: '' }, days: ['2026-12-11', '2026-12-12'], seen: { first: 1, tut1: 1 }, offer: Date.now() - 3600e3 })); });
+await pg.addInitScript(() => { localStorage.setItem('jarling.save', JSON.stringify({ v: 1, wins: { 0: 1, 1: 1 }, matches: 4, stones: { river: 1, slate: 1, granite: 1 }, sweepers: { pip: 1 }, stone: 'granite', chest: { n: 2, ready: 0, opened: 0 }, gift: { i: 2, last: '' }, streak: { n: 3, last: '2026-12-12', best: 3, freeze: '' }, days: ['2026-12-11', '2026-12-12'], seen: { first: 1, tut1: 1 }, offer: Date.now() - 3600e3 })); });
 await pg.goto(`http://127.0.0.1:8992/?lang=${lang}&notch`);
 await pg.waitForTimeout(900);
 const shot = async (n) => { await pg.waitForTimeout(250); await pg.screenshot({ path: `shots/sk-${n}.png` }); };

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Gör xtools .app till en App Store-ipa: asset-katalog (accord i stället för actool), Info.plist-nycklar som Xcode
 # sätter (DT*), App Store-profil, entitlements och signering med distributionscertifikatet (rcodesign).
-#   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)> [kitebell]
-# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; KitebellTower). Nyckeln läses bara av rcodesign,
+#   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)> [jarling]
+# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; JarlingPocketCritter). Nyckeln läses bara av rcodesign,
 # skrivs aldrig ut eller kopieras. accord och rcodesign ligger i ~/bin (PATH via env.sh).
 set -euo pipefail
 SIGN=${1:?signmapp}
 NYCKEL=${2:?nyckel}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-kitebell}"
+. "$HAR/variant.sh" "${3:-jarling}"
 REPO=$(cd "$HAR/.." && pwd)
 PROJ="${PROJ:-$HOME/xt/$APPNAMN}"
 UT="${UTMAPP:-$HOME/xt/ut-$APPNAMN}"  # en utmapp per app (två byggen samtidigt)
@@ -26,7 +26,7 @@ KAT="$UT/tmp/Assets.xcassets"
 cp -a "$REPO/app/ios/App/App/Assets.xcassets" "$KAT"
 cp -a "$HAR/mall/LaunchBackground.colorset" "$KAT/"
 accord --compile "$APP" --platform iphoneos --minimum-deployment-target 15.0 \
-  --app-icon AppIcon --target-device iphone --target-device ipad \
+  --app-icon AppIcon --target-device iphone \
   --output-partial-info-plist "$UT/tmp/partial.plist" "$KAT" > "$UT/tmp/accord-resultat.plist"
 ls -la "$APP" | grep -E 'Assets.car|AppIcon' || true
 # accord skriver ikonerna som RGBA även när källan är RGB → inskickskoll varnar för ITMS-90396 (12-13)
@@ -38,6 +38,8 @@ import plistlib, sys, glob
 info_p, partial_p, X = sys.argv[1:4]
 info = plistlib.load(open(info_p, 'rb'))
 info.update(plistlib.load(open(partial_p, 'rb')))
+info["UIDeviceFamily"] = [1]   # bara iPhone (BESLUT.md 15 dec: paketering); se APPLE-FEL.md 409 IPAD_13_PROFILE
+info.pop("UISupportedInterfaceOrientations~ipad", None)
 info['UILaunchScreen'] = {'UIColorName': 'LaunchBackground', 'UIImageName': 'Splash', 'UIImageRespectsSafeAreaInsets': False}
 ver = plistlib.load(open(X + '/Contents/version.plist', 'rb'))
 sdk = glob.glob(X + '/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS*.sdk')[0]

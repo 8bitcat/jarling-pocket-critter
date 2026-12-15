@@ -1,7 +1,7 @@
-// Bygger app/www/ – Kitebell Tower som det ligger i iPhone-appen (Capacitor). Spelet har inga byggsteg, så det här
+// Bygger app/www/ – Jarling: Pocket Critter som det ligger i iPhone-appen (Capacitor). Spelet har inga byggsteg, så det här
 // kopierar bara filerna och kontrollerar att index.html inte hämtar något utifrån (allt ska ligga lokalt, så att
-// appen startar utan nät). Grafiken ritas i koden (js/sprites.js), ikonen och startbilden ligger i assets/ui/ och ljuden i audio/.
-//   node build.mjs       (körs av "npm run sync", av app/paket.mjs och i codemagic.yaml)
+// appen startar utan nät). Grafiken ritas i koden (js/art.js, js/sprites.js), ikonen och startbilden ligger i assets/ui/ och ljuden i audio/.
+//   node build.mjs       (körs av "npm run sync", av app/paket.mjs och av ios-linux/bygg.sh)
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
