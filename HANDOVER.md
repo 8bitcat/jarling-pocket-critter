@@ -1,28 +1,74 @@
-# Jarling: Pocket Critter – överlämning (15 dec 2026)
+# Jarling: Pocket Critter – överlämning (15 dec 2026, 09:20)
 
-## Läge
-- **1.0.0 bygge 1 inskickad till App Review 15 dec 09:11** (AFTER_APPROVAL). Inskicks-id
-  `14e0c1f9-3691-41c2-a851-3eb0fdf6e567`, WAITING_FOR_REVIEW. Status: `node app/tools/asc-app.mjs inskick`.
-- Med i samma inskick: 5 köp – Hela burken (249 kr / $19.99), Startburken, Glimmerburken, Formlyktan, Andra ägget.
-- TestFlight: bygge 1 IN_BETA_TESTING i gruppen Intern. Carl stod som INVITED, inbjudan skickad igen
-  (`node app/tools/asc-testflight.mjs --bundle io.eightbitcat.jarling`).
-- Apple ID 6847475800, bundle io.eightbitcat.jarling, kompisservern jarling.8bitcat.io, Pages 8bitcat/jarling-pocket-critter (master).
+## Läge nu
+- **1.0.0 bygge 1 ligger hos App Review** (WAITING_FOR_REVIEW), inskickad 15 dec 09:11 med AFTER_APPROVAL.
+  Inskicks-id `14e0c1f9-3691-41c2-a851-3eb0fdf6e567`. Se läget med `node app/tools/asc-app.mjs inskick`.
+- I samma inskick finns 5 köp:
+  - Hela burken (`helaburken`, 249 kr / $19.99, ASC 6847491306)
+  - Startburken (`startpaket`)
+  - Glimmerburken (`glimmerburk`)
+  - Formlyktan (`formlyktan`)
+  - Andra ägget (`andraagget`)
+- **TestFlight:** bygge 1 står som IN_BETA_TESTING i gruppen Intern. Carl stod som INVITED, så inbjudan skickades
+  igen 15 dec, och Carl har fått veta att han ska öppna mejlet.
+- Appen:
+  - Apple ID 6847475800, bundle-id io.eightbitcat.jarling, App ID VKQ6GV6ACC.
+  - Kompisservern: jarling.8bitcat.io (Cloudflare Worker).
+  - GitHub Pages: 8bitcat/jarling-pocket-critter, grenen master (privacy, support och version.json svarar 200).
+- fas = `inskickad` (`python fas.py`). Sessionen appstore-oversikt-4e har fått inskicks-id:t.
 
-## Nästa steg (när 1.0 är godkänd)
-1. **Självuppdatering 1.0.1** (redan committad, inte släppt): guiden enligt grundregel 1c (5916a4d) – trycket på den
-   lysande knappen tar nästa steg, resten tonas ned. Prov: `node tools/guideprov.mjs sv` (ALLA OK).
-2. **AI-ljud**: jobbet job-000120 (gpu:46) körs **fristående** sedan 15 dec 09:14 (node-PID 113188, startad med
-   PowerShell Start-Process, överlever att fönstret stängs) och väntar på grafikkortet:
-   `jobb.mjs kor job-000120 --utan-heavy --vakta ai-ljud/ut-jl --vakta ai-ljud/ut-jl-kedja.log -- "C:\Program Files\Git\bin\bash.exe" D:/GamesProjects/ai-ljud/jl_fristaende.sh`.
-   Skriptet kör `jl_kedja.sh` och sedan `jl_valj.py auto`. Loggar i D:/GamesProjects/ai-ljud: ut-jl-jobb.log (köläget),
-   ut-jl-kedja.log, ut-jl-valj.log. Jobbet blir klart eller fel av sig självt, och tornet väcker sessionen.
-   Kopiera sedan de valda ljuden till spelet och uppdatera audio/KALLOR.md.
-3. Provkör `node tools/rok.mjs sv`, `node tools/guideprov.mjs sv`, `node tools/utan-nat.mjs`, och släpp:
-   `node tools/slapp.mjs 1.0.1 "Ny guide och nya ljud"`.
+## Klart
+- Spelet:
+  - En burk med 24+8 former, mata, leka, städa och sova.
+  - Formbok, möbler och teman, butik med 5 köp, kompisar med besök och presenter.
+  - Guiden, «Fler spel», notiser och 15 språk.
+- Bygget gjordes hemma (job bygg:87) och inskickskoll gav 0 fel och 0 varningar.
+- APPLE-FEL.md och grundreglerna är avbockade.
+- App Store-texter och 7+7 skärmbilder på alla 15 språk. App Privacy, åldersgräns och pris (gratis) är satta. 174 länder, utan Kina.
+- **Inte släppt ännu: guiden enligt grundregel 1c** (commit 5916a4d). Ett tryck på den lysande knappen tar nästa steg,
+  resten av skärmen tonas ned, och «Nästa» finns bara på steg som enbart förklarar. Det står i BESLUT.md.
 
-## Prov som finns
-rok.mjs (alla rutor), progprov.mjs (9 prov), kopprov.mjs (5 köp), guideprov.mjs, utan-nat.mjs, prov-dela.mjs,
-i18n-koll.mjs (0 fel, 15 språk), appbilder.mjs (App Store-bilder).
+## Väntar
+1. **Apple:** granskningen av 1.0.0 (1). Tornet väcker sessionen när läget ändras.
+2. **Grafikkortet:** AI-ljudjobbet job-000120 (gpu:46) körs fristående sedan 09:14, i node-processen med **PID 113188**.
+   - Det startades med PowerShell Start-Process och har inget fönster.
+   - Kommandot: `jobb.mjs kor job-000120 --utan-heavy --vakta ai-ljud/ut-jl --vakta ai-ljud/ut-jl-kedja.log -- "C:\Program Files\Git\bin\bash.exe" D:/GamesProjects/ai-ljud/jl_fristaende.sh`.
+   - Skriptet kör `jl_kedja.sh` (3 låtar × 2 med ACE-Step, 24 ljud × 3 med Stable Audio) och sedan `jl_valj.py auto`.
+   - Loggarna ligger i D:/GamesProjects/ai-ljud: `ut-jl-jobb.log` (köläget), `ut-jl-kedja.log` och `ut-jl-valj.log`.
+   - Jobbet blir klart eller fel av sig självt, och tornet väcker sessionen.
 
-## Beslut
-Alla rekommenderade val står i BESLUT.md.
+## Nästa steg när du väcks
+- **Apple godkänner 1.0** (den släpps av sig själv): släpp självuppdateringen 1.0.1. Den ska innehålla guiden enligt 1c
+  och de nya ljuden, om ljudjobbet är klart.
+  1. Ljuden: lägg de valda filerna från `jl_valj.py` i spelets `audio/` och uppdatera `audio/KALLOR.md`.
+     Är ljudjobbet inte klart, släpp 1.0.1 med bara guiden och ljuden i 1.0.2.
+  2. Provkör `node tools/rok.mjs sv`, `node tools/guideprov.mjs sv`, `node tools/utan-nat.mjs` och `node tools/kopprov.mjs`.
+  3. Släpp: `node tools/slapp.mjs 1.0.1 "Ny guide och nya ljud"`. Det gör commit, tagg och push till Pages.
+  4. Säg till appstore-oversikt-4e och skriv in släppet i BESLUT.md.
+- **Apple avslår:** läs mejlet eller ASC, rätta, lägg till en rad i D:/GamesProjects/APPLE-FEL.md, bygg om via byggkön
+  (`ios-linux/bygg.sh jarling 1.0.0` med nytt byggnummer), kör `asc-app.mjs bygge` och sedan `skicka`.
+- **Ljudjobbet slutar med fel:** läs `ut-jl-kedja.log` och starta om fristående på samma sätt (se ovan).
+
+## Öppna frågor
+- Inga som behöver Carl. Alla rekommenderade val står i BESLUT.md:
+  - sällsynta former
+  - Hela burken för 249 kr
+  - Startburken under 72 timmar
+  - bara iPhone
+  - inget Game Center i 1.0
+  - reservljuden i 1.0
+  - guiden 1c i 1.0.1
+- Städning som kan vänta: rotmappen `asc/` har kvar Pebblepond Curls verktyg. Kör dem inte. De kan tas bort.
+
+## Bevis
+- Bygget: `bygg-1.0.0.log` («KLART: Jarling 1.0.0 (1) är VALID i TestFlight», inskickskoll 0 fel).
+- Prov, alla OK 15 dec:
+  - `rok.mjs` (inga konsolfel)
+  - `progprov.mjs` (9/9)
+  - `kopprov.mjs` (5/5)
+  - `guideprov.mjs` (14/14, sv och en)
+  - `utan-nat.mjs` (start utan nät, 189 ms)
+  - `prov-dela.mjs`
+  - `i18n-koll.mjs` (0 fel, 15 språk)
+- Skärmbilderna: `app/store/skarmbilder/<språk>/` (commit 734d798). Uppladdningen gav COMPLETE för alla.
+- Commits: 734d798 (bilder), 5916a4d (guide 1c), 270a240 (överlämning) och fd35923.
