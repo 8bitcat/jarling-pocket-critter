@@ -178,7 +178,7 @@ async function version() {
 const BILDSET = [
   { typ: 'APP_IPHONE_67', prefix: 'iphone69-', mått: [1320, 2868] },   // 6,9"
   { typ: 'APP_IPHONE_65', prefix: 'iphone65-', mått: [1242, 2688] },   // 6,5"
-  { typ: 'APP_IPAD_PRO_3GEN_129', prefix: 'ipad-', mått: [2064, 2752] },   // 13" (bygget har UIDeviceFamily 1,2)
+  // inget iPad 13"-set: Jarling 1.0 är bara för iPhone (UIDeviceFamily [1], BESLUT.md 15 dec: paketering)
 ];
 async function laddaUppBild(setId, fil) {
   const buf = fs.readFileSync(fil), fileName = path.basename(fil);
