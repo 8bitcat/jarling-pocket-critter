@@ -48,3 +48,9 @@
 - 2026-12-15 (paketeringsagenten) Byggvarianten heter `jarling`: APPNAMN JarlingPocketCritter, namnet under ikonen «Jarling» (CFBundleDisplayName), URL-schemat `jarling`, stående. capacitor.config.json har appName «Jarling: Pocket Critter» och bakgrunden #3e2a26 (också startskärmens LaunchBackground).
 - 2026-12-15 (paketeringsagenten) Game Center är borta ur bygget: GameCenterPlugin.swift, game-center-nyckeln i App.entitlements, raden i XtoolPluginer.swift och GAME_CENTER i asc-xtool.mjs signering (som annars slår på förmågan och kräver den i profilen). Kvar i entitlements: bara aps-environment = production. app/tools/asc-gc.mjs ligger kvar orörd men används inte.
 - 2026-12-15 (paketeringsagenten) CFBundleLocalizations i mallens Info.plist har alla 15 språk (Kitebell hade bara en och sv), så att iOS systemrutor (notisfrågan, köpbladet) följer spelets språk.
+
+## 15 dec: spelet
+- De sällsynta formerna kräver mer än god omsorg (progressionsprovet visade att en väl skött Jarling annars alltid blev Stjärnjarling): Stjärnjarling svit 14 (aldrig den första Jarlingen), Lyktjarling 2 presenter från vänner, Norrskensjarling även svit 10.
+- Ingen «Allt»-produkt i butiken (SPELMENYER säger «Allt» överst): betalplanen i konceptet har fyra köp och ett paket skulle kräva ett nytt köp och nytt pris. Startburken ligger överst i stället.
+- Ljudet: GPU-kön är ~12 timmar. 1.0 skickas med reservljuden från ljudagenten (lokal AI, audio/KALLOR.md); de nya ljuden går ut som självuppdatering när kön kommit fram.
+- Önskemålet under burken visas som en mening («Tuva önskar sig lite mossa») i stället för versaler.
