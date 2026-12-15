@@ -1,57 +1,104 @@
-<!doctype html><html><body style="margin:0;background:#fff4dc"><canvas id="game"></canvas><canvas id="ut"></canvas>
+<!doctype html><html><body style="margin:0;background:#3e2a26"><canvas id="game"></canvas><canvas id="ut"></canvas>
 <script type="module">
-// Appikonen och startbilden ritas med spelets egna sprites (tools/ikon.mjs sparar dem).
-// Ikonen: tornets topp i soluppgång, den gyllene klockan som lyser och Wren som flyger med den röda draken.
-import { PAL, rect, disc, sprite, sky, glow, mix, selout, lighten, darken, SHADE, shadow, line } from '../js/gfx.js';
-// Drömgården-stilen: varm palett, sel-out-kontur, ljus uppifrån vänster, bara heltalsförstoring (×2), ingen utjämning
+// Appikonen och startbilden för Jarling: Pocket Critter, ritade med spelets egen kod (tools/ikon.mjs sparar dem).
+// Ikonen: Rosenglans (den rosa vuxna formen) i en liten glasburk med mossgolv och en eldfluga, på varm brun brädvägg.
+// Drömgården-stilen: 128×128 bildpunkter förstorade ×8 (bara heltal, ingen utjämning), ljus uppifrån vänster,
+// sel-out-kontur (aldrig svart), varma färger och #fff8ec i stället för vitt, markskugga under burken.
+import { PAL, rect, glow, mix, selout, lighten, darken, shadow } from '../js/gfx.js';
+import { creature } from '../js/art.js';
+import { RAMP, THEMES } from '../js/data.js';
+
 const ut = document.getElementById('ut');
-const big = (c, k, x, y, z = 2) => c.drawImage(k, Math.round(x), Math.round(y), k.width * z, k.height * z);
-function moln(c, x, y) {
-  const B = [[0, 0, 6], [7, -2, 7], [14, 0, 5]];
-  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r + 1, selout(PAL.cream3));
-  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r, PAL.cream2);
-  for (const [dx, dy, r] of B) disc(c, x + dx - 1, y + dy - 1, r - 1, PAL.cream0);
+const N = 128;                      // ikonens storlek i bildpunkter
+const FORM = 'rosenglans';
+const T = THEMES.glas, M = RAMP.moss;
+
+// burken med Jarlingen, mossan och eldflugan. (x, y) = glasets övre vänstra hörn, w × h = glaset
+function burk(c, x, y, w, h) {
+  const edge = selout(T.kant), floorY = y + h - 12;
+  shadow(c, x + w / 2 + 3, y + h + 2, w + 14, 6);
+  // insidan: varmt ljus genom glaset, två platta toner (ingen gradient)
+  const inn = mix(T.glas, '#f0d4b0', 0.62);
+  rect(c, x + 2, y + 2, w - 4, h - 3, inn);
+  rect(c, x + 2, y + 2, w - 4, Math.round(h * 0.34), mix(inn, PAL.cream0, 0.35));
+  // mossiga kullar längst in
+  for (let i = 0; i < w - 4; i++) {
+    const a = 16 + Math.round(Math.sin(i * 0.08 + 1) * 6), b = 8 + Math.round(Math.sin(i * 0.12 + 3) * 3);
+    rect(c, x + 2 + i, floorY - a, 1, a, mix(inn, M[1], 0.35));
+    rect(c, x + 2 + i, floorY - b, 1, b, mix(inn, M[2], 0.5));
+  }
+  // mossgolvet med tuvor och små blommor
+  rect(c, x + 2, floorY, w - 4, h - (floorY - y) - 1, M[2]);
+  rect(c, x + 2, floorY, w - 4, 1, M[1]);
+  for (let i = 0; i < w - 4; i += 3) { const hh = 1 + ((i * 7) % 2); rect(c, x + 2 + i, floorY - hh, 2, hh, i % 2 ? M[1] : M[0]); }
+  rect(c, x + 2, y + h - 3, w - 4, 2, M[3]);
+  for (const [u, v, k] of [[7, 4, PAL.gold0], [w - 12, 3, '#ff9ec4'], [w - 24, 7, PAL.gold0], [18, 8, '#ff9ec4']]) { rect(c, x + u, floorY + v, 2, 1, k); rect(c, x + u, floorY + v + 1, 2, 1, M[3]); }
+  // Jarlingen (glad, med vingarna ute)
+  creature(c, FORM, Math.round(x + w / 2), floorY + 3, { pose: 'glad', t: 0.34 });
+  // eldflugan uppe till höger, med sitt sken
+  for (const [fx, fy] of [[x + w - 17, y + 13], [x + 15, y + 24]]) {
+    glow(c, fx + 1, fy + 1, 7, PAL.gold1, 2.4);
+    rect(c, fx - 1, fy, 4, 2, PAL.gold1); rect(c, fx, fy - 1, 2, 4, PAL.gold1);   // ljuset: ett litet runt sken
+    rect(c, fx, fy, 2, 2, PAL.gold0); rect(c, fx, fy, 1, 1, PAL.cream0); rect(c, fx + 1, fy + 2, 1, 1, PAL.gold2);
+    rect(c, fx - 2, fy - 2, 1, 1, '#b8d8ff'); rect(c, fx + 3, fy - 2, 1, 1, '#b8d8ff');   // vingarna
+  }
+  // glaset: kontur, kant och ljusa reflexer (ljus från vänster)
+  rect(c, x - 1, y + 1, 1, h, edge); rect(c, x + w, y + 1, 1, h, edge); rect(c, x, y + h, w, 1, edge);
+  rect(c, x, y + 1, 2, h - 1, T.kant); rect(c, x + w - 2, y + 1, 2, h - 1, darken(T.kant, 0.12));
+  rect(c, x, y + 1, 1, h - 1, lighten(T.kant, 0.35));
+  rect(c, x + 2, y + h - 1, w - 4, 1, T.kant);
+  rect(c, x + 4, y + 8, 2, 30, PAL.cream0); rect(c, x + 8, y + 12, 1, 12, PAL.cream0);
+  rect(c, x + w - 6, y + 10, 1, 12, PAL.cream0);
+  // halsen och locket (trä)
+  const L = [PAL.tra0, PAL.tra1, PAL.tra2, PAL.tra3];
+  rect(c, x + 3, y - 2, w - 6, 4, edge); rect(c, x + 4, y - 1, w - 8, 2, T.kant); rect(c, x + 4, y - 1, w - 8, 1, PAL.cream0);
+  const lx = x + 1, ly = y - 11, lw = w - 2;
+  rect(c, lx - 1, ly - 1, lw + 2, 11, selout(L[2]));
+  rect(c, lx, ly, lw, 9, L[1]); rect(c, lx, ly, lw, 2, L[0]); rect(c, lx, ly, 1, 9, L[0]);
+  rect(c, lx, ly + 7, lw, 2, L[3]); rect(c, lx + lw - 1, ly + 1, 1, 8, L[2]);
+  for (let i = lx + 7; i < lx + lw - 4; i += 8) rect(c, i, ly + 3, 1, 3, L[2]);
+  // mosstuss på locket med en rosa blomma
+  const mx = x + Math.round(w / 2);
+  rect(c, mx - 4, ly - 3, 8, 2, M[1]); rect(c, mx - 3, ly - 4, 6, 1, M[0]); rect(c, mx - 5, ly - 2, 1, 1, selout(M[1])); rect(c, mx + 4, ly - 2, 1, 1, selout(M[1]));
+  rect(c, mx - 4, ly - 4, 1, 1, selout(M[1])); rect(c, mx + 3, ly - 4, 1, 1, selout(M[1])); rect(c, mx - 3, ly - 5, 6, 1, selout(M[0]));
+  rect(c, mx - 1, ly - 5, 2, 1, '#ff9ec4'); rect(c, mx - 1, ly - 6, 1, 1, '#ffd0e0');
 }
-function ikon() {
-  const S = 128, k = document.createElement('canvas'); k.width = k.height = S; const c = k.getContext('2d');
+
+// varm brädvägg (lodräta brädor, platta toner med ljus vänsterkant och mörk fog)
+function vagg(c, w, h) {
+  const B = ['#9c6a48', '#845a3e', '#6c4632', '#56382e'];
+  rect(c, 0, 0, w, h, B[1]);
+  for (let x = 0; x < w; x += 16) { rect(c, x, 0, 1, h, B[0]); rect(c, x + 15, 0, 1, h, B[3]); }
+  for (const [x, y] of [[6, 14], [27, 80], [118, 24], [98, 60], [44, 6], [80, 98], [10, 100], [120, 92]]) rect(c, x, y, 1, 1, B[2]);
+}
+// hyllan som burken står på
+function hylla(c, y, w) {
+  rect(c, 0, y - 1, w, 1, selout(PAL.tra1)); rect(c, 0, y, w, 2, PAL.tra0); rect(c, 0, y + 2, w, 5, PAL.tra1); rect(c, 0, y + 7, w, 2, PAL.tra2);
+  rect(c, 0, y + 9, w, 4, PAL.tra3); rect(c, 0, y + 13, w, 1, selout(PAL.tra3));
+  for (let x = 9; x < w; x += 31) rect(c, x, y + 4, 5, 1, PAL.tra2);
+}
+
+function scen(c, bg = true) {
   c.imageSmoothingEnabled = false;
-  sky(c, 0, 0, S, S, ['#f2b88a', '#f2dca0', '#fff4dc']);
-  // solen och moln
-  glow(c, 24, 50, 26, PAL.lamp, 1.4); disc(c, 24, 50, 12, selout(PAL.gold1)); disc(c, 24, 50, 11, PAL.gold1); disc(c, 23, 49, 8, PAL.gold0);
-  for (const [x, y] of [[8, 16], [52, 24]]) moln(c, x, y);
-  // tornet: stenpelare nere till vänster med klocktornets tak
-  const tx = 14, tw = 60, top = 78, st = PAL.st2, hi = lighten(st, 0.18), seam = darken(st, 0.34);
-  rect(c, tx - 1, top, tw + 2, S - top, selout(st));
-  rect(c, tx, top + 1, tw, S - top, st); rect(c, tx, top + 1, 1, S - top, hi);
-  for (let y = top + 8, row = 0; y < S; y += 8, row++) { rect(c, tx, y, tw, 1, seam); rect(c, tx, y + 1, tw, 1, hi); for (let x = tx + (row % 2 ? 6 : 14); x < tx + tw; x += 16) { rect(c, x, y - 7, 1, 7, seam); rect(c, x + 1, y - 6, 1, 6, hi); } }
-  // klockvalvet med varmt ljus
-  rect(c, tx + 14, top + 6, 32, 30, darken(st, 0.45)); rect(c, tx + 16, top + 8, 28, 28, PAL.tra4); glow(c, tx + 30, top + 22, 16, PAL.lamp, 1.2);
-  rect(c, tx + 12, top + 36, 36, 3, lighten(st, 0.3)); rect(c, tx + 12, top + 39, 36, 1, SHADE);
-  const bell = sprite('bell', 1, { Y: PAL.gold1, u: PAL.gold0, z: PAL.gold3 });
-  big(c, bell, tx + 30 - bell.width, top + 9);
-  // taket: tegel i rader med ljus överkant
-  for (let i = 0; i < 18; i++) { const w = tw + 8 - i * 4, x = tx - 4 + i * 2; rect(c, x, top - i, w, 1, i === 0 ? PAL.red3 : i % 3 === 0 ? PAL.red0 : mix(PAL.red1, PAL.red2, i / 18)); rect(c, x - 1, top - i, 1, 1, selout(PAL.red2)); rect(c, x + w, top - i, 1, 1, selout(PAL.red2)); }
-  rect(c, tx - 5, top + 1, tw + 10, 2, SHADE);
-  rect(c, tx + tw / 2 - 1, top - 26, 2, 9, PAL.tra3); rect(c, tx + tw / 2 - 5, top - 28, 10, 4, selout(PAL.gold2)); rect(c, tx + tw / 2 - 4, top - 27, 8, 2, PAL.gold1);
-  // draken och Wren (båda ×2)
-  const kite = sprite('kite', 0, { X: PAL.red1, O: PAL.cream }), wren = sprite('wren', 3);
-  const kx = 80, ky = 14;
-  for (let i = 0; i < 12; i++) { const px = kx + 10 - i * 3, py = ky + 26 + i * 3 + Math.round(Math.sin(i) * 2); rect(c, px, py, 3, 3, i % 2 ? PAL.cream : PAL.red1); rect(c, px, py, 3, 1, i % 2 ? PAL.cream0 : PAL.red0); }
-  line(c, kx + 13, ky + 26, kx + 12, ky + 54, PAL.tra3); line(c, kx + 13, ky + 26, kx + 34, ky + 54, PAL.tra3);
-  big(c, kite, kx, ky);
-  big(c, wren, kx + 10, ky + 50);
-  // fjädrar
-  const fe = sprite('feather', 0);
-  for (const [x, y] of [[110, 100], [86, 108]]) big(c, fe, x, y);
-  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(k, 0, 0, 1024, 1024);
+  if (bg) { vagg(c, N, N); hylla(c, 112, N); }
+  burk(c, 23, 42, 82, 70);
+}
+
+function ikon() {
+  const k = document.createElement('canvas'); k.width = k.height = N; const c = k.getContext('2d');
+  scen(c);
+  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(k, 0, 0, N * 8, N * 8);
   return ut.toDataURL('image/png');
 }
+// startbilden: samma burk ×6 mitt på startskärmens färg (#3e2a26, samma som LaunchBackground och spelets bakgrund)
 function splash() {
-  const S = 2732; ut.width = ut.height = S; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.fillStyle = PAL.cream; g.fillRect(0, 0, S, S);
-  const kite = sprite('kite', 0, { X: PAL.red1, O: PAL.cream }), bell = sprite('bell', 0, { Y: PAL.gold1, u: PAL.gold0, z: PAL.gold3 });
-  g.drawImage(kite, S / 2 - kite.width * 12, S / 2 - 300, kite.width * 24, kite.height * 24);
-  g.drawImage(bell, S / 2 - bell.width * 8, S / 2 + 80, bell.width * 16, bell.height * 16);
+  const S = 2732, z = 4; ut.width = ut.height = S; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.fillStyle = PAL.ink1; g.fillRect(0, 0, S, S);
+  const k = document.createElement('canvas'); k.width = k.height = N; const c = k.getContext('2d');
+  scen(c, false);
+  const o = Math.round((S - N * z) / 2);
+  g.drawImage(k, o, o - 60, N * z, N * z);
   return ut.toDataURL('image/png');
 }
 window.__ut = { ikon, splash };

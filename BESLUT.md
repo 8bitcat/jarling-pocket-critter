@@ -54,3 +54,8 @@
 - Ingen «Allt»-produkt i butiken (SPELMENYER säger «Allt» överst): betalplanen i konceptet har fyra köp och ett paket skulle kräva ett nytt köp och nytt pris. Startburken ligger överst i stället.
 - Ljudet: GPU-kön är ~12 timmar. 1.0 skickas med reservljuden från ljudagenten (lokal AI, audio/KALLOR.md); de nya ljuden går ut som självuppdatering när kön kommit fram.
 - Önskemålet under burken visas som en mening («Tuva önskar sig lite mossa») i stället för versaler.
+- 2026-12-15 (paketeringsagenten) Appikonen: Rosenglans (rosa, vingar, blomma) glad i en glasburk med mossgolv och två eldflugor, på hylla mot varm brun brädvägg. Ritad med spelets creature() i 128×128 och förstorad ×8, RGB utan alfa (tools/ikon.mjs skriver PNG färgtyp 2 själv). Rosenglans valdes före Pip, eftersom den gräddvita Pip försvinner mot det ljusa glaset vid 60 px.
+- 2026-12-15 (paketeringsagenten) Startbilden: samma burk ×4 mitt på #3e2a26, samma färg som LaunchBackground och spelets bakgrund, så att övergången till spelet inte blinkar.
+- Grundregel G3 (prisstege ≥ $19.99, «Allt», «Bäst värde»): nytt engångsköp Hela burken, 199 kr ≈ $19.99, med Andra ägget, Formlyktan, Startburken och 3 000 glimmer (~$22 värt). Överst i butiken med märket Bäst värde. Inget av de fyra första köpens priser ändras.
+- G2: Startburken syns i butiken bara de 72 timmarna efter erbjudandet (session 3+, efter första förvandlingen). Granskarna kan pröva den via Hela burken (står i Review Notes).
+- G1: köpet skickas som `kop` och `kop:<produkt>:<cent>:d<speldag>` till stats8.

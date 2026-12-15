@@ -1,5 +1,5 @@
-// Appikonen: Fables assets/ui/appicon.png (1024×1024, RGB utan alfa, ritad i 64×64 och förstorad ×16) → appens
-// AppIcon-512@2x.png. Bygg om ikonen med `python tools/pix/b/build.py` först om den ändrats.
+// Appikonen: assets/ui/appicon.png (1024×1024, RGB utan alfa, ritad i 128×128 och förstorad ×8) → appens
+// AppIcon-512@2x.png. Rita om den med `node tools/ikon.mjs` först (app/build.mjs gör samma kopiering).
 //   node app/tools/ikon.mjs
 import fs from 'fs';
 import path from 'path';
