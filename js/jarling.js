@@ -47,10 +47,10 @@ export function nextForm(J = jar()) {
   // sällsynta former först
   if (J.fam === 'j' && J.stage === 3) {
     const glada = J.moodDays.length >= 1 && J.moodDays.every((m) => m >= 4);
-    if (glada && streakNow() >= 7) return 'stjarnjarling';
-    if ((c.besok | 0) >= 3) return 'lyktjarling';
+    if (glada && streakNow() >= 14) return 'stjarnjarling';
+    if ((c.gavor | 0) >= 2) return 'lyktjarling';
   }
-  if (J.fam === 's' && J.stage === 2 && J.moodDays.length >= 1 && J.moodDays.every((m) => m >= 5)) return 'norrsken';
+  if (J.fam === 's' && J.stage === 2 && J.moodDays.length >= 1 && J.moodDays.every((m) => m >= 5) && streakNow() >= 10) return 'norrsken';
   if (J.stage === 1) {
     const g = pick(c, ['lek', 'bar', 'mossa']);
     return kids.find((k) => k.gren === g)?.id || kids[0].id;
@@ -64,7 +64,7 @@ export function nextForm(J = jar()) {
 function transform(J) {
   const id = nextForm(J); if (!id) return null;
   const from = J.form;
-  J.form = id; J.stage = formOf(id).s; J.care = []; J.moodDays = []; J.cnt = { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0 }; J.adultCare = 0;
+  J.form = id; J.stage = formOf(id).s; J.care = []; J.moodDays = []; J.cnt = { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0, gavor: 0 }; J.adultCare = 0;
   const first = !S.forms[id];
   if (first) S.forms[id] = now();
   S.tot.forv++;
@@ -88,7 +88,7 @@ export function newEgg(J = jar()) {
   if (!newEggReady(J)) return false;
   S.shelf.push({ form: J.form, namn: J.namn, t: now() });
   const keep = { place: J.place, tema: J.tema, cycle: J.cycle + 1, fam: J.fam };
-  Object.assign(J, { stage: 0, form: null, namn: '', mat: 80, lek: 70, ren: 90, sleep: null, care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0 }, moodDays: [], adultCare: 0, wish: { d: '', done: false } }, keep);
+  Object.assign(J, { stage: 0, form: null, namn: '', mat: 80, lek: 70, ren: 90, sleep: null, care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0, gavor: 0 }, moodDays: [], adultCare: 0, wish: { d: '', done: false } }, keep);
   persist();
   return true;
 }

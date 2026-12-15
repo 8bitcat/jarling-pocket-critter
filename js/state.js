@@ -7,7 +7,7 @@ const KEY = 'jarling.save', KOP_KEY = 'jarling.kop';
 export const freshJar = (fam = 'j') => ({
   fam, stage: 0, form: null, namn: '', born: 0, t: Date.now(),
   mat: 80, lek: 70, ren: 90, sleep: null,
-  care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0 }, moodDays: [],
+  care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0, gavor: 0 }, moodDays: [],
   cycle: 0, adultCare: 0, place: {}, tema: 'glas', wish: { d: '', done: false }, seed: Math.floor(Math.random() * 1e9),
 });
 const fresh = () => ({

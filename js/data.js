@@ -60,10 +60,10 @@ export const FORMS = [
   // de sällsynta (steg 4, går före den vanliga vuxna formen)
   { id: 'stjarnjarling', s: 4, fam: 'j', rare: 'stjarna', name: ['Starjar', 'Stjärnjarling'], ramp: 'natt', form: 'rund', size: 21, horn: 'stjarna', vinge: 'fjaril', monster: 'stjarnor', glans: 1, hjarta: '#fff0a0',
     hint: ['Rare. Some say it appears when a Jarling has been truly happy for a long time.', 'Sällsynt. Det sägs att den visar sig när en Jarling har varit riktigt glad länge.'],
-    exakt: ['Keep at least 4 hearts on every care day of the third form, and have a streak of 7 days when it transforms.', 'Håll minst 4 hjärtan varje omsorgsdag i den tredje formen, och ha en svit på 7 dagar när den förvandlas.'] },
+    exakt: ['Keep at least 4 hearts on every care day of the third form, and have a streak of 14 days when it transforms.', 'Håll minst 4 hjärtan varje omsorgsdag i den tredje formen, och ha en svit på 14 dagar när den förvandlas.'] },
   { id: 'lyktjarling', s: 4, fam: 'j', rare: 'lykta', name: ['Lanternling', 'Lyktjarling'], ramp: 'sol', form: 'rund', size: 21, topp: 'antenn', svans: 'lykta', vinge: 'mal', glans: 1, hjarta: '#ff9a84',
     hint: ['Rare. It is drawn to jars with many visitors.', 'Sällsynt. Den dras till burkar med många besökare.'],
-    exakt: ['Make or receive at least 3 visits or presents during the third form (the neighbour counts).', 'Gör eller få minst 3 besök eller presenter under den tredje formen (grannen räknas).'] },
+    exakt: ['Receive at least 2 presents from friends during the third form.', 'Få minst 2 presenter från vänner under den tredje formen.'] },
   // Andra ägget: Skymningsfamiljen, 8 egna former (steg 1–3)
   { id: 'skymmis', s: 1, fam: 's', name: ['Dusky', 'Skymmis'], ramp: 'natt', form: 'rund', size: 14, ora: 'spetsiga', hjarta: '#fff0a0', hint: ['Hatches from the twilight egg.', 'Kläcks ur skymningsägget.'] },
   { id: 'nattvinge', s: 2, fam: 's', fran: 'skymmis', gren: 'lek', name: ['Nightwing', 'Nattvinge'], ramp: 'natt', form: 'rund', size: 17, ora: 'spetsiga', vinge: 'mal', hjarta: '#fff0a0', hint: ['A Dusky that plays a lot.', 'En Skymmis som leker mycket.'] },
@@ -74,7 +74,7 @@ export const FORMS = [
   { id: 'lysormbunke', s: 3, fam: 's', fran: 'skuggmossa', name: ['Glowfern', 'Lysormbunke'], ramp: 'mynta', form: 'hog', size: 20, horn: 'gevir', svans: 'blad', glans: 1, hjarta: '#fff0a0', hint: ['Grows up from a Shademoss.', 'Växer upp ur en Skuggmossa.'] },
   { id: 'norrsken', s: 3, fam: 's', rare: 'norrsken', name: ['Aurora', 'Norrskensjarling'], ramp: 'lila', form: 'rund', size: 21, horn: 'spiral', vinge: 'fjaril', svans: 'fluff', glans: 1, hjarta: '#a8e4f0',
     hint: ['Rare. It only shows up for a Dusky with a perfect mood.', 'Sällsynt. Den visar sig bara för en Skymmis på strålande humör.'],
-    exakt: ['Keep all 5 hearts on every care day of the second form.', 'Håll alla 5 hjärtan varje omsorgsdag i den andra formen.'] },
+    exakt: ['Keep all 5 hearts on every care day of the second form, and have a streak of 10 days when it transforms.', 'Håll alla 5 hjärtan varje omsorgsdag i den andra formen, och ha en svit på 10 dagar när den förvandlas.'] },
 ];
 export const formOf = (id) => FORMS.find((f) => f.id === id) || FORMS[0];
 export const JARLING_FORMS = FORMS.filter((f) => f.fam === 'j');   // de 24

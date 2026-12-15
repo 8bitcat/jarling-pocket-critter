@@ -32,6 +32,7 @@ G.hamtaPresenter = async () => {
   const list = await vanner.presenter();
   if (!list.length) return;
   for (const p of list) { if (p.sak === 'bar') S.berries++; else S.glimmer += PRESENTS[p.sak]?.ger || 10; }
+  const J = jar(); J.cnt.gavor = (J.cnt.gavor | 0) + list.length;   // presenter från vänner lockar Lyktjarlingen
   persist(); play('present');
   G.show('presenter', { list });
   G.st8('present_fick');
