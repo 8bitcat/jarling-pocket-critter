@@ -29,6 +29,8 @@ const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 export const productName = (k) => L(PTEXT[k].name);
 export const formName = (id) => L(formOf(id).name);
 export function goHome() { G.go('home'); G.stad = null; music(isNight() ? 'natt' : 'meny'); ambience(isNight() ? 'amb_natt' : 'amb_dag'); }
+// kortar en rad med … så att den ryms i w bildpunkter
+const fit = (s, w) => { if (textW(s) <= w) return s; while (s.length > 1 && textW(s + '…') > w) s = s.slice(0, -1); return s.trimEnd() + '…'; };
 const found = (list) => list.filter((f) => S.forms[f.id]).length;
 G.rects = {};
 // ägget: tre tryck kläcker det
@@ -321,7 +323,7 @@ M.formbok = (c) => {
     else if (f.exakt) button(c, r.x + 6, dy + detailH - 24, r.w - 14, 18, L(['Form Lantern: show exactly how', 'Formlyktan: visa exakt hur']), () => { G.modal = 'shop'; G.mdata = { mark: 'formlyktan' }; G.st8('erbjudande_visat_formlyktan'); }, { kind: 'brass', icon: 'lantern', noDeco: true });
   }
   // Andra ägget erbjuds efter den första förvandlingen
-  if (!owns('andraagget') && S.tot.forv >= 1 && !sel && tab === 'j') {
+  if (!owns('andraagget') && !sel && (tab === 's' || S.tot.forv >= 1)) {
     const yy = r.y + r.h - 22;
     button(c, r.x, yy, r.w - 2, 20, L(['Second Egg: a second jar · {0}', 'Andra ägget: en andra burk · {0}'], priceText('andraagget')), () => { G.modal = 'shop'; G.mdata = { mark: 'andraagget' }; }, { kind: 'sky', icon: 'egg' });
     if (!G.aggSett) { G.aggSett = 1; G.st8('erbjudande_visat_andraagget'); }
@@ -400,7 +402,7 @@ M.gift = (c) => {
     panel(c, x, y, w, ch, now ? 'brass' : took ? 'muted' : 'cream', now);
     text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st3 : PAL.ink3 });
     icon(c, g.mobel ? 'chair' : g.box ? 'gift' : 'glimmer', x + w / 2 - 8, y + 16);
-    text(c, g.mobel ? L(['Furniture', 'Möbel']) : g.box ? L(['Surprise', 'Överraskning']) : `+${g.g}`, x + w / 2, y + 36, { align: 'c', color: took ? PAL.st3 : PAL.ink1 });
+    text(c, g.mobel ? L(['Furniture', 'Möbel']) : g.box ? L(['Surprise', 'Hemlis']) : `+${g.g}`, x + w / 2, y + 36, { align: 'c', color: took ? PAL.st3 : PAL.ink1 });
     if (took) icon(c, 'check', x + w - 16, y + ch - 16);
   });
   if (giftReady()) button(c, r.x + 10, r.y + r.h - 28, r.w - 20, 26, L(['TAKE IT', 'TA EMOT']), () => {
@@ -475,7 +477,7 @@ M.shop = (c, d) => {
     button(c, r.x + 36, y + h - 24, r.w - 44, 20, own ? L(['✓ Yours', '✓ Din']) : priceText(k), () => doBuy(k), { kind: own ? 'dark' : 'red', disabled: own, onDisabled: () => {} });
     y += h + 6;
   }
-  para(c, L(['No subscriptions, no ads, no tracking. Your Jarling can never die or run away, and all 24 forms can be reached without paying.', 'Inga prenumerationer, inga annonser, ingen spårning. Din Jarling kan aldrig dö eller rymma, och alla 24 former går att nå utan att betala.']), r.x + 2, y, r.w - 4, { color: PAL.ink3, align: 'c' });
+  para(c, L(['One-time purchases, no subscriptions, no ads. Purchases follow your Apple account. Your Jarling can never die or run away, and all 24 forms can be reached without paying.', 'Engångsköp, inga prenumerationer, inga annonser. Köpen följer ditt Apple-konto. Din Jarling kan aldrig dö eller rymma, och alla 24 former går att nå utan att betala.']), r.x + 2, y, r.w - 4, { color: PAL.ink3, align: 'c' });
   endScroll(c);
   button(c, r.x + 30, r.y + r.h - 22, r.w - 60, 20, L(['Restore purchases', 'Återställ köp']), async () => restoreSay(await restore()), { kind: 'stone', icon: 'restore' });
 };
@@ -528,7 +530,7 @@ M.friends = (c) => {
     rect(c, r.x + 22, yy + 4, 5, 5, PAL.ink0); rect(c, r.x + 23, yy + 5, 3, 3, f.granne || f.inne ? PAL.grn1 : PAL.st2);
     text(c, f.namn || '?', r.x + 30, yy + 4, { color: PAL.ink1 });
     const sub = f.granne ? L(['Your neighbour. Visit once a day.', 'Din granne. Hälsa på en gång om dagen.']) : f.burk?.namn ? `${f.burk.namn} · ${formOf(f.burk.form).id === f.burk.form ? formName(f.burk.form) : ''}` : L(['has not hatched yet', 'har inte kläckt än']);
-    text(c, sub.length > 34 ? sub.slice(0, 33) + '…' : sub, r.x + 30, yy + 16, { color: PAL.ink3 });
+    text(c, fit(sub, r.w - 96), r.x + 30, yy + 16, { color: PAL.ink3 });
     const gav = f.granne ? S.granne === today() : !!f.gav || S.gav[f.kod] === today();
     button(c, r.x + r.w - 58, yy + 6, 50, 18, gav ? '✓' : L(['Visit', 'Besök']), () => { G.modal = 'besok'; G.mdata = { f }; G.st8('besok_oppnat'); }, { kind: gav ? 'cream' : 'green', noDeco: true });
   });

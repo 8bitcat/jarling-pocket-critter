@@ -4,7 +4,7 @@ import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L } from './i18n.js';
-import { S, isNew, persist, markDay, owns, jar, dayCount, isNight, today, spola } from './state.js';
+import { S, isNew, persist, markDay, owns, jar, dayCount, isNight, today, spola, dateStr } from './state.js';
 import { PRESENTS } from './data.js';
 import { tick, played, isEgg } from './jarling.js';
 import { drawHome, drawModal, goHome, productName, after, startLeft } from './screens.js';
@@ -19,7 +19,7 @@ import { vanner } from './vanner.js';
 import { VERSION, STATS_APP } from './config.js';
 
 S.sessions = (S.sessions | 0) + 1; persist();
-try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, forsta: dateStr(new Date(S.t0 || Date.now())) }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
