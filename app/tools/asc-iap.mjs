@@ -53,8 +53,8 @@ const PRODUKTER = [
     'en-US': ['Form Lantern', 'Shows rare form needs, 3 rare jar themes'], sv: ['Formlyktan', 'Visar vägen till sällsynta former, 3 teman'] } },
   { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', kr: 12, loc: {
     'en-US': ['Starter Jar', '300 glimmer, Mushroom Bed, Golden Lantern'], sv: ['Startburken', '300 glimmer, svampsäng och guldlykta'] } },
-  // «Allt» (grundregel G3, 15 dec): Andra ägget + Formlyktan + Startburken + 3 000 glimmer. 199 kr ≈ $19.99 (kollas med lista)
-  { sku: PFX + 'helaburken', typ: 'NON_CONSUMABLE', kr: 199, loc: {
+  // «Allt» (grundregel G3, 15 dec): Andra ägget + Formlyktan + Startburken + 3 000 glimmer. 249 kr = $19.99 (199 kr gav $14.99, lista 15 dec)
+  { sku: PFX + 'helaburken', typ: 'NON_CONSUMABLE', kr: 249, loc: {
     'en-US': ['The Whole Jar', 'Egg, Lantern, Starter Jar and 3000 glimmer'], sv: ['Hela burken', 'Ägg, lykta, Startburken och 3000 glimmer'] } },
 ];
 // de 13 övriga språken ur app/store/sprak/<id>.json (iap: { glimmerburk: [namn, beskrivning], … })
