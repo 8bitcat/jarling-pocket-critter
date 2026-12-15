@@ -1,0 +1,31 @@
+{
+ "iap": {
+  "nyckel": ["Klokluiderssleutel", "Begin bij elke gewekte klok, dubbele veren"],
+  "silke": ["Zijden vlieger", "Zweeft 30 % langer, met regenboogstaart"],
+  "fjaderkorg": ["Verenmand", "800 veren voor de vliegerwerkplaats"],
+  "norrsken": ["Aurorapakket", "Auroravlieger en Uiltje, alleen uiterlijk"],
+  "startpaket": ["Startpakket voor klimmers", "600 veren, Zonsopgangvlieger en Musje"]
+ },
+ "ach": {
+  "forsta": ["Eerste klok", "Luid je eerste klok.", "Gelukt: je hebt je eerste klok geluid."],
+  "v10": ["Klimophallen wakker", "Wek verdieping 10.", "Gelukt: je hebt verdieping 10 gewekt."],
+  "v20": ["Wolkentuin wakker", "Wek verdieping 20.", "Gelukt: je hebt verdieping 20 gewekt."],
+  "v30": ["Uurwerk wakker", "Wek verdieping 30.", "Gelukt: je hebt verdieping 30 gewekt."],
+  "v40": ["Stormdak wakker", "Wek verdieping 40.", "Gelukt: je hebt verdieping 40 gewekt."],
+  "v50": ["Top van de toren", "Maak de hele Lantaarnzolder wakker (verdieping 50).", "Gelukt: je hebt de hele Lantaarnzolder gewekt (verdieping 50)."],
+  "lyktor": ["Lantaarnverzamelaar", "Vind alle tien de lantaarns.", "Gelukt: je hebt alle tien de lantaarns gevonden."],
+  "glid300": ["Hemeldanser", "Zweef in totaal 5 minuten.", "Gelukt: je hebt in totaal 5 minuten gezweefd."],
+  "svit7": ["Een week vol klokken", "Hou een reeks van 7 dagen vol.", "Gelukt: je hebt een reeks van 7 dagen volgehouden."],
+  "dagens3": ["Drie sterren", "Haal drie sterren in de toren van vandaag.", "Gelukt: je hebt drie sterren gehaald in de toren van vandaag."],
+  "drake": ["Meester-vliegerbouwer", "Maak één vliegeronderdeel vol in de werkplaats.", "Gelukt: je hebt één vliegeronderdeel vol gemaakt in de werkplaats."]
+ },
+ "tavlor": {
+  "kb_vaningar": ["Hoogste verdieping", " verdiepingen", " verdieping"],
+  "kb_dagens": ["Toren van vandaag", " m", " m"]
+ },
+ "event": [
+  "De Lantaarnzolder gaat open",
+  "Een nieuwe wereld: tien lantaarns in het donker",
+  "Beklim de Lantaarnzolder, ontwijk de vleermuizen en vind alle tien lantaarns voor de Lantaarnvlieger en een motje."
+ ]
+}

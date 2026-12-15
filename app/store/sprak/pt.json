@@ -1,0 +1,31 @@
+{
+ "iap": {
+  "nyckel": ["Chave do Sineiro", "Comece em qualquer sino, penas em dobro"],
+  "silke": ["Pipa de Seda", "Plana 30 % mais, com rabiola de arco-íris"],
+  "fjaderkorg": ["Cesta de Penas", "800 penas para a oficina de pipas"],
+  "norrsken": ["Pacote Aurora", "Pipa Aurora e Corujinha, só visual"],
+  "startpaket": ["Kit do Escalador", "600 penas, Pipa Amanhecer e Pardal"]
+ },
+ "ach": {
+  "forsta": ["Primeiro sino", "Toque o seu primeiro sino.", "Feito: você tocou o seu primeiro sino."],
+  "v10": ["Salões de Hera acordados", "Acorde o andar 10.", "Feito: você acordou o andar 10."],
+  "v20": ["Jardim das Nuvens acordado", "Acorde o andar 20.", "Feito: você acordou o andar 20."],
+  "v30": ["Engrenagens acordadas", "Acorde o andar 30.", "Feito: você acordou o andar 30."],
+  "v40": ["Teto dos Raios acordado", "Acorde o andar 40.", "Feito: você acordou o andar 40."],
+  "v50": ["Topo da torre", "Acorde todo o Sótão das Lanternas (andar 50).", "Feito: você acordou todo o Sótão das Lanternas (andar 50)."],
+  "lyktor": ["Colecionador de lanternas", "Encontre as dez lanternas.", "Feito: você encontrou as dez lanternas."],
+  "glid300": ["Dança no céu", "Plane por 5 minutos no total.", "Feito: você planou por 5 minutos no total."],
+  "svit7": ["Semana de sinos", "Mantenha 7 dias seguidos.", "Feito: você manteve 7 dias seguidos."],
+  "dagens3": ["Três estrelas", "Ganhe três estrelas na torre do dia.", "Feito: você ganhou três estrelas na torre do dia."],
+  "drake": ["Mestre das pipas", "Complete uma peça de pipa na oficina.", "Feito: você completou uma peça de pipa na oficina."]
+ },
+ "tavlor": {
+  "kb_vaningar": ["Andar mais alto", " andares", " andar"],
+  "kb_dagens": ["Torre do dia", " m", " m"]
+ },
+ "event": [
+  "Abre o Sótão das Lanternas",
+  "Um mundo novo: dez lanternas para achar no escuro",
+  "Suba o Sótão das Lanternas, desvie dos morcegos e ache as dez lanternas para ganhar a Pipa Lanterna e uma mariposinha."
+ ]
+}

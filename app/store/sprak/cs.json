@@ -1,0 +1,98 @@
+{
+ "iap": {
+  "nyckel": [
+   "Zvoníkův klíč",
+   "Start od každého zvonu, dvojí pírka"
+  ],
+  "silke": [
+   "Hedvábný drak",
+   "Plachtí o 30 % déle, s duhovým ocasem"
+  ],
+  "fjaderkorg": [
+   "Košík peří",
+   "800 pírek pro dílnu na draky"
+  ],
+  "norrsken": [
+   "Balíček polární záře",
+   "Drak polární záře a Sovička, jen vzhled"
+  ],
+  "startpaket": [
+   "Startovní balíček lezce",
+   "600 pírek, Drak úsvitu a Vrabčák"
+  ]
+ },
+ "ach": {
+  "forsta": [
+   "První zvon",
+   "Zazvoň na svůj první zvon.",
+   "Hotovo: zazvoň na svůj první zvon."
+  ],
+  "v10": [
+   "Síně břečťanu vzhůru",
+   "Probuď patro 10.",
+   "Hotovo: probuď patro 10."
+  ],
+  "v20": [
+   "Oblačná zahrada vzhůru",
+   "Probuď patro 20.",
+   "Hotovo: probuď patro 20."
+  ],
+  "v30": [
+   "Hodinový stroj vzhůru",
+   "Probuď patro 30.",
+   "Hotovo: probuď patro 30."
+  ],
+  "v40": [
+   "Bouřková střecha vzhůru",
+   "Probuď patro 40.",
+   "Hotovo: probuď patro 40."
+  ],
+  "v50": [
+   "Vrchol věže",
+   "Probuď celou Lampionovou půdu (patro 50).",
+   "Hotovo: probuď celou Lampionovou půdu (patro 50)."
+  ],
+  "lyktor": [
+   "Sběratel lampionů",
+   "Najdi všech deset lampionů.",
+   "Hotovo: najdi všech deset lampionů."
+  ],
+  "glid300": [
+   "Tanec v oblacích",
+   "Plachti celkem 5 minut.",
+   "Hotovo: plachti celkem 5 minut."
+  ],
+  "svit7": [
+   "Týden zvonů",
+   "Udrž sérii 7 dní.",
+   "Hotovo: udrž sérii 7 dní."
+  ],
+  "dagens3": [
+   "Tři hvězdy",
+   "Získej tři hvězdy v dnešní věži.",
+   "Hotovo: získej tři hvězdy v dnešní věži."
+  ],
+  "drake": [
+   "Mistrovský drak",
+   "Vylepši naplno jeden díl draka v dílně.",
+   "Hotovo: vylepši naplno jeden díl draka v dílně."
+  ]
+ },
+ "tavlor": {
+  "kb_vaningar": [
+   "Nejvyšší patro",
+   " pater",
+   " patro"
+  ],
+  "kb_dagens": [
+   "Dnešní věž",
+   " m",
+   " m"
+  ]
+ },
+ "event": [
+  "Lampionová půda se otevírá",
+  "Nový svět: deset lampionů ukrytých ve tmě",
+  "Vylez na Lampionovou půdu, vyhni se netopýrům a najdi deset lampionů. Čeká nový drak a malá můrka."
+ ]
+}

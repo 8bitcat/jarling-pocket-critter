@@ -1,0 +1,98 @@
+{
+ "iap": {
+  "nyckel": [
+   "Çancının Anahtarı",
+   "Uyanmış her çandan başla, iki kat tüy"
+  ],
+  "silke": [
+   "İpek Uçurtma",
+   "%30 daha uzun süzülür, gökkuşağı kuyruklu"
+  ],
+  "fjaderkorg": [
+   "Tüy Sepeti",
+   "Uçurtma atölyesi için 800 tüy"
+  ],
+  "norrsken": [
+   "Aurora Paketi",
+   "Aurora uçurtması ve Baykuşçuk, sadece görünüm"
+  ],
+  "startpaket": [
+   "Tırmanıcı Başlangıç Paketi",
+   "600 tüy, Şafak uçurtması ve Serçe"
+  ]
+ },
+ "ach": {
+  "forsta": [
+   "İlk çan",
+   "İlk çanını çal.",
+   "Tamamlandı: ilk çanını çaldın."
+  ],
+  "v10": [
+   "Sarmaşıklar uyandı",
+   "10. katı uyandır.",
+   "Tamamlandı: 10. katı uyandırdın."
+  ],
+  "v20": [
+   "Bulut Bahçesi uyandı",
+   "20. katı uyandır.",
+   "Tamamlandı: 20. katı uyandırdın."
+  ],
+  "v30": [
+   "Saat Çarkları uyandı",
+   "30. katı uyandır.",
+   "Tamamlandı: 30. katı uyandırdın."
+  ],
+  "v40": [
+   "Fırtına Çatısı uyandı",
+   "40. katı uyandır.",
+   "Tamamlandı: 40. katı uyandırdın."
+  ],
+  "v50": [
+   "Kulenin tepesi",
+   "Fener Tavan Arası'nın tamamını uyandır (kat 50).",
+   "Tamamlandı: Fener Tavan Arası'nın tamamını uyandırdın (kat 50)."
+  ],
+  "lyktor": [
+   "Fener koleksiyoncusu",
+   "On fenerin hepsini bul.",
+   "Tamamlandı: on fenerin hepsini buldun."
+  ],
+  "glid300": [
+   "Gök dansçısı",
+   "Toplam 5 dakika süzül.",
+   "Tamamlandı: toplam 5 dakika süzüldün."
+  ],
+  "svit7": [
+   "Çanlarla bir hafta",
+   "7 günlük seri yakala.",
+   "Tamamlandı: 7 günlük seri yakaladın."
+  ],
+  "dagens3": [
+   "Üç yıldız",
+   "Günün kulesinde üç yıldız al.",
+   "Tamamlandı: günün kulesinde üç yıldız aldın."
+  ],
+  "drake": [
+   "Usta uçurtmacı",
+   "Atölyede bir uçurtma parçasını tamamla.",
+   "Tamamlandı: atölyede bir uçurtma parçasını tamamladın."
+  ]
+ },
+ "tavlor": {
+  "kb_vaningar": [
+   "En yüksek kat",
+   " kat",
+   " kat"
+  ],
+  "kb_dagens": [
+   "Günün kulesi",
+   " m",
+   " m"
+  ]
+ },
+ "event": [
+  "Fener Tavan Arası Açıldı",
+  "Yeni bir dünya: karanlıkta bulunacak on fener",
+  "Fener Tavan Arası'na tırman, yarasalardan kaç, Fener uçurtması ve minik güve için on feneri bul."
+ ]
+}

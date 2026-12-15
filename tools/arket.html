@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Kitebell – arket</title>
+<style>body{margin:0;background:#fff4dc}canvas{image-rendering:pixelated;display:block}#game{display:none}</style></head>
+<body><canvas id="game"></canvas><canvas id="ark"></canvas>
+<script type="module">
+// Exempelbild av all grafik i Drömgården-stilen: varje sprite och ram ×Z på pergament (node tools/arket.mjs tar bilden)
+import { sprite, PAL, panel, pennant, shadow } from '../js/gfx.js';
+import { SPR } from '../js/sprites.js';
+import { text } from '../js/font.js';
+const Z = +(new URLSearchParams(location.search).get("z") || 6), ark = document.getElementById('ark'), W = 200;
+const lo = document.createElement('canvas'); lo.width = W; lo.height = 1000;
+const c = lo.getContext('2d');
+c.fillStyle = PAL.cream; c.fillRect(0, 0, W, 1000);
+let x = 4, y = 4, rowH = 0;
+const put = (k, label) => {
+  if (x + k.width + 4 > W) { x = 4; y += rowH + 12; rowH = 0; }
+  shadow(c, x + k.width / 2, y + k.height, Math.max(6, k.width * 0.7));
+  c.drawImage(k, x, y); text(c, label, x, y + k.height + 2, { color: PAL.ink3 });
+  x += Math.max(k.width, label.length * 4) + 6; rowH = Math.max(rowH, k.height);
+};
+const only = new URLSearchParams(location.search).get('bara');
+for (const name of Object.keys(SPR)) {
+  if (only && !only.split(',').some((p) => name.startsWith(p))) continue;
+  const n = SPR[name].f.length;
+  for (let f = 0; f < n; f++) put(sprite(name, f, name === 'kite' || name === 'kitepack' ? null : null), n > 1 ? name + f : name);
+}
+y += rowH + 16; x = 4;
+if (!only) { panel(c, 4, y, 90, 40, 'stone'); panel(c, 100, y, 90, 40, 'cream'); y += 48; panel(c, 4, y, 90, 30, 'brass'); panel(c, 100, y, 90, 30, 'dark'); y += 40; pennant(c, W / 2, y, 'Ateljé'); y += 24; }
+const H = y + 4;
+ark.width = W * Z; ark.height = H * Z;
+const g = ark.getContext('2d'); g.imageSmoothingEnabled = false;
+g.drawImage(lo, 0, 0, W, H, 0, 0, W * Z, H * Z);
+window.__klar = true;
+</script></body></html>

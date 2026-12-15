@@ -1,0 +1,31 @@
+{
+ "iap": {
+  "nyckel": ["Klokkeringerens nøgle", "Start ved vækket klokke, dobbelt fjer"],
+  "silke": ["Silkedragen", "Glider 30 % længere, med regnbuehale"],
+  "fjaderkorg": ["Fjerkurv", "800 fjer til drageværkstedet"],
+  "norrsken": ["Nordlyspakken", "Nordlysdragen og Ugleungen, kun udseende"],
+  "startpaket": ["Klatrerens startpakke", "600 fjer, Solopgangsdragen og Spurven"]
+ },
+ "ach": {
+  "forsta": ["Første klokke", "Ring med din første klokke.", "Klaret: ring med din første klokke."],
+  "v10": ["Vedbendhallerne vågner", "Væk etage 10.", "Klaret: væk etage 10."],
+  "v20": ["Skyhaven vågner", "Væk etage 20.", "Klaret: væk etage 20."],
+  "v30": ["Urværket vågner", "Væk etage 30.", "Klaret: væk etage 30."],
+  "v40": ["Stormtaget vågner", "Væk etage 40.", "Klaret: væk etage 40."],
+  "v50": ["Tårnets top", "Væk hele Lygteloftet (etage 50).", "Klaret: væk hele Lygteloftet (etage 50)."],
+  "lyktor": ["Lygtesamleren", "Find alle ti lygter.", "Klaret: find alle ti lygter."],
+  "glid300": ["Himmeldanseren", "Glid i alt 5 minutter.", "Klaret: glid i alt 5 minutter."],
+  "svit7": ["En uge med klokker", "Hold en stime på 7 dage.", "Klaret: hold en stime på 7 dage."],
+  "dagens3": ["Tre stjerner", "Få tre stjerner i dagens tårn.", "Klaret: få tre stjerner i dagens tårn."],
+  "drake": ["Mesterlig dragebygger", "Fyld én dragedel i værkstedet.", "Klaret: fyld én dragedel i værkstedet."]
+ },
+ "tavlor": {
+  "kb_vaningar": ["Højeste etage", " etager", " etage"],
+  "kb_dagens": ["Dagens tårn", " m", " m"]
+ },
+ "event": [
+  "Lygteloftet åbner",
+  "En ny verden: ti lygter at finde i mørket",
+  "Klatr op i Lygteloftet, undgå flagermusene, og find alle ti lygter for at få Lygtedragen og et lille møl."
+ ]
+}

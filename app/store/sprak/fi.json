@@ -1,0 +1,31 @@
+{
+ "iap": {
+  "nyckel": ["Kellonsoittajan avain", "Aloita herätetyltä kellolta, tuplahöyhenet"],
+  "silke": ["Silkkileija", "Liitää 30 % pidemmälle, sateenkaarihäntä"],
+  "fjaderkorg": ["Höyhenkori", "800 höyhentä leijapajaan"],
+  "norrsken": ["Revontulipaketti", "Revontulileija ja Pöllönpoika, vain ulkonäkö"],
+  "startpaket": ["Kiipeilijän aloituspaketti", "600 höyhentä, Aamuruskoleija ja Varpunen"]
+ },
+ "ach": {
+  "forsta": ["Ensisoitto", "Soita ensimmäistä kelloasi.", "Tehty: soitit ensimmäistä kelloasi."],
+  "v10": ["Murattisalit heräävät", "Herätä kerros 10.", "Tehty: herätit kerroksen 10."],
+  "v20": ["Pilvipuutarha herää", "Herätä kerros 20.", "Tehty: herätit kerroksen 20."],
+  "v30": ["Kellokoneisto herää", "Herätä kerros 30.", "Tehty: herätit kerroksen 30."],
+  "v40": ["Myrskykatto herää", "Herätä kerros 40.", "Tehty: herätit kerroksen 40."],
+  "v50": ["Tornin huippu", "Herätä koko Lyhtyullakko (kerros 50).", "Tehty: herätit koko Lyhtyullakon (kerros 50)."],
+  "lyktor": ["Lyhtyjen kerääjä", "Löydä kaikki kymmenen lyhtyä.", "Tehty: löysit kaikki kymmenen lyhtyä."],
+  "glid300": ["Taivaan tanssija", "Liitä yhteensä 5 minuuttia.", "Tehty: liidit yhteensä 5 minuuttia."],
+  "svit7": ["Kelloviikko", "Pidä 7 päivän putki.", "Tehty: pidit 7 päivän putken."],
+  "dagens3": ["Kolme tähteä", "Saa kolme tähteä päivän tornissa.", "Tehty: sait kolme tähteä päivän tornissa."],
+  "drake": ["Leijamestari", "Täytä yksi leijan osa pajassa.", "Tehty: täytit yhden leijan osan pajassa."]
+ },
+ "tavlor": {
+  "kb_vaningar": ["Korkein kerros", " kerrosta", " kerros"],
+  "kb_dagens": ["Päivän torni", " m", " m"]
+ },
+ "event": [
+  "Lyhtyullakko aukeaa",
+  "Uusi maailma: kymmenen lyhtyä pimeässä",
+  "Kiipeä Lyhtyullakolle, väistele lepakoita ja löydä kaikki kymmenen lyhtyä. Palkintona Lyhtyleija ja pikkukoi."
+ ]
+}

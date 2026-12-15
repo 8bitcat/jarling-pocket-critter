@@ -1,0 +1,31 @@
+{
+ "iap": {
+  "nyckel": ["Clé du sonneur", "Pars de toute cloche réveillée, plumes ×2"],
+  "silke": ["Cerf-volant de soie", "Plane 30 % plus longtemps, queue arc-en-ciel"],
+  "fjaderkorg": ["Panier de plumes", "800 plumes pour l'atelier"],
+  "norrsken": ["Pack boréal", "Cerf-volant boréal et Petit hibou (style)"],
+  "startpaket": ["Pack de départ", "600 plumes, cerf-volant soleil et Moineau"]
+ },
+ "ach": {
+  "forsta": ["Première cloche", "Sonne ta première cloche.", "Tu as sonné ta première cloche."],
+  "v10": ["Lierre réveillé", "Réveille l'étage 10.", "Tu as réveillé l'étage 10."],
+  "v20": ["Jardin des nuages réveillé", "Réveille l'étage 20.", "Tu as réveillé l'étage 20."],
+  "v30": ["Rouages réveillés", "Réveille l'étage 30.", "Tu as réveillé l'étage 30."],
+  "v40": ["Toit des orages réveillé", "Réveille l'étage 40.", "Tu as réveillé l'étage 40."],
+  "v50": ["Sommet de la tour", "Réveille tout le Grenier aux lanternes (étage 50).", "Tu as réveillé tout le Grenier aux lanternes (étage 50)."],
+  "lyktor": ["Chasseuse de lanternes", "Trouve les dix lanternes.", "Tu as trouvé les dix lanternes."],
+  "glid300": ["Danseuse du ciel", "Plane 5 minutes au total.", "Tu as plané 5 minutes au total."],
+  "svit7": ["Une semaine de cloches", "Garde une série de 7 jours.", "Tu as gardé une série de 7 jours."],
+  "dagens3": ["Trois étoiles", "Gagne trois étoiles dans la tour du jour.", "Tu as gagné trois étoiles dans la tour du jour."],
+  "drake": ["As du cerf-volant", "Améliore une pièce au maximum à l'atelier.", "Tu as amélioré une pièce au maximum à l'atelier."]
+ },
+ "tavlor": {
+  "kb_vaningar": ["Étage le plus haut", " étages", " étage"],
+  "kb_dagens": ["Tour du jour", " m", " m"]
+ },
+ "event": [
+  "Le Grenier aux lanternes ouvre",
+  "Nouveau monde : dix lanternes à trouver",
+  "Grimpe dans le Grenier aux lanternes, évite les chauves-souris et trouve les dix lanternes cachées dans le noir."
+ ]
+}
