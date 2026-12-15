@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (pt)
+# Jarling: Pocket Critter – App Store texts (pt)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Escalada de pipa com um dedo
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-O vento parou e a torre adormeceu. Suba com um dedo, plane sobre os buracos com sua pipa remendada e toque cada sino para acordar os andares de novo.
-```
-
-**Description** (max 4,000)
-```
-O vento parou de soprar há cem anos, e a grande torre do sino adormeceu. Wren, uma pequena sineira com uma pipa remendada, decide escalá-la andar por andar e tocar cada sino para acordá-la de novo.
-
-UM DEDO SÓ
-A Wren corre sozinha e vira nas paredes. Toque em qualquer lugar para pular. Segure o dedo na tela enquanto ela cai e a pipa abre, e ela plana sobre buracos largos. É só isso – fácil de aprender, e cada andar pede um bom tempo de reação.
-
-ACORDE A TORRE
-No alto de cada andar há um sino adormecido esperando. Toque-o, e a pedra cinza se enche de cor, as janelas se acendem e os moradores da torre saem para dar oi. O sino também é o seu ponto de controle: se um corvo ou uma engrenagem derrubar você, recomece do último sino.
-
-CINCO MUNDOS
-A cada dez andares a torre muda: os Salões de Hera, o Jardim das Nuvens com correntes de ar quente, as Engrenagens com rodas de latão girando, o Teto dos Raios com relâmpagos e ninhos de corvos, e o Sótão das Lanternas, onde beiradas estreitas com lamparinas balançam e morcegos voam no escuro.
-
-LANTERNAS E COMPANHEIROS
-Encontre as dez lanternas escondidas no Sótão das Lanternas para ganhar a Pipa Lanterna e uma mariposinha que segue você. Um pardal e uma corujinha também podem vir junto.
-
-CONQUISTAS
-Onze conquistas e dois placares do Game Center: o andar mais alto e a torre do dia.
-
-MONTE UMA PIPA MELHOR
-Pegue penas pelo caminho e gaste na oficina de pipas: asas maiores para planar mais longe, pulo duplo e um ímã de vento que traz as penas até você.
-
-A TORRE DO DIA
-Todo dia há uma torre nova, a mesma para todos. Suba o mais alto que puder, ganhe até três estrelas, compartilhe sua altura e compare com os amigos usando um código de seis dígitos – sem precisar de conta. Os moradores da torre dão três tarefinhas por dia, e um presente do dia espera por você.
-
-Pixel art aconchegante e música tranquila. Sem anúncios, sem rastreamento e sem assinaturas. Todos os andares podem ser escalados sem pagar. Compras únicas opcionais: a Chave do Sineiro, a Pipa de Seda, o Pacote Aurora, o Kit do Escalador e a Cesta de Penas.
+Bichinho fofo num pote
 ```
 
-**Keywords** (max 100)
+**Promotional Text**
 ```
-plataforma,pular,planar,torre,sino,pixel,retrô,arcade,casual,offline,relaxante,vento,penas,diário
+Um ovo que brilha de leve num pote de vidro. Choque seu Jarling, alimente, brinque, decore o pote e veja ele crescer até uma de 24 formas.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Um mundo novo: o Sótão das Lanternas (andares 40–49). Beiradas estreitas com lamparinas balançam no escuro e morcegos voam pelos andares.
+Uma noite você encontra um pote de vidro com um ovo que brilha de leve. Toque nele e nasce um Jarling: uma criaturinha redonda de olhos grandes e coração brilhante, que vive de luz, musgo e companhia.
 
-• Encontre as dez lanternas para ganhar a Pipa Lanterna e uma mariposinha como companheira
-• Companheiros: o Pardal, a Mariposa e a Corujinha seguem você na escalada
-• Novas pipas na Oficina, na nova aba Visual
-• Onze conquistas e placares do Game Center
-• Três novas tarefas do dia
-• Dois novos pacotes opcionais: o Pacote Aurora e o Kit do Escalador
+CUIDADOS EM TEMPO REAL
+Seu Jarling dorme, come e cresce em tempo real. Dê musgo ou frutinhas de luz, brinque com ele, limpe o pote e coloque-o para dormir. À noite o pote escurece e os brilhos se acumulam até de manhã.
+
+PEGUE VAGA-LUMES
+Jogue um minijogo de 30 segundos pegando vaga-lumes para ganhar brilhos e gaste em comida e móveis.
+
+DECORE O POTE
+Uma cama de cogumelo, lanternas, uma estante e muito mais. Transforme o pote num lar aconchegante.
+
+24 FORMAS
+Depois de alguns dias de cuidados, seu Jarling se transforma. O livro de formas mostra 24 formas numa árvore, e a forma que você recebe depende de como cuida dele: mais brincadeiras, mais frutinhas de luz, mais visitas a amigos…
+
+VISITE AMIGOS
+Visite os potes dos seus amigos com um código de amigo de 6 dígitos e deixe um presente que eles vão encontrar no dia seguinte. Sem conta.
+
+TODO DIA
+Um presente diário, uma sequência para manter e um desejo novo toda manhã.
+
+UM AMIGUINHO GENTIL
+Seu Jarling nunca pode morrer nem fugir, e todas as 24 formas podem ser alcançadas sem pagar. Sem anúncios e sem rastreamento. Pixel art suave, música de caixinha e 15 idiomas.
+
+Compras opcionais: o Pote de brilhos, o Segundo ovo, a Lanterna das formas e o Pote inicial.
+```
+
+**Keywords**
+```
+bichinho virtual,pet virtual,criatura,chocar,ovo,fofo,cuidar,criar,evoluir,formas,pixel,vaga-lume
 ```

@@ -1,4 +1,4 @@
-// Händelser i App Store (In-App Events) för Kitebell Tower via API (kopierad från Frostline Anglers verktyg 2026-12-15, E5 i
+// Händelser i App Store (In-App Events) för Jarling: Pocket Critter (pekar på Jarlings app sedan 2026-12-15; ingen händelse i 1.0) via API (kopierad från Frostline Anglers verktyg 2026-12-15, E5 i
 // «Expandera Kitebell Tower»). Händelsen syns på produktsidan och i sökresultaten på engelska och svenska.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
 //   node app/tools/asc-event.mjs lage                                   händelserna och deras läge
@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846888788';
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847475800';   // Jarling: Pocket Critter
 const key = fs.readFileSync('C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8', 'utf8');
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 function jwt() {

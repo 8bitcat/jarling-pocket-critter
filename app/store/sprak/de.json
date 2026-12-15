@@ -1,31 +1,20 @@
 {
  "iap": {
-  "nyckel": ["Glöcknerschlüssel", "Start an jeder geweckten Glocke, Federn ×2"],
-  "silke": ["Seidendrachen", "Gleitet 30 % länger, mit Regenbogenschweif"],
-  "fjaderkorg": ["Federkorb", "800 Federn für die Drachenwerkstatt"],
-  "norrsken": ["Polarlicht-Paket", "Polarlichtdrachen und Eulchen, nur Aussehen"],
-  "startpaket": ["Kletter-Startpaket", "600 Federn, Morgenrotdrachen und Spatz"]
- },
- "ach": {
-  "forsta": ["Erste Glocke", "Läute deine erste Glocke.", "Du hast deine erste Glocke geläutet."],
-  "v10": ["Efeuhallen erwacht", "Wecke Etage 10.", "Du hast Etage 10 geweckt."],
-  "v20": ["Wolkengarten erwacht", "Wecke Etage 20.", "Du hast Etage 20 geweckt."],
-  "v30": ["Uhrwerk erwacht", "Wecke Etage 30.", "Du hast Etage 30 geweckt."],
-  "v40": ["Sturmdach erwacht", "Wecke Etage 40.", "Du hast Etage 40 geweckt."],
-  "v50": ["Turmspitze", "Wecke den ganzen Laternenboden (Etage 50).", "Du hast den ganzen Laternenboden geweckt (Etage 50)."],
-  "lyktor": ["Laternensammlerin", "Finde alle zehn Laternen.", "Du hast alle zehn Laternen gefunden."],
-  "glid300": ["Himmelstänzerin", "Gleite insgesamt 5 Minuten.", "Du bist insgesamt 5 Minuten geglitten."],
-  "svit7": ["Eine Glockenwoche", "Halte eine Serie von 7 Tagen.", "Du hast eine Serie von 7 Tagen gehalten."],
-  "dagens3": ["Drei Sterne", "Hol drei Sterne im Turm des Tages.", "Du hast drei Sterne im Turm des Tages geholt."],
-  "drake": ["Drachenbaumeisterin", "Bau ein Drachenteil in der Werkstatt ganz aus.", "Du hast ein Drachenteil in der Werkstatt ganz ausgebaut."]
- },
- "tavlor": {
-  "kb_vaningar": ["Höchste Etage", " Etagen", " Etage"],
-  "kb_dagens": ["Turm des Tages", " m", " m"]
- },
- "event": [
-  "Der Laternenboden öffnet",
-  "Neue Welt: zehn Laternen im Dunkeln finden",
-  "Erklimm den Laternenboden, weich den Fledermäusen aus und finde alle zehn Laternen für einen Drachen und ein Mottchen."
- ]
+  "glimmerburk": [
+   "Glimmerglas",
+   "500 Glimmer für Möbel und Futter"
+  ],
+  "andraagget": [
+   "Zweites Ei",
+   "Ein zweites Glas mit Ei und 8 neuen Formen"
+  ],
+  "formlyktan": [
+   "Formlaterne",
+   "Zeigt seltene Formen, 3 seltene Glasthemen"
+  ],
+  "startpaket": [
+   "Startglas",
+   "300 Glimmer, Pilzbett und Goldlaterne"
+  ]
+ }
 }

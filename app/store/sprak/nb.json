@@ -1,31 +1,20 @@
 {
  "iap": {
-  "nyckel": ["Klokkeringerens nøkkel", "Start ved vekket klokke, doble fjær"],
-  "silke": ["Silkedragen", "Glir 30 % lenger, med regnbuehale"],
-  "fjaderkorg": ["Fjærkurv", "800 fjær til drageverkstedet"],
-  "norrsken": ["Nordlyspakken", "Nordlysdragen og Ugleungen, bare utseende"],
-  "startpaket": ["Klatrerens startpakke", "600 fjær, Soloppgangsdragen og Spurven"]
- },
- "ach": {
-  "forsta": ["Første klokke", "Ring med din første klokke.", "Fullført: ring med din første klokke."],
-  "v10": ["Eføyhallene våkner", "Vekk etasje 10.", "Fullført: vekk etasje 10."],
-  "v20": ["Skyhagen våkner", "Vekk etasje 20.", "Fullført: vekk etasje 20."],
-  "v30": ["Urverket våkner", "Vekk etasje 30.", "Fullført: vekk etasje 30."],
-  "v40": ["Stormtaket våkner", "Vekk etasje 40.", "Fullført: vekk etasje 40."],
-  "v50": ["Tårnets topp", "Vekk hele Lyktloftet (etasje 50).", "Fullført: vekk hele Lyktloftet (etasje 50)."],
-  "lyktor": ["Lyktsamleren", "Finn alle ti lyktene.", "Fullført: finn alle ti lyktene."],
-  "glid300": ["Himmeldanseren", "Gli i til sammen 5 minutter.", "Fullført: gli i til sammen 5 minutter."],
-  "svit7": ["En uke med klokker", "Hold en rekke på 7 dager.", "Fullført: hold en rekke på 7 dager."],
-  "dagens3": ["Tre stjerner", "Få tre stjerner i dagens tårn.", "Fullført: få tre stjerner i dagens tårn."],
-  "drake": ["Mesterlig dragebygger", "Fyll én dragedel i verkstedet.", "Fullført: fyll én dragedel i verkstedet."]
- },
- "tavlor": {
-  "kb_vaningar": ["Høyeste etasje", " etasjer", " etasje"],
-  "kb_dagens": ["Dagens tårn", " m", " m"]
- },
- "event": [
-  "Lyktloftet åpner",
-  "En ny verden: ti lykter å finne i mørket",
-  "Klatre i Lyktloftet, unngå flaggermusene og finn alle ti lyktene for å få Lyktdragen og en liten møll."
- ]
+  "glimmerburk": [
+   "Glimmerkrukke",
+   "500 glimmer til møbler og mat"
+  ],
+  "andraagget": [
+   "Det andre egget",
+   "En krukke til med et egg og 8 egne former"
+  ],
+  "formlyktan": [
+   "Formlykta",
+   "Viser sjeldne former, 3 sjeldne temaer"
+  ],
+  "startpaket": [
+   "Startkrukka",
+   "300 glimmer, soppseng og gulllykt"
+  ]
+ }
 }

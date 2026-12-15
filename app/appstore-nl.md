@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (nl)
+# Jarling: Pocket Critter – App Store texts (nl)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Vliegerklimmen met één duim
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-De wind ging liggen en de toren viel in slaap. Klim met één duim, zweef met je gelapte vlieger over gaten en luid elke klok om de verdiepingen weer wakker te maken.
-```
-
-**Description** (max 4,000)
-```
-Honderd jaar geleden hield de wind op met waaien, en de grote klokkentoren viel in slaap. Wren, een kleine klokkenluider met een gelapte vlieger, gaat hem verdieping voor verdieping beklimmen en elke klok luiden om hem weer wakker te maken.
-
-EÉN DUIM
-Wren rent vanzelf en draait om bij de muren. Tik ergens om te springen. Hou je vinger op het scherm terwijl ze valt en de vlieger gaat open, zodat ze over brede gaten zweeft. Meer is het niet – makkelijk te leren, en elke verdieping vraagt om goede timing.
-
-MAAK DE TOREN WAKKER
-Boven op elke verdieping wacht een slapende klok. Luid hem, en de grijze steen vult zich met kleur, de ramen gaan branden en de torenbewoners komen naar buiten om hallo te zeggen. De klok is ook je checkpoint: als een kraai of een tandwiel je omver gooit, begin je opnieuw bij de laatste klok.
-
-VIJF WERELDEN
-Elke tien verdiepingen verandert de toren: de Klimophallen, de Wolkentuin met warme opwaartse wind, het Uurwerk met draaiende koperen tandwielen, het Stormdak met bliksem en kraaiennesten, en de Lantaarnzolder, waar smalle lampenrichels heen en weer zwaaien en vleermuizen fladderen in het donker.
-
-LANTAARNS EN MAATJES
-Vind de tien lantaarns die verstopt zijn in de Lantaarnzolder en verdien de Lantaarnvlieger en een motje dat je volgt. Ook een musje en een uiltje kunnen met je meegaan.
-
-PRESTATIES
-Elf prestaties en twee Game Center-ranglijsten: de hoogste verdieping en de toren van vandaag.
-
-BOUW EEN BETERE VLIEGER
-Verzamel onderweg veren en geef ze uit in de vliegerwerkplaats: langere vleugels om verder te zweven, een dubbele sprong en een windmagneet die veren naar je toe trekt.
-
-DE TOREN VAN VANDAAG
-Elke dag is er een nieuwe toren, voor iedereen dezelfde. Klim zo hoog als je kunt, verdien tot drie sterren, deel je hoogte en vergelijk met vrienden via een code van zes cijfers – geen account nodig. De torenbewoners geven je elke dag drie kleine opdrachten, en er wacht een dagcadeau op je.
-
-Gezellige pixelart en rustige muziek. Geen advertenties, geen tracking en geen abonnementen. Elke verdieping is zonder betalen te beklimmen. Optionele eenmalige aankopen: de Klokluiderssleutel, de Zijden vlieger, het Aurorapakket, het Startpakket voor klimmers en de Verenmand.
+Knus huisdiertje in een pot
 ```
 
-**Keywords** (max 100)
+**Promotional Text**
 ```
-platform,springen,zweven,toren,klok,pixel,retro,arcade,casual,offline,gezellig,wind,veren,dagelijks
+Een zacht gloeiend ei in een glazen pot. Laat je Jarling uitkomen, geef hem eten, speel met hem, richt zijn pot in en zie hem uitgroeien tot een van 24 vormen.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Een nieuwe wereld: de Lantaarnzolder (verdiepingen 40–49). Smalle lampenrichels zwaaien in het donker en vleermuizen fladderen door de verdiepingen.
+Op een nacht vind je een glazen pot met een zacht gloeiend ei erin. Tik erop en er komt een Jarling uit: een klein rond wezentje met grote ogen en een gloeiend hartje, dat leeft van licht, mos en gezelschap.
 
-• Vind de tien lantaarns en verdien de Lantaarnvlieger en een motje als maatje
-• Maatjes: het Musje, het Motje en het Uiltje volgen je tijdens het klimmen
-• Nieuwe vliegers in de Werkplaats, op het nieuwe tabblad Uiterlijk
-• Elf prestaties en Game Center-ranglijsten
-• Drie nieuwe dagelijkse opdrachten
-• Twee nieuwe optionele pakketten: het Aurorapakket en het Startpakket voor klimmers
+ZORG IN ECHTE TIJD
+Je Jarling slaapt, eet en groeit in echte tijd. Geef hem mos of lichtbessen, speel met hem, maak zijn pot schoon en stop hem in bed. 's Nachts wordt de pot donker en verzamelt zich glinster tot de ochtend.
+
+VANG VUURVLIEGJES
+Speel een spelletje van 30 seconden waarin je vuurvliegjes vangt voor glinster, en besteed die aan eten en meubels.
+
+RICHT DE POT IN
+Een paddenstoelbed, lantaarns, een boekenkast en nog veel meer. Maak van de pot een knus thuis.
+
+24 VORMEN
+Na een aantal zorgdagen verandert je Jarling. Het vormenboek toont 24 vormen in een boom, en welke vorm je krijgt hangt af van hoe je voor hem zorgt: het meest spelen, de meeste lichtbessen, de meeste bezoekjes aan vrienden…
+
+BEZOEK VRIENDEN
+Bezoek de potten van je vrienden met een vriendcode van 6 cijfers en laat een cadeautje achter dat ze de volgende dag vinden. Geen account nodig.
+
+ELKE DAG
+Een dagelijks cadeau, een reeks om vol te houden en elke ochtend een nieuwe wens.
+
+EEN LIEF KLEIN VRIENDJE
+Je Jarling kan nooit doodgaan of weglopen, en alle 24 vormen zijn te halen zonder te betalen. Geen advertenties en geen tracking. Zachte pixelart, speeldoosmuziek en 15 talen.
+
+Optionele aankopen: de Glinsterpot, het Tweede ei, de Vormlantaarn en de Startpot.
+```
+
+**Keywords**
+```
+virtueel huisdier,wezen,uitbroeden,ei,schattig,verzorgen,opvoeden,evolueren,vormen,pixel,vuurvlieg
 ```

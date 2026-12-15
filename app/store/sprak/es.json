@@ -1,31 +1,20 @@
 {
  "iap": {
-  "nyckel": ["Llave de campanera", "Empieza en cualquier campana, plumas ×2"],
-  "silke": ["Cometa de seda", "Planea un 30 % más, con cola arcoíris"],
-  "fjaderkorg": ["Cesta de plumas", "800 plumas para el taller de cometas"],
-  "norrsken": ["Pack Aurora", "Cometa aurora y Buhito, solo estilo"],
-  "startpaket": ["Pack de inicio", "600 plumas, cometa amanecer y Gorrión"]
- },
- "ach": {
-  "forsta": ["Primera campana", "Toca tu primera campana.", "Has tocado tu primera campana."],
-  "v10": ["Hiedra despierta", "Despierta el piso 10.", "Has despertado el piso 10."],
-  "v20": ["Jardín de Nubes despierto", "Despierta el piso 20.", "Has despertado el piso 20."],
-  "v30": ["Engranaje despierto", "Despierta el piso 30.", "Has despertado el piso 30."],
-  "v40": ["Tejado despierto", "Despierta el piso 40.", "Has despertado el piso 40."],
-  "v50": ["Cima de la torre", "Despierta todo el Desván de Faroles (piso 50).", "Has despertado todo el Desván de Faroles (piso 50)."],
-  "lyktor": ["Coleccionista de faroles", "Encuentra los diez faroles.", "Has encontrado los diez faroles."],
-  "glid300": ["Danza celeste", "Planea 5 minutos en total.", "Has planeado 5 minutos en total."],
-  "svit7": ["Semana de campanas", "Mantén una racha de 7 días.", "Has mantenido una racha de 7 días."],
-  "dagens3": ["Tres estrellas", "Consigue tres estrellas en la torre del día.", "Has conseguido tres estrellas en la torre del día."],
-  "drake": ["Maestra de cometas", "Completa una pieza de cometa en el taller.", "Has completado una pieza de cometa en el taller."]
- },
- "tavlor": {
-  "kb_vaningar": ["Piso más alto", " pisos", " piso"],
-  "kb_dagens": ["Torre del día", " m", " m"]
- },
- "event": [
-  "Se abre el Desván de Faroles",
-  "Un mundo nuevo: diez faroles en la oscuridad",
-  "Escala el Desván de Faroles, esquiva los murciélagos y encuentra los diez faroles para ganar la cometa farol."
- ]
+  "glimmerburk": [
+   "Tarro de destellos",
+   "500 destellos para muebles y comida"
+  ],
+  "andraagget": [
+   "Segundo huevo",
+   "Otro tarro con un huevo y 8 formas nuevas"
+  ],
+  "formlyktan": [
+   "Farol de formas",
+   "Revela formas raras y 3 temas raros"
+  ],
+  "startpaket": [
+   "Tarro inicial",
+   "300 destellos, cama seta y farol dorado"
+  ]
+ }
 }

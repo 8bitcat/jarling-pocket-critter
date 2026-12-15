@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (tr)
+# Jarling: Pocket Critter – App Store texts (tr)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Tek parmakla uçurtma tırmanışı
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-Rüzgâr durdu ve kule uykuya daldı. Tek parmakla tırman, yamalı uçurtmanla boşlukların üzerinden süzül ve katları uyandırmak için her çanı çal.
-```
-
-**Description** (max 4,000)
-```
-Rüzgâr yüz yıl önce esmeyi bıraktı ve büyük çan kulesi uykuya daldı. Yamalı uçurtması olan küçük bir çancı, Wren, kuleye kat kat tırmanıp her çanı çalarak onu yeniden uyandırmak için yola çıkıyor.
-
-TEK PARMAK
-Wren kendi kendine koşar ve duvarlarda döner. Zıplamak için herhangi bir yere dokun. O düşerken parmağını basılı tut; uçurtma açılır ve Wren geniş boşlukların üzerinden süzülür. Hepsi bu – öğrenmesi kolay, ama her kat iyi zamanlama ister.
-
-KULEYİ UYANDIR
-Her katın tepesinde uyuyan bir çan bekler. Onu çal: gri taşlar renklenir, pencereler aydınlanır ve kule halkı merhaba demeye çıkar. Çan aynı zamanda kontrol noktandır: bir karga ya da çark seni düşürürse son çandan yeniden başlarsın.
-
-BEŞ DÜNYA
-Kule her on katta değişir: Sarmaşık Salonu, ılık rüzgârlarıyla Bulut Bahçesi, dönen pirinç çarklarıyla Saat Çarkları, şimşekleri ve karga yuvalarıyla Fırtına Çatısı ve dar fener çıkıntılarının sallandığı, karanlıkta yarasaların kanat çırptığı Fener Tavan Arası.
-
-FENERLER VE YOLDAŞLAR
-Fener uçurtmasını ve seni takip eden minik bir güveyi kazanmak için Fener Tavan Arası'na saklanmış on feneri bul. Bir serçe ve bir baykuşçuk da sana katılabilir.
-
-BAŞARILAR
-On bir başarı ve iki Game Center liderlik tablosu: en yüksek kat ve günün kulesi.
-
-DAHA İYİ BİR UÇURTMA YAP
-Yolda tüy topla ve onları uçurtma atölyesinde harca: daha uzağa süzülmek için uzun kanatlar, çift zıplama ve tüyleri sana çeken bir rüzgâr mıknatısı.
-
-GÜNÜN KULESİ
-Her gün herkes için aynı olan yeni bir kule var. Olabildiğince yükseğe tırman, üç yıldıza kadar kazan, yüksekliğini paylaş ve altı haneli bir kodla arkadaşlarınla karşılaştır – hesap gerekmez. Kule halkı sana her gün üç küçük görev verir ve seni günlük bir hediye bekler.
-
-Sevimli piksel sanatı ve sakin müzik. Reklam yok, takip yok, abonelik yok. Her kata para ödemeden tırmanılabilir. İsteğe bağlı tek seferlik satın almalar: Çancının Anahtarı, İpek Uçurtma, Aurora Paketi, Tırmanıcı Başlangıç Paketi ve Tüy Sepeti.
+Kavanozda sevimli bir dost
 ```
 
-**Keywords** (max 100)
+**Promotional Text**
 ```
-platform,zıplama,süzülme,kule,çan,piksel,retro,arcade,günlük,çevrimdışı,rüzgâr,tüy,macera,çocuk
+Cam bir kavanozda hafifçe parlayan bir yumurta. Jarling’ini çıkar, besle, onunla oyna, kavanozunu döşe ve 24 formdan birine dönüşmesini izle.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Yeni bir dünya: Fener Tavan Arası (kat 40–49). Dar fener çıkıntıları karanlıkta sallanıyor ve yarasalar katlarda kanat çırpıyor.
+Bir gece içinde hafifçe parlayan bir yumurta olan cam bir kavanoz buluyorsun. Ona dokun, içinden bir Jarling çıksın: ışık, yosun ve dostlukla yaşayan, iri gözlü ve parlayan kalpli küçük, yuvarlak bir yaratık.
 
-• Fener uçurtmasını ve minik bir güve yoldaşı kazanmak için on feneri bul
-• Yoldaşlar: Serçe, Minik güve ve Baykuşçuk tırmanırken seni takip eder
-• Atölye'deki yeni Görünüm sekmesinde yeni uçurtmalar
-• On bir başarı ve Game Center liderlik tabloları
-• Üç yeni günlük görev
-• İki yeni isteğe bağlı paket: Aurora Paketi ve Tırmanıcı Başlangıç Paketi
+GERÇEK ZAMANLI BAKIM
+Jarling’in gerçek zamanlı olarak uyur, yer ve büyür. Onu yosun ya da ışık meyveleriyle besle, onunla oyna, kavanozunu temizle ve uyut. Gece kavanoz kararır ve sabaha kadar parıltı birikir.
+
+ATEŞ BÖCEĞİ YAKALA
+Ateş böceği yakaladığın 30 saniyelik bir oyun oyna, parıltı kazan ve onu yiyecek ve mobilyaya harca.
+
+KAVANOZU DÖŞE
+Mantar yatak, fenerler, kitaplık ve çok daha fazlası. Kavanozu sıcacık bir yuvaya dönüştür.
+
+24 FORM
+Birkaç bakım gününden sonra Jarling’in dönüşür. Form kitabı bir ağaçta 24 form gösterir ve hangi formu alacağın ona nasıl baktığına bağlıdır: en çok oyun, en çok ışık meyvesi, arkadaşlara en çok ziyaret…
+
+ARKADAŞLARINI ZİYARET ET
+6 haneli arkadaş koduyla arkadaşlarının kavanozlarını ziyaret et ve ertesi gün bulacakları bir hediye bırak. Hesap gerekmez.
+
+HER GÜN
+Günlük hediye, sürdürülecek bir seri ve her sabah yeni bir dilek.
+
+NAZİK KÜÇÜK BİR DOST
+Jarling’in asla ölmez ya da kaçmaz ve 24 formun hepsine ödeme yapmadan ulaşılabilir. Reklam yok, takip yok. Yumuşak piksel sanatı, müzik kutusu ezgileri ve 15 dil.
+
+İsteğe bağlı satın alımlar: Parıltı Kavanozu, İkinci Yumurta, Form Feneri ve Başlangıç Kavanozu.
+```
+
+**Keywords**
+```
+sanal evcil hayvan,yaratık,yumurta,sevimli,bakım,büyütmek,evrim,form,piksel,ateş böceği,günlük
 ```

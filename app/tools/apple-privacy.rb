@@ -1,21 +1,24 @@
-# App Privacy för Smartphone Empire och Console Empire i App Store Connect (inget officiellt API – går via Carls Apple
+# App Privacy för Jarling: Pocket Critter i App Store Connect (förlaga: Smartphone Empire/Kitebell Tower) (inget officiellt API – går via Carls Apple
 # ID-session, samma väg som imperium/app/tools/apple-privacy.rb och apple-webb.rb). Skickar ALDRIG ett lösenord: är
 # sessionen ute skriver skriptet SESSION_UTGANGEN och slutar – kör då /apple-inloggning (apple-inloggning.ps1 -Tyst).
 #   ruby app/tools/apple-privacy.rb [visa] [konsol]    visar det som står i App Store Connect nu
 #   ruby app/tools/apple-privacy.rb satt [konsol]      ersätter med deklarationen nedan och publicerar
-# Deklarationen (0.10.0, 2026-12-09): kompisfunktionen skickar bolagets namn och siffror ur spelet till servern
-# (server/empire) så att kompisarna ser dem = Gameplay Content, för appens funktion, inte kopplat till någon identitet
-# (inga konton) och ingen spårning. Pushkoden räknas inte som Device ID (den är appens, inte enhetens, och används bara
-# för att skicka notiser). Allt annat – sparningen, köpen – stannar på telefonen eller sköts av Apple.
+# Pushkoden räknas inte som Device ID (den är appens, inte enhetens, och används bara för att skicka notiser). Allt
+# annat – sparningen, köpen – stannar på telefonen eller sköts av Apple.
 require 'spaceship'
 
-BUNDLE = 'io.eightbitcat.kitebelltower'
-# Kitebell Tower (1.0, 2026-12-13): kompisfunktionen skickar ett slumpat installations-id, smeknamn ur spelets lista,
-# rang, svit och dagens resultat till kitebell.8bitcat.io = User ID + Gameplay Content, för appens funktion, inte
-# kopplat till någon identitet (inga konton), ingen spårning. Statistiken läggs till med stats-server/tools/privacy-statistik.rb.
+BUNDLE = 'io.eightbitcat.jarling'
+# Jarling: Pocket Critter (1.0, 2026-12-15), samma som Tinker Lane och Pebblepond:
+# - kompiskoden: ett slumpat installations-id och burkens läge (form, möbler, present till en vän) går till
+#   jarling.8bitcat.io = User ID + Gameplay Content, för appens funktion, inte kopplat till någon identitet (inga konton)
+# - stats8: ett slumpat installations-id och spelhändelser till stats.8bitcat.io = Device ID + Product Interaction,
+#   Analytics, inte kopplat. Ingen spårning, ingen ATT.
+# Hela deklarationen sätts här i ett svep (stats-server/tools/privacy-statistik.rb behövs inte efteråt).
 DEKLARATION = [
   { 'category' => 'GAMEPLAY_CONTENT', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
   { 'category' => 'USER_ID', 'purposes' => %w[APP_FUNCTIONALITY], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
+  { 'category' => 'PRODUCT_INTERACTION', 'purposes' => %w[ANALYTICS], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
+  { 'category' => 'DEVICE_ID', 'purposes' => %w[ANALYTICS], 'data_protections' => %w[DATA_NOT_LINKED_TO_YOU] },
 ].freeze
 
 IDFIL = File.join(Dir.home, '.secrets', 'apple-id.txt')

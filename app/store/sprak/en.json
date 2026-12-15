@@ -1,99 +1,21 @@
 {
- "_info": "Källa (engelska) för App Store-texterna per språk. Gränser: iap namn<=30 beskrivning<=45; ach namn<=30, före/efter<=200; tavlor namn<=30; event namn<=30 kort<=50 lang<=120. Inga emojier.",
+ "_info": "Källa (engelska) för köpens texter per språk. Gränser: iap namn<=30 beskrivning<=45. Inga emojier. Jarling 1.0 har inga prestationer, topplistor eller händelser.",
  "iap": {
-  "nyckel": [
-   "Bell Ringer's Key",
-   "Start at any woken bell, double feathers"
+  "glimmerburk": [
+   "Glimmer Jar",
+   "500 glimmer for furniture and food"
   ],
-  "silke": [
-   "Silk Kite",
-   "Glides 30 % longer, with a rainbow tail"
+  "andraagget": [
+   "Second Egg",
+   "A second jar with an egg and 8 new forms"
   ],
-  "fjaderkorg": [
-   "Feather Basket",
-   "800 feathers for the kite workshop"
-  ],
-  "norrsken": [
-   "Aurora Pack",
-   "Aurora kite and Owlet companion, looks only"
+  "formlyktan": [
+   "Form Lantern",
+   "Shows rare form needs, 3 rare jar themes"
   ],
   "startpaket": [
-   "Climber's Starter Pack",
-   "600 feathers, Sunrise kite and Sparrow"
+   "Starter Jar",
+   "300 glimmer, Mushroom Bed, Golden Lantern"
   ]
- },
- "ach": {
-  "forsta": [
-   "First bell",
-   "Ring your first bell.",
-   "Done: ring your first bell."
-  ],
-  "v10": [
-   "Ivy Halls awake",
-   "Wake floor 10.",
-   "Done: wake floor 10."
-  ],
-  "v20": [
-   "Cloud Garden awake",
-   "Wake floor 20.",
-   "Done: wake floor 20."
-  ],
-  "v30": [
-   "Clockwork awake",
-   "Wake floor 30.",
-   "Done: wake floor 30."
-  ],
-  "v40": [
-   "Storm Roof awake",
-   "Wake floor 40.",
-   "Done: wake floor 40."
-  ],
-  "v50": [
-   "Top of the tower",
-   "Wake all of the Lantern Loft (floor 50).",
-   "Done: wake all of the Lantern Loft (floor 50)."
-  ],
-  "lyktor": [
-   "Lantern collector",
-   "Find all ten lanterns.",
-   "Done: find all ten lanterns."
-  ],
-  "glid300": [
-   "Sky dancer",
-   "Glide for 5 minutes in total.",
-   "Done: glide for 5 minutes in total."
-  ],
-  "svit7": [
-   "A week of bells",
-   "Keep a 7-day streak.",
-   "Done: keep a 7-day streak."
-  ],
-  "dagens3": [
-   "Three stars",
-   "Get three stars in today's tower.",
-   "Done: get three stars in today's tower."
-  ],
-  "drake": [
-   "Master kite maker",
-   "Fill one kite part in the workshop.",
-   "Done: fill one kite part in the workshop."
-  ]
- },
- "tavlor": {
-  "kb_vaningar": [
-   "Highest floor",
-   " floors",
-   " floor"
-  ],
-  "kb_dagens": [
-   "Today's tower",
-   " m",
-   " m"
-  ]
- },
- "event": [
-  "The Lantern Loft Opens",
-  "A new world: ten lanterns to find in the dark",
-  "Climb the Lantern Loft, dodge the bats and find all ten lanterns to earn the Lantern kite and a little moth."
- ]
+ }
 }

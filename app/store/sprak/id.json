@@ -1,98 +1,20 @@
 {
  "iap": {
-  "nyckel": [
-   "Kunci Penabuh Lonceng",
-   "Mulai dari lonceng mana pun, bulu ganda"
+  "glimmerburk": [
+   "Toples Kilau",
+   "500 kilau untuk perabot dan makanan"
   ],
-  "silke": [
-   "Layangan Sutra",
-   "Melayang 30% lebih lama, ekor pelangi"
+  "andraagget": [
+   "Telur Kedua",
+   "Toples kedua berisi telur dan 8 wujud"
   ],
-  "fjaderkorg": [
-   "Keranjang Bulu",
-   "800 bulu untuk bengkel layangan"
-  ],
-  "norrsken": [
-   "Paket Aurora",
-   "Layangan aurora dan Celepuk, hanya tampilan"
+  "formlyktan": [
+   "Lentera Wujud",
+   "Menunjukkan wujud langka, 3 tema langka"
   ],
   "startpaket": [
-   "Paket Awal Pendaki",
-   "600 bulu, layangan fajar, dan Pipit"
+   "Toples Pemula",
+   "300 kilau, ranjang jamur, lentera emas"
   ]
- },
- "ach": {
-  "forsta": [
-   "Lonceng pertama",
-   "Bunyikan lonceng pertamamu.",
-   "Selesai: membunyikan lonceng pertamamu."
-  ],
-  "v10": [
-   "Aula Sulur bangun",
-   "Bangunkan lantai 10.",
-   "Selesai: membangunkan lantai 10."
-  ],
-  "v20": [
-   "Taman Awan bangun",
-   "Bangunkan lantai 20.",
-   "Selesai: membangunkan lantai 20."
-  ],
-  "v30": [
-   "Mesin Jam bangun",
-   "Bangunkan lantai 30.",
-   "Selesai: membangunkan lantai 30."
-  ],
-  "v40": [
-   "Atap Badai bangun",
-   "Bangunkan lantai 40.",
-   "Selesai: membangunkan lantai 40."
-  ],
-  "v50": [
-   "Puncak menara",
-   "Bangunkan seluruh Loteng Lentera (lantai 50).",
-   "Selesai: membangunkan seluruh Loteng Lentera (lantai 50)."
-  ],
-  "lyktor": [
-   "Pengumpul lentera",
-   "Temukan kesepuluh lentera.",
-   "Selesai: menemukan kesepuluh lentera."
-  ],
-  "glid300": [
-   "Penari langit",
-   "Melayang total 5 menit.",
-   "Selesai: melayang total 5 menit."
-  ],
-  "svit7": [
-   "Seminggu lonceng",
-   "Pertahankan rentetan 7 hari.",
-   "Selesai: mempertahankan rentetan 7 hari."
-  ],
-  "dagens3": [
-   "Tiga bintang",
-   "Dapatkan tiga bintang di menara hari ini.",
-   "Selesai: mendapat tiga bintang di menara hari ini."
-  ],
-  "drake": [
-   "Ahli pembuat layangan",
-   "Tingkatkan penuh satu bagian layangan di bengkel.",
-   "Selesai: meningkatkan penuh satu bagian layangan di bengkel."
-  ]
- },
- "tavlor": {
-  "kb_vaningar": [
-   "Lantai tertinggi",
-   " lantai",
-   " lantai"
-  ],
-  "kb_dagens": [
-   "Menara hari ini",
-   " m",
-   " m"
-  ]
- },
- "event": [
-  "Loteng Lentera Dibuka",
-  "Dunia baru: sepuluh lentera dalam gelap",
-  "Panjat Loteng Lentera, hindari kelelawar, dan temukan sepuluh lentera untuk layangan lentera dan ngengat kecil."
- ]
+ }
 }

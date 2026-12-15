@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (fi)
+# Jarling: Pocket Critter – App Store texts (fi)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Kiipeile yhdellä peukalolla
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-Tuuli lakkasi ja torni nukahti. Kiipeä yhdellä peukalolla, liitele aukkojen yli paikatulla leijallasi ja soita jokaista kelloa, niin kerrokset heräävät taas.
-```
-
-**Description** (max 4,000)
-```
-Tuuli lakkasi puhaltamasta sata vuotta sitten, ja suuri kellotorni nukahti. Wren, pieni kellonsoittaja paikatun leijansa kanssa, lähtee kiipeämään sitä kerros kerrokselta ja soittaa jokaista kelloa herättääkseen tornin uudelleen.
-
-YKSI PEUKALO
-Wren juoksee itsestään ja kääntyy seinien kohdalla. Napauta mihin tahansa, niin hän hyppää. Pidä sormea painettuna hänen pudotessaan, niin leija aukeaa ja hän liitää leveiden aukkojen yli. Siinä kaikki – helppo oppia, ja jokainen kerros vaatii hyvää ajoitusta.
-
-HERÄTÄ TORNI
-Jokaisen kerroksen huipulla odottaa nukkuva kello. Soita sitä, niin harmaa kivi täyttyy väreistä, ikkunat syttyvät ja tornin väki tulee tervehtimään. Kello on myös tallennuspisteesi: jos varis tai ratas pudottaa sinut, aloitat uudelleen viimeiseltä kellolta.
-
-VIISI MAAILMAA
-Joka kymmenes kerros torni muuttuu: Murattisalit, Pilvipuutarha lämpimine nosteineen, Kellokoneisto pyörivine messinkirattaineen, Myrskykatto salamoineen ja varisten pesineen sekä Lyhtyullakko, jossa kapeat lampputasanteet huojuvat ja lepakot lepattavat pimeässä.
-
-LYHDYT JA SEURALAISET
-Löydä Lyhtyullakolle piilotetut kymmenen lyhtyä, niin saat Lyhtyleijan ja pikkukoin, joka seuraa sinua. Myös varpunen ja pöllönpoika voivat lähteä mukaan.
-
-SAAVUTUKSET
-Yksitoista saavutusta ja kaksi Game Center -tulostaulukkoa: korkein kerros ja päivän torni.
-
-RAKENNA PAREMPI LEIJA
-Kerää höyheniä matkalla ja käytä ne leijapajassa: pidemmät siivet pidempään liitoon, tuplahyppy ja tuulimagneetti, joka vetää höyheniä luoksesi.
-
-PÄIVÄN TORNI
-Joka päivä on uusi torni, sama kaikille. Kiipeä niin korkealle kuin pääset, ansaitse jopa kolme tähteä, jaa korkeutesi ja vertaa kavereihin kuusinumeroisella koodilla – tiliä ei tarvita. Tornin väki antaa sinulle joka päivä kolme pientä tehtävää, ja päivän lahja odottaa sinua.
-
-Kodikasta pikseligrafiikkaa ja rauhallista musiikkia. Ei mainoksia, ei seurantaa eikä tilauksia. Jokaiseen kerrokseen voi kiivetä maksamatta. Vapaaehtoiset kertaostot: Kellonsoittajan avain, Silkkileija, Revontulipaketti, Kiipeilijän aloituspaketti ja Höyhenkori.
+Suloinen lemmikki lasipurkissa
 ```
 
-**Keywords** (max 100)
+**Promotional Text**
 ```
-tasohyppely,hyppy,liito,torni,kello,leija,pikseli,retro,arcade,päivittäinen,offline,tuuli,höyhen
+Hennosti hehkuva muna lasipurkissa. Kuoriuta Jarlingisi, ruoki sitä, leiki sen kanssa, sisusta purkki ja katso, kun siitä kasvaa yksi 24 muodosta.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Uusi maailma: Lyhtyullakko (kerrokset 40–49). Kapeat lampputasanteet huojuvat pimeässä, ja lepakot lepattavat kerrosten halki.
+Eräänä yönä löydät lasipurkin, jossa on hennosti hehkuva muna. Napauta sitä, niin siitä kuoriutuu Jarling: pieni pyöreä otus, jolla on isot silmät ja hehkuva sydän ja joka elää valosta, sammaleesta ja seurasta.
 
-• Löydä kymmenen lyhtyä, niin saat Lyhtyleijan ja pikkukoin seuralaiseksi
-• Seuralaiset: Varpunen, Pikkukoi ja Pöllönpoika seuraavat sinua kiivetessäsi
-• Uusia leijoja Pajassa uudella Ulkonäkö-välilehdellä
-• Yksitoista saavutusta ja Game Center -tulostaulukot
-• Kolme uutta päivittäistä tehtävää
-• Kaksi uutta vapaaehtoista pakettia: Revontulipaketti ja Kiipeilijän aloituspaketti
+HOIVAA OIKEASSA AJASSA
+Jarlingisi nukkuu, syö ja kasvaa oikeassa ajassa. Syötä sille sammalta tai valomarjoja, leiki sen kanssa, siivoa purkki ja peittele se nukkumaan. Yöllä purkki pimenee ja kimallusta kertyy aamuun asti.
+
+NAPPAA TULIKÄRPÄSIÄ
+Pelaa 30 sekunnin minipeliä, jossa napataan tulikärpäsiä ja ansaitaan kimallusta, ja käytä se ruokaan ja huonekaluihin.
+
+SISUSTA PURKKI
+Sienisänky, lyhtyjä, kirjahylly ja paljon muuta. Tee purkista kodikas koti.
+
+24 MUOTOA
+Muutaman hoivapäivän jälkeen Jarlingisi muuttuu. Muotokirja näyttää 24 muotoa puussa, ja saamasi muoto riippuu siitä, miten hoidat sitä: eniten leikkiä, eniten valomarjoja, eniten vierailuja ystävillä…
+
+VIERAILE YSTÄVILLÄ
+Vieraile ystäviesi purkeissa kuusinumeroisella ystäväkoodilla ja jätä lahja, jonka he löytävät seuraavana päivänä. Tiliä ei tarvita.
+
+JOKA PÄIVÄ
+Päivittäinen lahja, putki pidettäväksi ja uusi toive joka aamu.
+
+LEMPEÄ PIKKUYSTÄVÄ
+Jarlingisi ei voi koskaan kuolla eikä karata, ja kaikki 24 muotoa saa ilman maksua. Ei mainoksia eikä seurantaa. Pehmeää pikseligrafiikkaa, soittorasiamusiikkia ja 15 kieltä.
+
+Valinnaiset ostot: Kimallepurkki, Toinen muna, Muotolyhty ja Aloituspurkki.
+```
+
+**Keywords**
+```
+virtuaalilemmikki,otus,kuoriutua,muna,söpö,hoitaa,kasvattaa,muodot,pikseli,tulikärpänen,päivittäin
 ```

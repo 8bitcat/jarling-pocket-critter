@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (pl)
+# Jarling: Pocket Critter – App Store texts (pl)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Latawiec na jeden kciuk
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-Wiatr ucichł, a wieża zasnęła. Wspinaj się jednym kciukiem, szybuj nad przepaściami na łatanym latawcu i dzwoń każdym dzwonem, by obudzić kolejne piętra.
-```
-
-**Description** (max 4,000)
-```
-Sto lat temu wiatr przestał wiać, a wielka wieża z dzwonami zasnęła. Wren, mała dzwonniczka z łatanym latawcem, wyrusza, by wspiąć się na nią piętro po piętrze i zadzwonić każdym dzwonem, aby znów ją obudzić.
-
-JEDEN KCIUK
-Wren biegnie sama i zawraca przy ścianach. Stuknij w dowolnym miejscu, by skoczyć. Przytrzymaj palec, gdy spada, a latawiec się otworzy i Wren przeszybuje nad szerokimi przepaściami. To wszystko – łatwo się nauczyć, a każde piętro wymaga dobrego wyczucia.
-
-OBUDŹ WIEŻĘ
-Na szczycie każdego piętra czeka śpiący dzwon. Zadzwoń nim, a szary kamień wypełni się kolorami, okna rozbłysną, a mieszkańcy wieży wyjdą się przywitać. Dzwon to także punkt kontrolny: jeśli strąci cię wrona albo zębatka, zaczynasz od ostatniego dzwonu.
-
-PIĘĆ ŚWIATÓW
-Co dziesięć pięter wieża się zmienia: Sale Bluszczu, Chmurny Ogród z ciepłymi prądami wznoszącymi, Zegarownia z obracającymi się mosiężnymi zębatkami, Burzowy Dach z błyskawicami i gniazdami wron oraz Strych Lampionów, gdzie w ciemności kołyszą się wąskie półki z lampami i fruwają nietoperze.
-
-LAMPIONY I TOWARZYSZE
-Znajdź dziesięć lampionów ukrytych na Strychu Lampionów, a zdobędziesz Latawiec Lampionów i małą ćmę, która leci za tobą. Dołączyć mogą też Wróbel i Sówka.
-
-OSIĄGNIĘCIA
-Jedenaście osiągnięć i dwa rankingi w Game Center: najwyższe piętro i dzisiejsza wieża.
-
-ZBUDUJ LEPSZY LATAWIEC
-Zbieraj po drodze pióra i wydawaj je w warsztacie latawców: dłuższe skrzydła, by szybować dalej, podwójny skok i magnes wiatru, który przyciąga do ciebie pióra.
-
-DZISIEJSZA WIEŻA
-Codziennie czeka nowa wieża, taka sama dla wszystkich. Wespnij się jak najwyżej, zdobądź do trzech gwiazdek, pochwal się wysokością i porównaj wynik ze znajomymi dzięki sześciocyfrowemu kodowi – bez zakładania konta. Mieszkańcy wieży dają ci codziennie trzy małe zadania, a do tego czeka na ciebie codzienny prezent.
-
-Przytulna grafika pixel art i spokojna muzyka. Bez reklam, bez śledzenia i bez subskrypcji. Każde piętro można zdobyć bez płacenia. Opcjonalne zakupy jednorazowe: Klucz Dzwonnika, Jedwabny latawiec, Pakiet Zorzy, Pakiet startowy wspinacza i Kosz piór.
+Przytulny pupil w słoiku
 ```
 
-**Keywords** (max 100)
+**Promotional Text**
 ```
-platformówka,skakanie,szybowanie,wieża,dzwon,piksel,retro,zręcznościowa,offline,wiatr,pióra
+Delikatnie świecące jajo w szklanym słoiku. Wykluj swojego Jarlinga, karm go, baw się z nim, urządź jego słoik i patrz, jak staje się jedną z 24 form.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Nowy świat: Strych Lampionów (piętra 40–49). W ciemności kołyszą się wąskie półki z lampami, a między piętrami fruwają nietoperze.
+Pewnej nocy znajdujesz szklany słoik z delikatnie świecącym jajem w środku. Dotknij go, a wykluje się Jarling: małe okrągłe stworzonko z dużymi oczami i świecącym serduszkiem, które żyje światłem, mchem i towarzystwem.
 
-• Znajdź dziesięć lampionów i zdobądź Latawiec Lampionów oraz towarzyszkę Małą ćmę
-• Towarzysze: Wróbel, Mała ćma i Sówka lecą za tobą podczas wspinaczki
-• Nowe latawce w Warsztacie, w nowej zakładce Wygląd
-• Jedenaście osiągnięć i rankingi w Game Center
-• Trzy nowe codzienne zadania
-• Dwa nowe opcjonalne pakiety: Pakiet Zorzy i Pakiet startowy wspinacza
+OPIEKA W CZASIE RZECZYWISTYM
+Twój Jarling śpi, je i rośnie w czasie rzeczywistym. Karm go mchem lub jagodami światła, baw się z nim, sprzątaj słoik i kładź go spać. Nocą słoik ciemnieje, a do rana zbiera się blask.
+
+ŁAP ŚWIETLIKI
+Zagraj w 30-sekundową minigrę z łapaniem świetlików, zdobądź blask i wydaj go na jedzenie i meble.
+
+URZĄDŹ SŁOIK
+Łóżko-grzyb, latarenki, regał z książkami i wiele więcej. Zrób ze słoika przytulny dom.
+
+24 FORMY
+Po kilku dniach opieki Twój Jarling się przemienia. Księga form pokazuje 24 formy w drzewie, a to, którą dostaniesz, zależy od Twojej opieki: najwięcej zabawy, najwięcej jagód światła, najwięcej wizyt u znajomych…
+
+ODWIEDZAJ ZNAJOMYCH
+Odwiedzaj słoiki znajomych za pomocą 6-cyfrowego kodu i zostaw prezent, który znajdą następnego dnia. Bez konta.
+
+CODZIENNIE
+Codzienny prezent, seria do utrzymania i nowe życzenie każdego ranka.
+
+ŁAGODNY MAŁY PRZYJACIEL
+Twój Jarling nigdy nie umrze ani nie ucieknie, a wszystkie 24 formy zdobędziesz bez płacenia. Bez reklam i bez śledzenia. Miękka grafika pikselowa, muzyka pozytywki i 15 języków.
+
+Zakupy opcjonalne: Słoik blasku, Drugie jajo, Latarnia form i Słoik startowy.
+```
+
+**Keywords**
+```
+wirtualny zwierzak,stworek,wykluć,jajo,słodki,opieka,hodować,ewolucja,formy,piksel,świetlik
 ```

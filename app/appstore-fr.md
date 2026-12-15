@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (fr)
+# Jarling: Pocket Critter – App Store texts (fr)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Grimpe avec un cerf-volant
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-Le vent s'est tu et la tour s'est endormie. Grimpe d'un seul pouce, plane au-dessus des vides et sonne chaque cloche pour réveiller les étages.
-```
-
-**Description** (max 4,000)
-```
-Il y a cent ans, le vent a cessé de souffler et le grand clocher s'est endormi. Wren, une petite sonneuse de cloches au cerf-volant rapiécé, part l'escalader étage par étage et sonner chaque cloche pour le réveiller.
-
-UN SEUL POUCE
-Wren court toute seule et fait demi-tour aux murs. Touche l'écran n'importe où pour sauter. Garde le doigt appuyé pendant qu'elle tombe : le cerf-volant s'ouvre et elle plane au-dessus des grands vides. C'est tout – facile à apprendre, et chaque étage demande un bon timing.
-
-RÉVEILLE LA TOUR
-En haut de chaque étage, une cloche endormie attend. Fais-la sonner : la pierre grise se remplit de couleurs, les fenêtres s'allument et les habitants de la tour sortent te dire bonjour. La cloche est aussi ton point de contrôle : si un corbeau ou un engrenage te fait tomber, tu repars de la dernière cloche.
-
-CINQ MONDES
-Tous les dix étages, la tour change : les Salles de lierre, le Jardin des nuages et ses courants chauds, les Rouages et leurs engrenages en laiton, le Toit des orages avec ses éclairs et ses nids de corbeaux, et le Grenier aux lanternes, où d'étroites corniches de lampes se balancent et où des chauves-souris volettent dans le noir.
-
-LANTERNES ET COMPAGNONS
-Trouve les dix lanternes cachées dans le Grenier aux lanternes pour gagner le cerf-volant lanterne et une petite phalène qui te suit. Un moineau et un petit hibou peuvent aussi t'accompagner.
-
-SUCCÈS
-Onze succès et deux classements Game Center : l'étage le plus haut et la tour du jour.
-
-FABRIQUE UN MEILLEUR CERF-VOLANT
-Ramasse des plumes en chemin et dépense-les à l'atelier : des ailes plus longues pour planer plus loin, un double saut et un aimant à vent qui attire les plumes vers toi.
-
-LA TOUR DU JOUR
-Chaque jour, une nouvelle tour, la même pour tous. Grimpe le plus haut possible, gagne jusqu'à trois étoiles, partage ta hauteur et compare-toi à tes amis grâce à un code à six chiffres – sans compte. Les habitants de la tour te confient trois petites missions par jour, et un cadeau du jour t'attend.
-
-Un pixel art douillet et une musique apaisante. Pas de pub, pas de pistage et pas d'abonnement. Chaque étage peut se grimper sans payer. Achats uniques facultatifs : la Clé du sonneur, le Cerf-volant de soie, le Pack boréal, le Pack de départ et le Panier de plumes.
+Un petit compagnon en bocal
 ```
 
-**Keywords** (max 100, commas without spaces)
+**Promotional Text**
 ```
-plateforme,saut,planer,tour,cloche,pixel,rétro,arcade,casual,quotidien,hors ligne,douillet,plume
+Un œuf qui brille doucement dans un bocal. Fais éclore ton Jarling, nourris-le, joue avec lui, décore son bocal et regarde-le devenir l’une de 24 formes.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Un nouveau monde : le Grenier aux lanternes (étages 40 à 49). D'étroites corniches de lampes se balancent dans le noir et des chauves-souris volettent d'un étage à l'autre.
+Une nuit, tu trouves un bocal en verre avec un œuf qui brille doucement à l’intérieur. Touche-le, et un Jarling éclot : une petite créature ronde aux grands yeux et au cœur lumineux, qui vit de lumière, de mousse et de compagnie.
 
-• Trouve les dix lanternes pour gagner le cerf-volant lanterne et la Petite phalène comme compagnon
-• Compagnons : le Moineau, la Petite phalène et le Petit hibou te suivent pendant l'escalade
-• De nouveaux cerfs-volants à l'atelier, dans le nouvel onglet Style
-• Onze succès et des classements Game Center
-• Trois nouvelles missions quotidiennes
-• Deux nouveaux packs facultatifs : le Pack boréal et le Pack de départ
+DES SOINS EN TEMPS RÉEL
+Ton Jarling dort, mange et grandit en temps réel. Nourris-le de mousse ou de baies de lumière, joue avec lui, nettoie son bocal et mets-le au lit. La nuit, le bocal s’assombrit et des éclats s’accumulent jusqu’au matin.
+
+ATTRAPE DES LUCIOLES
+Joue à un mini-jeu de 30 secondes pour attraper des lucioles et gagner des éclats, puis dépense-les en nourriture et en meubles.
+
+DÉCORE LE BOCAL
+Un lit champignon, des lanternes, une bibliothèque et bien plus. Fais du bocal un nid douillet.
+
+24 FORMES
+Après un certain nombre de jours de soins, ton Jarling se transforme. Le livre des formes montre 24 formes dans un arbre, et la forme obtenue dépend de tes soins : le plus de jeux, le plus de baies de lumière, le plus de visites chez des amis…
+
+RENDS VISITE À TES AMIS
+Visite les bocaux de tes amis avec un code ami à 6 chiffres et laisse un cadeau qu’ils trouveront le lendemain. Aucun compte nécessaire.
+
+CHAQUE JOUR
+Un cadeau quotidien, une série à garder et un nouveau souhait chaque matin.
+
+UN PETIT AMI TOUT DOUX
+Ton Jarling ne peut jamais mourir ni s’enfuir, et les 24 formes sont accessibles sans payer. Pas de pub ni de pistage. Pixel art tout doux, musique de boîte à musique et 15 langues.
+
+Achats facultatifs : le Bocal d’éclats, le Deuxième œuf, la Lanterne des formes et le Bocal de départ.
+```
+
+**Keywords**
+```
+animal virtuel,créature,éclore,œuf,mignon,soigner,élever,évoluer,formes,pixel,luciole,quotidien
 ```

@@ -1,6 +1,6 @@
-// Kitebell Tower köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
-// santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), samma som
-// spelets butik visar (js/state.js PRODUCTS: $3.99, $1.99, $1.49). Alla länder utom Kina. Spelets sida: js/shop.js.
+// Jarling: Pocket Critter köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad
+// från Kitebell Tower och anpassad efter Tinker Lane (2026-12-15): Sverige är basland och kronpriset sätts exakt
+// (KONCEPT.md: 19, 49, 39 kr; startburken 12 kr = $0.99 i USA). Alla länder utom Kina.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
 // (köpen följer med 1.0 i samma reviewSubmission: node app/tools/asc-app.mjs skicka).
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
@@ -14,10 +14,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846888788';   // Kitebell Tower
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847475800';   // Jarling: Pocket Critter
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
-const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone 2208×1242 (tools/iap-bild.mjs)
-const REVIEW = "Open the shop with the Shop button in the bottom row of the start screen (the first start goes straight into floor 1; tap the pause button at the top right and 'Back to the tower' to reach the start screen). Bell Ringer's Key (non-consumable): on the tower map (Map button) every woken floor can be chosen as a starting point, and every feather counts double. Silk Kite (non-consumable): the kite glides 30 % longer and gets a rainbow tail (visible in the Workshop under Kite cloth). Feather Basket (consumable): 800 feathers for the kite workshop. Aurora Pack (non-consumable, new in 1.1): the Aurora kite and the Owlet companion, cosmetic only; choose them in the Workshop under the Look tab. Climber's Starter Pack (non-consumable, new in 1.1): 600 feathers once, the Sunrise kite and the Sparrow companion. Restore purchases is in the shop and in the settings.";
+const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, iPhone JPEG 1242×2208 – görs av spelsessionen
+const REVIEW = "The shop opens with the Shop button in the bottom row of the jar screen and lists all four purchases. Glimmer Jar (consumable): 500 glimmer, the in-game currency for furniture and food; offered at the earliest on day 2 in the furniture shop when an item costs a little more than the player has. Second Egg (non-consumable): a second jar with a new egg that hatches into a second Jarling with 8 forms of its own; offered in the form book after the first transformation. Form Lantern (non-consumable): shows exactly what each rare form needs and unlocks 3 rare jar themes; offered in the form book after looking at a locked form. Starter Jar (non-consumable): 300 glimmer, the Mushroom Bed and the Golden Lantern right away. No purchase is shown during the first session. The Jarling can never die or run away, and all 24 forms can be reached without paying. Restore Purchases is in the shop and in Settings.";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -40,22 +40,21 @@ async function call(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, val B 2026-12-13; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.kitebelltower.';
+// ---------- köpen (1.0, betalplanen i KONCEPT.md). Namn ≤ 30, beskrivning ≤ 45 tecken. kr = målpris i Sverige. ----------
+// Startburken ($0.99-nivån): Apple räknar $0.99 → 9 kr men 9 kr → $0.49, så med Sverige som basland hade USA fått $0.49.
+// 10–15 kr ger alla $0.99; 12 kr = $0.99 + svensk moms (2026-12-15).
+const PFX = 'io.eightbitcat.jarling.';
 const PRODUKTER = [
-  { sku: PFX + 'nyckel', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
-    'en-US': ["Bell Ringer's Key", 'Start at any woken bell, double feathers'], sv: ['Klockringarens nyckel', 'Börja vid valfri klocka, dubbla fjädrar'] } },
-  { sku: PFX + 'silke', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Silk Kite', 'Glides 30 % longer, with a rainbow tail'], sv: ['Silkesdraken', 'Glider 30 % längre, med regnbågssvans'] } },
-  { sku: PFX + 'fjaderkorg', typ: 'CONSUMABLE', usd: 1.49, loc: {
-    'en-US': ['Feather Basket', '800 feathers for the kite workshop'], sv: ['Fjäderkorg', '800 fjädrar till drakateljén'] } },
-  // 1.1 (utbyggnaden Lyktloftet, 2026-12-14)
-  { sku: PFX + 'norrsken', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Aurora Pack', 'Aurora kite and Owlet companion, looks only'], sv: ['Norrskenspaketet', 'Norrskensdraken och Ugglungen, bara utseende'] } },
-  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', usd: 0.99, loc: {
-    'en-US': ["Climber's Starter Pack", '600 feathers, Sunrise kite and Sparrow'], sv: ['Klätterpaketet', '600 fjädrar, Soluppgångsdraken och Sparven'] } },
+  { sku: PFX + 'glimmerburk', typ: 'CONSUMABLE', kr: 19, loc: {
+    'en-US': ['Glimmer Jar', '500 glimmer for furniture and food'], sv: ['Glimmerburk', '500 glimmer till möbler och mat'] } },
+  { sku: PFX + 'andraagget', typ: 'NON_CONSUMABLE', kr: 49, loc: {
+    'en-US': ['Second Egg', 'A second jar with an egg and 8 new forms'], sv: ['Andra ägget', 'En burk till med ett ägg och 8 egna former'] } },
+  { sku: PFX + 'formlyktan', typ: 'NON_CONSUMABLE', kr: 39, loc: {
+    'en-US': ['Form Lantern', 'Shows rare form needs, 3 rare jar themes'], sv: ['Formlyktan', 'Visar vägen till sällsynta former, 3 teman'] } },
+  { sku: PFX + 'startpaket', typ: 'NON_CONSUMABLE', kr: 12, loc: {
+    'en-US': ['Starter Jar', '300 glimmer, Mushroom Bed, Golden Lantern'], sv: ['Startburken', '300 glimmer, svampsäng och guldlykta'] } },
 ];
-// 1.1: de 13 övriga språken ur app/store/sprak/<id>.json (iap: { nyckel: [namn, beskrivning], … })
+// de 13 övriga språken ur app/store/sprak/<id>.json (iap: { glimmerburk: [namn, beskrivning], … })
 const BUTIK = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it', pt: 'pt-BR', nl: 'nl-NL', nb: 'no', da: 'da', fi: 'fi', pl: 'pl', tr: 'tr', id: 'id', cs: 'cs' };
 for (const [id, loc] of Object.entries(BUTIK)) {
   const f = path.join(STORE, 'sprak', id + '.json');
@@ -66,6 +65,17 @@ for (const [id, loc] of Object.entries(BUTIK)) {
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect
   for (const [l, [n, d]] of Object.entries(P.loc)) if (!n || !d || n.length > 30 || d.length > 45) throw new Error(`fel längd (${P.sku} ${l}): "${n}" ${n?.length}/30, "${d}" ${d?.length}/45`);
+}
+// Sverige är basland och kronpriset sätts exakt (som Tinker Lane 2026-12-14): med USA som basland blir de svenska
+// priserna andra än konceptets. Övriga länder räknas om av Apple; USD-priset visas för loggen.
+async function prispunkt(id, P) {
+  const swe = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=SWE&limit=200`);
+  let bast = null;
+  for (const p of swe) { const d = Math.abs(+p.attributes.customerPrice - P.kr); if (!bast || d < bast.d) bast = { p, d, sek: +p.attributes.customerPrice }; }
+  if (!bast) throw new Error(`hittar ingen svensk prisnivå nära ${P.kr} kr`);
+  const eq = await call('GET', `/v1/inAppPurchasePricePoints/${bast.p.id}/equalizations?filter[territory]=USA&limit=5`);
+  bast.usd = +(eq.data?.[0]?.attributes?.customerPrice ?? NaN);
+  return bast;
 }
 
 const befintliga = () => alla(`/v1/apps/${APP}/inAppPurchasesV2?limit=200`);
@@ -155,14 +165,19 @@ if (cmd === 'allt') {
       if (!fin) { await call('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale, name, description }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id } } } } }); console.log(`  + ${locale}: ${name} – ${description}`); }
       else if (fin.attributes.name !== name || fin.attributes.description !== description) console.log(`  (${locale} finns redan: "${fin.attributes.name}" / "${fin.attributes.description}" – lämnas)`);
     }
-    // priset: USA som basland, exakt Apple-prispunkt i USD
+    // priset: Sverige som basland (se prispunkt)
     const sched = await tyst404(call('GET', `/v2/inAppPurchases/${id}/iapPriceSchedule`));
-    if (!sched?.data) {
-      const pts = await alla(`/v2/inAppPurchases/${id}/pricePoints?filter[territory]=USA&limit=200`);
-      const pt = pts.find((p) => Math.abs(+p.attributes.customerPrice - P.usd) < 0.001);
-      if (!pt) throw new Error(`ingen prispunkt $${P.usd} för ${P.sku}`);
-      await call('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, baseTerritory: { data: { type: 'territories', id: 'USA' } }, manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }] } } }, included: [{ type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: pt.id } } } }] });
-      console.log(`  + pris $${P.usd} (basland USA)`);
+    let satt = null;
+    if (sched?.data) {   // finns ett pris: läs det, och byt bara om köpet inte har skickats in eller godkänts
+      const mp = await call('GET', `/v1/inAppPurchasePriceSchedules/${sched.data.id}/manualPrices?include=inAppPurchasePricePoint&filter[territory]=SWE&limit=5`);
+      satt = +((mp.included || []).find((x) => x.type === 'inAppPurchasePricePoints')?.attributes?.customerPrice ?? NaN);
+    }
+    const ute = !['MISSING_METADATA', 'READY_TO_SUBMIT', 'DEVELOPER_ACTION_NEEDED', 'REJECTED'].includes(iap.attributes.state);
+    if (sched?.data && satt !== P.kr) console.log(ute ? `  ! pris ${satt} kr, målet är ${P.kr} kr – köpet är ${iap.attributes.state}, så priset ändras INTE utan Carl` : `  ~ pris ${satt} kr → ${P.kr} kr (köpet är inte inskickat)`);
+    if (!sched?.data || (satt !== P.kr && !ute)) {
+      const { p: pt, sek, usd } = await prispunkt(id, P);
+      await call('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, baseTerritory: { data: { type: 'territories', id: 'SWE' } }, manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${p0}' }] } } }, included: [{ type: 'inAppPurchasePrices', id: '${p0}', attributes: { startDate: null }, relationships: { inAppPurchasePricePoint: { data: { type: 'inAppPurchasePricePoints', id: pt.id } } } }] });
+      console.log(`  + pris ${sek} kr (basland Sverige, mål ${P.kr} kr) = $${usd} i USA`);
     }
     // alla länder utom Kina, även nya
     const avail = await tyst404(call('GET', `/v2/inAppPurchases/${id}/inAppPurchaseAvailability`));

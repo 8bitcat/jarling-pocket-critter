@@ -1,31 +1,20 @@
 {
  "iap": {
-  "nyckel": ["Chiave del campanaro", "Parti da ogni campana, piume doppie"],
-  "silke": ["Aquilone Seta", "Plana il 30 % in più, coda arcobaleno"],
-  "fjaderkorg": ["Cesto di piume", "800 piume per la bottega degli aquiloni"],
-  "norrsken": ["Pacchetto Aurora", "Aquilone Aurora e Gufetto, solo aspetto"],
-  "startpaket": ["Kit dello scalatore", "600 piume, Aquilone Alba e Passerotto"]
- },
- "ach": {
-  "forsta": ["Prima campana", "Suona la tua prima campana.", "Fatto: hai suonato la tua prima campana."],
-  "v10": ["Sale d'Edera sveglie", "Sveglia il piano 10.", "Fatto: hai svegliato il piano 10."],
-  "v20": ["Giardino di Nuvole sveglio", "Sveglia il piano 20.", "Fatto: hai svegliato il piano 20."],
-  "v30": ["Ingranaggi svegli", "Sveglia il piano 30.", "Fatto: hai svegliato il piano 30."],
-  "v40": ["Tetto dei Tuoni sveglio", "Sveglia il piano 40.", "Fatto: hai svegliato il piano 40."],
-  "v50": ["Cima della torre", "Sveglia tutta la Soffitta delle Lanterne (piano 50).", "Fatto: hai svegliato tutta la Soffitta delle Lanterne (piano 50)."],
-  "lyktor": ["Collezionista di lanterne", "Trova tutte e dieci le lanterne.", "Fatto: hai trovato tutte e dieci le lanterne."],
-  "glid300": ["Danza nel cielo", "Plana per 5 minuti in tutto.", "Fatto: hai planato per 5 minuti in tutto."],
-  "svit7": ["Settimana di campane", "Fai una serie di 7 giorni.", "Fatto: hai fatto una serie di 7 giorni."],
-  "dagens3": ["Tre stelle", "Ottieni tre stelle nella torre del giorno.", "Fatto: hai ottenuto tre stelle nella torre del giorno."],
-  "drake": ["Maestro d'aquiloni", "Completa un pezzo d'aquilone in bottega.", "Fatto: hai completato un pezzo d'aquilone in bottega."]
- },
- "tavlor": {
-  "kb_vaningar": ["Piano più alto", " piani", " piano"],
-  "kb_dagens": ["Torre del giorno", " m", " m"]
- },
- "event": [
-  "Nuovo: Soffitta delle Lanterne",
-  "Un nuovo mondo: dieci lanterne da trovare al buio",
-  "Sali nella Soffitta delle Lanterne, evita i pipistrelli e trova le dieci lanterne per un aquilone e una falenina."
- ]
+  "glimmerburk": [
+   "Barattolo di luccichii",
+   "500 luccichii per mobili e cibo"
+  ],
+  "andraagget": [
+   "Secondo uovo",
+   "Un altro barattolo con uovo e 8 forme"
+  ],
+  "formlyktan": [
+   "Lanterna delle forme",
+   "Svela le forme rare e 3 temi rari"
+  ],
+  "startpaket": [
+   "Barattolo iniziale",
+   "300 luccichii, letto fungo, lanterna d'oro"
+  ]
+ }
 }

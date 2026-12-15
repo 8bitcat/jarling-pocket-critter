@@ -1,4 +1,6 @@
-// Kitebell Tower Game Center i App Store Connect (1.1): topplistor och prestationer, med språk och bilder.
+// Game Center i App Store Connect: topplistor och prestationer, med språk och bilder. JARLING HAR INGET GAME CENTER I 1.0
+// (beslut 2026-12-15) – verktyget är kvar från förlagan Kitebell Tower och pekar på Jarlings app, men js/data.js har
+// inga ACH/BOARDS för Jarling än. Kör det inte förrän spelet har prestationer och App ID:t har GAME_CENTER.
 // Innehållet läses ur js/data.js (ACH, BOARDS), samma som spelet rapporterar via js/gamecenter.js
 // (GameCenterPlugin.swift). Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
 // Verktyget skickar aldrig in något: topplistorna och prestationerna följer med appversionen.
@@ -12,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { ACH, BOARDS } from '../../js/data.js';
 
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846888788';   // Kitebell Tower
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847475800';   // Jarling: Pocket Critter
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');

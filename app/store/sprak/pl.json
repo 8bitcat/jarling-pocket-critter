@@ -1,98 +1,20 @@
 {
  "iap": {
-  "nyckel": [
-   "Klucz Dzwonnika",
-   "Start od każdego dzwonu, podwójne pióra"
+  "glimmerburk": [
+   "Słoik blasku",
+   "500 blasku na meble i jedzenie"
   ],
-  "silke": [
-   "Jedwabny latawiec",
-   "Szybuje o 30 % dłużej, z tęczowym ogonem"
+  "andraagget": [
+   "Drugie jajo",
+   "Drugi słoik z jajem i 8 nowymi formami"
   ],
-  "fjaderkorg": [
-   "Kosz piór",
-   "800 piór do warsztatu latawców"
-  ],
-  "norrsken": [
-   "Pakiet Zorzy",
-   "Latawiec Zorzy i Sówka, tylko wygląd"
+  "formlyktan": [
+   "Latarnia form",
+   "Pokazuje rzadkie formy, 3 rzadkie motywy"
   ],
   "startpaket": [
-   "Pakiet startowy wspinacza",
-   "600 piór, Latawiec Świtu i Wróbel"
+   "Słoik startowy",
+   "300 blasku, łóżko-grzyb, złota latarnia"
   ]
- },
- "ach": {
-  "forsta": [
-   "Pierwszy dzwon",
-   "Zadzwoń pierwszym dzwonem.",
-   "Zrobione: zadzwoń pierwszym dzwonem."
-  ],
-  "v10": [
-   "Sale Bluszczu obudzone",
-   "Obudź piętro 10.",
-   "Zrobione: obudź piętro 10."
-  ],
-  "v20": [
-   "Chmurny Ogród obudzony",
-   "Obudź piętro 20.",
-   "Zrobione: obudź piętro 20."
-  ],
-  "v30": [
-   "Zegarownia obudzona",
-   "Obudź piętro 30.",
-   "Zrobione: obudź piętro 30."
-  ],
-  "v40": [
-   "Burzowy Dach obudzony",
-   "Obudź piętro 40.",
-   "Zrobione: obudź piętro 40."
-  ],
-  "v50": [
-   "Szczyt wieży",
-   "Obudź cały Strych Lampionów (piętro 50).",
-   "Zrobione: obudź cały Strych Lampionów (piętro 50)."
-  ],
-  "lyktor": [
-   "Zbieracz lampionów",
-   "Znajdź dziesięć lampionów.",
-   "Zrobione: znajdź dziesięć lampionów."
-  ],
-  "glid300": [
-   "Podniebny taniec",
-   "Szybuj łącznie przez 5 minut.",
-   "Zrobione: szybuj łącznie przez 5 minut."
-  ],
-  "svit7": [
-   "Tydzień dzwonów",
-   "Utrzymaj serię przez 7 dni.",
-   "Zrobione: utrzymaj serię przez 7 dni."
-  ],
-  "dagens3": [
-   "Trzy gwiazdki",
-   "Zdobądź trzy gwiazdki w dzisiejszej wieży.",
-   "Zrobione: zdobądź trzy gwiazdki w dzisiejszej wieży."
-  ],
-  "drake": [
-   "Mistrzowski latawiec",
-   "Ulepsz do końca jedną część latawca w warsztacie.",
-   "Zrobione: ulepsz do końca jedną część latawca w warsztacie."
-  ]
- },
- "tavlor": {
-  "kb_vaningar": [
-   "Najwyższe piętro",
-   " pięter",
-   " piętro"
-  ],
-  "kb_dagens": [
-   "Dzisiejsza wieża",
-   " m",
-   " m"
-  ]
- },
- "event": [
-  "Strych Lampionów otwarty",
-  "Nowy świat: dziesięć lampionów w ciemności",
-  "Wespnij się na Strych Lampionów, omijaj nietoperze i znajdź dziesięć lampionów: czeka nowy latawiec i mała ćma."
- ]
+ }
 }

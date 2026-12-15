@@ -1,61 +1,49 @@
-# Kitebell Tower – App Store texts (cs)
+# Jarling: Pocket Critter – App Store texts (cs)
 
-**Name** (max 30)
+**Name**
 ```
-Kitebell Tower
-```
-
-**Subtitle** (max 30)
-```
-Drak a lezení jedním palcem
+Jarling: Pocket Critter
 ```
 
-**Promotional Text** (max 170)
+**Subtitle**
 ```
-Vítr ustal a věž usnula. Lez jedním palcem, plachti přes mezery se záplatovaným drakem a zazvoň na každý zvon, ať se patra zase probudí.
-```
-
-**Description** (max 4,000)
-```
-Před sto lety přestal foukat vítr a velká zvonice usnula. Malá Wren, která se stará o zvony, se se záplatovaným drakem vydává vylézt na ni patro po patře a zazvonit na každý zvon, aby ji znovu probudila.
-
-JEDEN PALEC
-Wren běží sama a u zdí se otáčí. Klepni kamkoli a vyskočí. Když padá, podrž prst na displeji – drak se otevře a Wren přeplachtí přes široké mezery. To je celé – snadno se to naučíš, a přesto každé patro chce dobré načasování.
-
-PROBUĎ VĚŽ
-Na vrcholu každého patra čeká spící zvon. Zazvoň na něj a šedý kámen se naplní barvami, okna se rozsvítí a obyvatelé věže vyjdou pozdravit. Zvon je zároveň kontrolní bod: když tě shodí vrána nebo ozubené kolo, začneš znovu od posledního zvonu.
-
-PĚT SVĚTŮ
-Každých deset pater se věž mění: Síně břečťanu, Oblačná zahrada s teplými stoupavými proudy, Hodinový stroj s točícími se mosaznými koly, Bouřková střecha s blesky a vraními hnízdy a Lampionová půda, kde se ve tmě houpou úzké římsy s lampami a poletují netopýři.
-
-LAMPIONY A SPOLEČNÍCI
-Najdi deset lampionů ukrytých na Lampionové půdě a získáš Lampionového draka a malou můrku, která tě následuje. Přidat se k tobě může i Vrabčák a Sovička.
-
-ÚSPĚCHY
-Jedenáct úspěchů a dva žebříčky v Game Center: nejvyšší patro a dnešní věž.
-
-POSTAV LEPŠÍHO DRAKA
-Cestou sbírej pírka a utrácej je v dílně na draky: delší křídla pro delší plachtění, dvojskok a větrný magnet, který k tobě přitahuje pírka.
-
-DNEŠNÍ VĚŽ
-Každý den čeká nová věž, stejná pro všechny. Vylez co nejvýš, získej až tři hvězdy, pochlub se svou výškou a porovnej se s přáteli pomocí šestimístného kódu – bez účtu. Obyvatelé věže ti každý den dají tři drobné úkoly a čeká na tebe i denní dárek.
-
-Útulná pixel art grafika a klidná hudba. Žádné reklamy, žádné sledování a žádné předplatné. Každé patro se dá vylézt bez placení. Volitelné jednorázové nákupy: Zvoníkův klíč, Hedvábný drak, Balíček polární záře, Startovní balíček lezce a Košík peří.
+Útulný mazlíček ve sklenici
 ```
 
-**Keywords** (max 100)
+**Promotional Text**
 ```
-plošinovka,skákání,plachtění,věž,zvon,pixel,retro,arkáda,oddechová,offline,vítr,peří,šplhání
+Jemně zářící vejce ve skleněné sklenici. Vylíhni si svého Jarlinga, krm ho, hraj si s ním, zařiď mu sklenici a sleduj, jak vyroste do jedné z 24 podob.
 ```
 
-**What's New** (max 4,000)
+**Description**
 ```
-Nový svět: Lampionová půda (patra 40–49). Ve tmě se houpou úzké římsy s lampami a mezi patry poletují netopýři.
+Jedné noci najdeš skleněnou sklenici s jemně zářícím vejcem uvnitř. Ťukni na něj a vylíhne se Jarling: malé kulaté stvoření s velkýma očima a zářícím srdíčkem, které žije ze světla, mechu a společnosti.
 
-• Najdi deset lampionů a získej Lampionového draka a společnici Můrku
-• Společníci: Vrabčák, Můrka a Sovička tě doprovázejí při lezení
-• Noví draci v Dílně na nové kartě Vzhled
-• Jedenáct úspěchů a žebříčky v Game Center
-• Tři nové denní úkoly
-• Dva nové volitelné balíčky: Balíček polární záře a Startovní balíček lezce
+PÉČE V REÁLNÉM ČASE
+Tvůj Jarling spí, jí a roste v reálném čase. Krm ho mechem nebo světelnými bobulemi, hraj si s ním, ukliď mu sklenici a ulož ho ke spánku. V noci sklenice potemní a do rána se nasbírá třpyt.
+
+CHYTEJ SVĚTLUŠKY
+Zahraj si 30sekundovou minihru, ve které chytáš světlušky a získáváš třpyt, a utrať ho za jídlo a nábytek.
+
+ZAŘIĎ SKLENICI
+Houbová postel, lucerny, knihovna a mnohem víc. Udělej ze sklenice útulný domov.
+
+24 PODOB
+Po několika dnech péče se tvůj Jarling promění. Kniha podob ukazuje 24 podob ve stromu a to, kterou získáš, záleží na tvé péči: nejvíc hraní, nejvíc světelných bobulí, nejvíc návštěv u přátel…
+
+NAVŠTĚVUJ PŘÁTELE
+Navštěvuj sklenice přátel pomocí šestimístného kódu a nech jim dárek, který najdou další den. Bez účtu.
+
+KAŽDÝ DEN
+Denní dárek, série, kterou udržíš, a každé ráno nové přání.
+
+LASKAVÝ MALÝ KAMARÁD
+Tvůj Jarling nikdy nemůže umřít ani utéct a všech 24 podob získáš bez placení. Žádné reklamy a žádné sledování. Jemná pixelová grafika, hudba z hrací skříňky a 15 jazyků.
+
+Volitelné nákupy: Sklenice třpytu, Druhé vejce, Lucerna podob a Startovní sklenice.
+```
+
+**Keywords**
+```
+virtuální mazlíček,stvoření,vylíhnout,vejce,roztomilý,péče,vychovat,podoby,pixel,světluška,denní
 ```
