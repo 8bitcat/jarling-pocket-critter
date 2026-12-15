@@ -41,7 +41,7 @@ function heartsRow(c, x, y, n) { for (let i = 0; i < 5; i++) icon(c, i < n ? 'he
 // burken står på bordet strax ovanför önskeskylten; omsorgsknapparna ligger under
 const careY = () => V.H - V.bot - 92;
 const tableY = () => careY() - 46;
-const jarBox = () => { const w = Math.min(V.cw - 70, 160), h = Math.max(130, Math.min(180, tableY() + 2 - (V.top + 92))); return { x: Math.round(V.W / 2 - w / 2), y: tableY() + 2 - h, w, h }; };
+const jarBox = () => { const w = Math.min(V.cw - 74, 152), h = Math.max(130, Math.min(166, tableY() + 2 - (V.top + 92))); return { x: Math.round(V.W / 2 - w / 2), y: tableY() + 2 - h, w, h }; };
 // G.anim: { kind: 'ata' | 'glad' | 'klack', t0 } – korta animationer i burken
 const animPose = () => { const a = G.anim; if (!a) return null; const age = G.t - a.t0; if (age > (a.len || 1.6)) { G.anim = null; return null; } return a.kind; };
 
@@ -55,6 +55,15 @@ export function drawHome(c) {
   // fönstret sitter i väggen ovanför burken, till höger; bordet under
   const winW = Math.min(64, V.cx + V.cw - B.x - B.w + 34), winY = V.top + 66;
   room(c, V, { t, phase: ph, wx: V.cx + V.cw - winW - 10, wy: winY, ww: winW, wh: Math.min(56, Math.max(36, B.y - winY + 24)), tableY: tableY() });
+  // ett inramat porträtt på väggen till vänster om fönstret (den senaste formen), om det finns plats
+  if (B.y - winY > 44 && !isEgg(J)) {
+    const fx = V.cx + 16, fy = winY + 8, fw = 34, fh = 30, dark = ph === 'natt';
+    rect(c, fx + fw / 2 - 1, fy - 6, 2, 2, PAL.tra4); rect(c, fx + 6, fy - 4, fw - 12, 1, PAL.tra4);
+    rect(c, fx - 1, fy - 1, fw + 2, fh + 2, selout(PAL.tra2)); rect(c, fx, fy, fw, fh, dark ? PAL.tra3 : PAL.tra1); rect(c, fx, fy, fw, 1, PAL.tra0);
+    rect(c, fx + 3, fy + 3, fw - 6, fh - 6, dark ? '#8a7aa0' : '#f2e0b8'); rect(c, fx + 3, fy + fh - 9, fw - 6, 6, dark ? '#5e6a4c' : '#a8d65a');
+    mini(c, S.shelf.length ? S.shelf[S.shelf.length - 1].form : J.form, fx + fw / 2, fy + fh - 4);
+    rect(c, fx + 1, fy + fh + 1, fw, 2, 'rgba(30,26,20,0.26)');
+  }
   // de vuxna som flyttat ut står i små burkar bredvid (högst två på varje sida)
   S.shelf.slice(-4).forEach((it, i) => { const side = i % 2 ? 1 : -1, k = i >> 1; smallJar(c, side < 0 ? B.x - 14 - k * 22 : B.x + B.w + 14 + k * 22, tableY() + 2, it.form); });
 

@@ -47,7 +47,7 @@ function bodyMask(f, S) {
   return { w: Math.round(w), h: Math.round(h), rx: w / 2, ry: h / 2 };
 }
 function drawCreature(id, pose, frame) {
-  const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, S = Math.round(f.size * 1.8);
+  const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, S = Math.round(f.size * 2.1);
   const B = bodyMask(f, S), W = B.w + 26, H = B.h + 24;
   const P = new Pix(W, H), cx = W / 2, squash = pose === 'idle' && frame === 1 ? 1 : 0;
   const by = H - 3 - B.ry + squash * 0.5, rx = B.rx + squash * 0.5, ry = B.ry - squash * 0.5;   // kroppens mitt
