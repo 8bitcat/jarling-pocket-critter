@@ -153,7 +153,8 @@ export function drawHome(c) {
   // ---- nedersta raden: formboken, möblerna, vänner, butiken ----
   const by = V.H - V.bot - 46;
   const n24 = found(JARLING_FORMS) + found(SKYMNING_FORMS);
-  [['formbok', 'book', L(['Forms {0}/{1}', 'Former {0}/{1}'], n24, owns('andraagget') ? 32 : 24), () => G.show('formbok'), newEggReady(J)],
+  const nTot = owns('andraagget') ? 32 : 24;
+  [['formbok', 'book', L(['Forms', 'Former']), () => G.show('formbok'), newEggReady(J)],
     ['mobler', 'chair', L(['Furniture', 'Möbler']), () => { G.show('mobler'); G.st8('mobler_oppnad'); }, false],
     ['vanner', 'friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
     ['butik', 'shop', L(['Shop', 'Butik']), () => { G.show('shop'); G.st8('butik_oppnad'); }, false],
@@ -161,8 +162,9 @@ export function drawHome(c) {
     const x = V.cx + 6 + i * (gw + 3);
     G.rects[id] = { x, y: by, w: gw, h: 40 };
     button(c, x, by, gw, 40, '', fn, { kind: 'cream', dot: d, noDeco: true, disabled: eggNow && id !== 'butik', onDisabled: () => say1(L(['Hatch the egg first: tap it three times.', 'Kläck ägget först: tryck tre gånger på det.'])) });
-    icon(c, ic, x + gw / 2 - 8, by + 4, { alpha: eggNow && id !== 'butik' ? 0.5 : 1 });
-    para(c, lab, x + 2, by + 23, gw - 4, { align: 'c', color: PAL.ink1 });
+    if (id === 'formbok') { const cnt = `${n24}/${nTot}`, cw2 = 16 + 2 + textW(cnt), ix = Math.round(x + gw / 2 - cw2 / 2); icon(c, ic, ix, by + 4, { alpha: eggNow ? 0.5 : 1 }); text(c, cnt, ix + 18, by + 8, { color: PAL.red2 }); }
+    else icon(c, ic, x + gw / 2 - 8, by + 4, { alpha: eggNow && id !== 'butik' ? 0.5 : 1 });
+    text(c, fit(lab, gw - 4), x + gw / 2, by + 25, { align: 'c', color: PAL.ink1 });
   });
 }
 
@@ -373,7 +375,7 @@ M.mobler = (c) => {
     if (offerFurn && dayCount() >= 2 && S.sessions >= 2) {
       button(c, r.x, r.y + r.h - 22, r.w - 2, 20, L(['Glimmer Jar: 500 glimmer · {0}', 'Glimmerburk: 500 glimmer · {0}'], priceText('glimmerburk')), () => doBuy('glimmerburk'), { kind: 'sky', icon: 'glimmerjar' });
       if (!G.glimSett) { G.glimSett = 1; G.st8('erbjudande_visat_glimmerburk'); }
-    } else text(c, L(['Tap a thing you own to place it or put it away.', 'Tryck på något du har för att ställa in eller ta bort det.']), r.x + r.w / 2, r.y + r.h - 14, { align: 'c', color: PAL.ink3 });
+    } else para(c, L(['Tap a thing you own to place it or put it away.', 'Tryck på något du har för att ställa in eller ta bort det.']), r.x + 2, r.y + r.h - 20, r.w - 4, { align: 'c', color: PAL.ink3 });
     return;
   }
   // temana
