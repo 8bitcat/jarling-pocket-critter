@@ -1,11 +1,11 @@
 // Köpen i App Store (StoreKit 2 via @capgo/native-purchases, samma tillägg som Santa Surfer och Kurvkungen).
-// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.kitebelltower.<nyckel>).
-// Engångsköpen (nyckel, silke) går att återställa. Fjäderkorgen är förbrukningsbar och bokförs per
-// transaktions-id, så samma köp aldrig ger fjädrar två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
+// Produkterna skapas i App Store Connect med asc/asc-iap.mjs (id io.eightbitcat.jarling.<nyckel>).
+// Engångsköpen (andraagget, formlyktan, startpaket) går att återställa. Glimmerburken är förbrukningsbar och bokförs per
+// transaktions-id, så samma köp aldrig ger glimmer två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
 import { kop, persistKop, grantProduct, PRODUCTS } from './state.js';
 
-const PFX = 'io.eightbitcat.kitebelltower.';
+const PFX = 'io.eightbitcat.jarling.';
 const consumable = (k) => !PRODUCTS[k]?.once;
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };

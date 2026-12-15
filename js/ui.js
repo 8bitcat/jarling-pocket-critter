@@ -1,7 +1,7 @@
 // Gränssnittets grund: tryck, rullning och knappar. Allt ritas om varje bildruta; varje knapp anmäler sin yta
 // med hit(), och ett tryck går till den yta som anmäldes sist (överst). block() spärrar allt under en ruta.
-// Utseendet: knapparna är tygvimplar (röd duk som draken) och mässingsplåtar med nitar; rutorna är stenramar
-// med pergament i mitten och en vimpel som rubrik.
+// Utseendet (Jarling): knapparna är mjuka plattor av bär (rosa), mossa (grön med tuvor på ovansidan), glas (ljusblå
+// med en glansstrimma) och trä; rutorna är träramar med pergament och en liten hängande träskylt med mossa som rubrik.
 import { V, PAL, rect, panel, icon, rivet, pennant, selout, SHADE, VEIL } from './gfx.js';
 import { text, textW } from './font.js';
 import { play } from './sound.js';
@@ -65,15 +65,15 @@ export function endScroll(c) { clipStack.pop(); c.restore(); }
 export function resetScroll(id) { scrolls.delete(id); }
 export function scrollTo(id, off) { const s = scrolls.get(id) || { off: 0, v: 0 }; s.off = off; scrolls.set(id, s); }
 
-// knapptyper: red (drakduk, huvudknapp), brass (mässingsplåt), sky (himmelsblå duk), stone (träplatta), cream, dark
+// knapptyper: red (bär, huvudknapp), green (mossa), sky (glas), brass (honung), stone (trä), cream, dark
 // Alla är rundade plattor med en «läpp» (mörkare underkant) som försvinner när man trycker. Konturen är sel-out.
 const KINDS = {
-  red: { top: PAL.red0, mid: PAL.red1, low: PAL.red2, edge: selout(PAL.red2), ink: PAL.cream0, out: selout(PAL.red2), cloth: true },
-  brass: { top: PAL.gold0, mid: PAL.gold1, low: PAL.gold2, edge: selout(PAL.gold2), ink: PAL.ink1, plate: true },
-  sky: { top: PAL.blu0, mid: '#8cc0f0', low: PAL.blu1, edge: selout(PAL.blu1), ink: PAL.ink1, cloth: true },
+  red: { top: '#ffd0e0', mid: '#ff9ec4', low: '#e070a0', edge: selout('#e070a0'), ink: PAL.ink0, berry: true },
+  brass: { top: PAL.gold0, mid: PAL.gold1, low: PAL.gold2, edge: selout(PAL.gold2), ink: PAL.ink1 },
+  sky: { top: '#eef8ff', mid: '#c8e4f4', low: '#8cb8d8', edge: selout('#8cb8d8'), ink: PAL.ink1, glass: true },
   stone: { top: PAL.tra1, mid: PAL.tra2, low: PAL.tra3, edge: selout(PAL.tra3), ink: PAL.cream0, out: selout(PAL.tra3), plate: true },
   cream: { top: PAL.cream0, mid: PAL.cream, low: PAL.cream3, edge: PAL.tra4, ink: PAL.ink1 },
-  green: { top: PAL.grn0, mid: PAL.grn1, low: PAL.grn3, edge: selout(PAL.grn3), ink: PAL.ink0, cloth: true },
+  green: { top: PAL.grn0, mid: PAL.grn1, low: PAL.grn3, edge: selout(PAL.grn3), ink: PAL.ink0, moss: true },
   dark: { top: PAL.st2, mid: PAL.st3, low: PAL.st4, edge: selout(PAL.st4), ink: PAL.st1 },
 };
 export function button(c, x, y, w, h, label, fn, o = {}) {
@@ -86,9 +86,11 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   rect(c, x + 1, y + 1 + dy, w - 2, h - 3 - dy, K.mid);
   rect(c, x + 2, y + 1 + dy, w - 4, 1, K.top); rect(c, x + 1, y + 2 + dy, 1, h - 6 - dy, K.top);
   if (!down) rect(c, x + 1, y + h - 4, w - 2, 2, K.low);
-  if (K.cloth && !o.disabled) {   // stygn längs kanten, som på draken
-    for (let i = x + 4; i < x + w - 4; i += 4) { rect(c, i, y + 3 + dy, 2, 1, K.low); rect(c, i, y + h - 6 + dy, 2, 1, K.top); }
+  if (K.moss && !o.disabled && !o.noDeco) {   // mosstuvor längs ovankanten
+    for (let i = x + 3; i < x + w - 3; i += 5) { rect(c, i, y - 1 + dy, 2, 2, PAL.grn0); rect(c, i + 2, y + dy, 1, 1, PAL.grn2); }
   }
+  if (K.glass && !o.disabled) { rect(c, x + 3, y + 3 + dy, 2, h - 9, '#fff8ec'); rect(c, x + w - 6, y + 3 + dy, 1, 3, '#fff8ec'); }
+  if (K.berry && !o.disabled && !o.noDeco && h >= 18) { rect(c, x + w - 6, y + 2 + dy, 2, 2, '#fff8ec'); rect(c, x + w - 8, y + 4 + dy, 1, 1, '#ffd0e0'); }
   if (K.plate && !o.disabled && h >= 18 && !o.noDeco) { rivet(c, x + 3, y + 3 + dy); rivet(c, x + w - 5, y + 3 + dy); }
   const tw = textW(label) + (o.icon ? (label ? 18 : 16) : 0), tx = x + Math.round((w - tw) / 2), ty = y + Math.round((h - 8) / 2) + dy;
   if (o.icon) icon(c, o.icon, tx, y + Math.round((h - 16) / 2) + dy);
@@ -96,12 +98,12 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
 export function dot(c, x, y) { const e = selout(PAL.red2); rect(c, x + 1, y, 4, 6, e); rect(c, x, y + 1, 6, 4, e); rect(c, x + 1, y + 1, 4, 4, PAL.red1); rect(c, x + 1, y + 1, 2, 1, PAL.red0); rect(c, x + 4, y + 3, 1, 2, PAL.red2); }
-// rund ikonknapp: en mässingsmedaljong
+// rund ikonknapp: en liten glasbubbla (on = rosa, stone = trä)
 export function iconButton(c, x, y, name, fn, o = {}) {
   x = Math.round(x); y = Math.round(y);
   const s = o.size || 22, down = hit(x - 3, y - 3, s + 6, s + 6, fn), dy = down ? 1 : 0;
-  const fill = o.on ? PAL.red1 : o.kind === 'stone' ? PAL.tra1 : PAL.gold1, hi = o.on ? PAL.red0 : o.kind === 'stone' ? PAL.tra0 : PAL.gold0;
-  const low = o.on ? PAL.red2 : o.kind === 'stone' ? PAL.tra2 : PAL.gold2, e = selout(low);
+  const fill = o.on ? '#ff9ec4' : o.kind === 'stone' ? PAL.tra1 : '#c8e4f4', hi = o.on ? '#ffd0e0' : o.kind === 'stone' ? PAL.tra0 : '#eef8ff';
+  const low = o.on ? '#e070a0' : o.kind === 'stone' ? PAL.tra2 : '#8cb8d8', e = selout(low);
   if (!down) rect(c, x + 2, y + s - 1, s - 2, 2, SHADE);
   rect(c, x + 2, y + dy, s - 4, s - 1, e); rect(c, x, y + 2 + dy, s, s - 5, e); rect(c, x + 1, y + 1 + dy, s - 2, s - 3, e);
   rect(c, x + 2, y + 1 + dy, s - 4, s - 3, fill); rect(c, x + 1, y + 2 + dy, s - 2, s - 5, fill);

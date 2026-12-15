@@ -1,0 +1,404 @@
+// Jarlings grafik, ritad i kod i Drömgården-stilen (D:\GamesProjects\grafikstilar\dromgarden\README.md):
+// platta ytor med ljus uppifrån vänster, ramper med 3–5 toner, sel-out-kontur i en mörkare ton av grannfärgen
+// (aldrig svart), varma skuggor och gräddvitt i stället för vitt. Allt ritas i bildpunkter och förstoras bara med heltal.
+//
+//   creature(c, form, x, y, o)   Jarlingen: fötterna vid (x, y). o: { pose: 'idle'|'blink'|'glad'|'ata'|'sover'|'ledsen', t, scale }
+//   jarArt(c, x, y, w, h, o)     glasburken med mossa, möbler, smuts och eldflugor (o.inner(c) ritar figuren innanför glaset)
+//   room(c, o)                   rummet bakom: brädvägg, fönster med himmel efter klockan, hyllan
+//   furn(c, id, x, y)            en möbel, fötterna vid (x, y)
+//   egg(c, x, y, o)              det lysande ägget
+import { PAL, rect, selout, lighten, darken, shadow, glow, disc, mix, rnd } from './gfx.js';
+import { formOf, RAMP, THEMES } from './data.js';
+
+const K0 = '#2a1c1e';
+// ---------- pixelbuffert med sel-out (som ARK.Pix i Drömgården) ----------
+class Pix {
+  constructor(w, h) { this.w = w; this.h = h; this.a = new Array(w * h).fill(null); }
+  px(x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h && c) this.a[y * this.w + x] = c; }
+  get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : this.a[y * this.w + x]; }
+  rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c); }
+  ell(cx, cy, rx, ry, c) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1) this.px(x, y, c); }
+  // sel-out: varje tom bildpunkt som gränsar till en fylld får en mörkare ton av grannen
+  kontur(skip = null) {
+    const out = this.a.slice();
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
+      if (this.a[y * this.w + x]) continue;
+      let n = null;
+      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const g = this.get(x + dx, y + dy); if (g && g !== skip) { n = g; break; } }
+      if (n) out[y * this.w + x] = selout(n);
+    }
+    this.a = out;
+    return this;
+  }
+  canvas() {
+    const k = document.createElement('canvas'); k.width = this.w; k.height = this.h;
+    const g = k.getContext('2d');
+    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const c = this.a[y * this.w + x]; if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } }
+    return k;
+  }
+}
+
+// ---------- Jarlingen ----------
+const cache = new Map();
+const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+const HEART_S = ['##.##', '#####', '.###.', '..#..'];
+function bodyMask(f, S) {
+  const w = f.form === 'bred' ? S * 1.18 : f.form === 'hog' ? S * 0.86 : S, h = f.form === 'bred' ? S * 0.86 : f.form === 'hog' ? S * 1.14 : S * 0.94;
+  return { w: Math.round(w), h: Math.round(h), rx: w / 2, ry: h / 2 };
+}
+function drawCreature(id, pose, frame) {
+  const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, S = Math.round(f.size * 1.8);
+  const B = bodyMask(f, S), W = B.w + 26, H = B.h + 24;
+  const P = new Pix(W, H), cx = W / 2, squash = pose === 'idle' && frame === 1 ? 1 : 0;
+  const by = H - 3 - B.ry + squash * 0.5, rx = B.rx + squash * 0.5, ry = B.ry - squash * 0.5;   // kroppens mitt
+  const top = by - ry;
+  // ---- bakom kroppen: vingar och svans ----
+  if (f.vinge) wings(P, f, cx, by, rx, ry, frame);
+  if (f.svans) tail(P, f, R, cx + rx - 1, by + ry * 0.35, frame);
+  // ---- öron och horn (bakom huvudets kant) ----
+  if (f.ora) ears(P, f, R, cx, top, rx, frame);
+  // ---- kroppen ----
+  const inside = (x, y) => {
+    let dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - by) / ry;
+    if (f.form === 'droppe' && dy < 0) dx *= 1 + (-dy) * 0.55;   // spetsigare upptill
+    return dx * dx + dy * dy <= 1;
+  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inside(x, y)) continue;
+    const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - by) / ry;
+    let col = R[1];
+    const l = dx * 0.7 + dy;                        // ljus uppifrån vänster
+    if (l < -0.78) col = R[0]; else if (l > 0.62) col = R[2];
+    if (!inside(x + 1, y + 1) && inside(x, y)) col = R[2];          // skuggkant nere till höger
+    if (!inside(x - 1, y - 1) && l < 0.2) col = R[0];               // ljus kant uppe till vänster
+    P.px(x, y, col);
+  }
+  // mönster
+  if (f.monster === 'mage' || f.form === 'bred') P.ell(cx, by + ry * 0.42, rx * 0.55, ry * 0.42, mix(R[0], '#fff8ec', 0.4));
+  if (f.monster === 'prickar') for (const [u, v] of [[-0.55, -0.1], [0.6, 0.05], [-0.3, 0.55], [0.4, 0.55], [0.05, -0.7]]) P.rect(Math.round(cx + u * rx), Math.round(by + v * ry), 2, 2, R[0]);
+  if (f.monster === 'rander') for (let i = -1; i <= 1; i++) P.rect(Math.round(cx + i * rx * 0.45), Math.round(top + 2), 1, Math.round(ry * 0.5), R[2]);
+  // fötter
+  const fy = Math.round(by + ry - 1);
+  for (const s of [-1, 1]) { const fx = Math.round(cx + s * rx * 0.45 - 2); P.rect(fx, fy, 4, 2, R[2]); P.rect(fx, fy, 4, 1, R[1]); }
+  // huvudet: det mesta saker på toppen
+  if (f.topp) topp(P, f, R, cx, top, frame);
+  if (f.horn) horns(P, f, cx, top, rx);
+  P.kontur();
+  // ---- ansiktet och hjärtat (efter konturen, inne i kroppen) ----
+  const ey = Math.round(by - ry * 0.18), ex = Math.max(3, Math.round(rx * 0.42));
+  face(P, pose, frame, Math.round(cx), ey, ex, R);
+  const hy = Math.round(by + ry * 0.28), hcx = Math.round(cx);
+  const HS = S >= 26 ? HEART : HEART_S, hw = HS[0].length;
+  HS.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') P.px(hcx - (hw >> 1) + i, hy + j, j === 0 && i < 3 ? lighten(f.hjarta, 0.5) : f.hjarta); });
+  if (f.monster === 'stjarnor') for (const [u, v] of [[-0.62, 0.15], [0.62, -0.25], [0.5, 0.6]]) { const sx = Math.round(cx + u * rx), sy = Math.round(by + v * ry); P.px(sx, sy, '#fff8ec'); P.px(sx - 1, sy, R[0]); P.px(sx + 1, sy, R[0]); P.px(sx, sy - 1, R[0]); P.px(sx, sy + 1, R[0]); }
+  return { k: P.canvas(), ox: Math.round(cx), oy: H - 1, w: W, h: H, heart: { x: hcx, y: hy + 2 }, top: Math.round(top), rx };
+}
+function face(P, pose, frame, cx, ey, ex, R) {
+  const eye = '#2a1c1e', glint = '#fff8ec', cheek = '#ff9ec4';
+  const shut = pose === 'sover' || (pose === 'blink') || (pose === 'idle' && frame === 3);
+  for (const s of [-1, 1]) {
+    const x = cx + s * ex - (s < 0 ? 2 : 0);
+    if (shut) { P.rect(x, ey + 2, 3, 1, eye); if (pose === 'sover') P.px(x + 1, ey + 3, eye); }
+    else if (pose === 'glad') { P.px(x, ey + 2, eye); P.px(x + 1, ey + 1, eye); P.px(x + 2, ey + 2, eye); }
+    else if (pose === 'ledsen') { P.rect(x, ey + 1, 3, 3, eye); P.px(x + (s < 0 ? 0 : 2), ey + 1, R[1]); P.px(x + 1, ey + 2, glint); }
+    else { P.rect(x, ey, 3, 4, eye); P.px(x, ey, glint); P.px(x + 2, ey + 3, mix(eye, R[1], 0.4)); }
+    P.rect(cx + s * (ex + 2) - (s < 0 ? 1 : 0), ey + 4, 2, 1, cheek);
+  }
+  // munnen
+  const my = ey + 5;
+  if (pose === 'ata' && frame % 2 === 0) { P.rect(cx - 1, my, 3, 2, '#8c2636'); P.px(cx, my + 1, '#e8604c'); }
+  else if (pose === 'glad' || pose === 'ata') { P.px(cx - 1, my, eye); P.px(cx, my + 1, eye); P.px(cx + 1, my, eye); }
+  else if (pose === 'ledsen') { P.px(cx - 1, my + 1, eye); P.px(cx, my, eye); P.px(cx + 1, my + 1, eye); }
+  else if (pose === 'sover') P.px(cx, my, mix(eye, R[1], 0.5));
+  else { P.px(cx - 1, my, eye); P.px(cx, my, eye); }
+}
+function ears(P, f, R, cx, top, rx, frame) {
+  const inner = '#ffb8d0';
+  for (const s of [-1, 1]) {
+    const bx = Math.round(cx + s * rx * 0.55);
+    if (f.ora === 'runda') { P.ell(bx, top + 2, 3.4, 3.4, R[1]); P.ell(bx, top + 2, 1.6, 1.6, R[0]); }
+    else if (f.ora === 'spetsiga') { for (let j = 0; j < 7; j++) { const w = Math.max(1, 4 - Math.floor(j / 2)); P.rect(bx - (w >> 1) + s * Math.floor(j / 3), top + 3 - j, w, 1, j < 2 ? R[2] : R[1]); } P.px(bx + s, top, inner); }
+    else if (f.ora === 'langa') { const tip = frame === 2 ? s : 0; for (let j = 0; j < 12; j++) { const xx = bx - 2 + s * Math.floor(j / 5) + (j > 8 ? tip : 0); P.rect(xx, top + 3 - j, 4, 1, R[1]); if (j > 1 && j < 10) P.rect(xx + 1, top + 3 - j, 2, 1, inner); } P.rect(bx - 2 + s * 2, top - 9, 4, 1, R[0]); }
+    else if (f.ora === 'flikar') { for (let j = 0; j < 7; j++) P.rect(Math.round(cx + s * (rx - 1) - (s < 0 ? 2 : 0) + s * Math.floor(j / 3)), top + 3 + j, 3, 1, j < 2 ? R[1] : R[2]); }
+  }
+}
+function horns(P, f, cx, top, rx) {
+  const bone = ['#fff8ec', '#f0e4cc', '#d8c8ac'], wood = ['#c98e52', '#a46a3a', '#7c4a2a'];
+  if (f.horn === 'sma') for (const s of [-1, 1]) { const x = Math.round(cx + s * rx * 0.35); P.rect(x - 1, top - 1, 2, 3, bone[1]); P.px(x - 1, top - 2, bone[0]); }
+  if (f.horn === 'gevir') for (const s of [-1, 1]) { const x = Math.round(cx + s * rx * 0.4); for (let j = 0; j < 7; j++) P.px(x + s * Math.floor(j / 3), top + 1 - j, wood[j < 3 ? 1 : 0]); P.px(x + s * 3, top - 4, wood[0]); P.px(x + s * 4, top - 5, wood[0]); P.px(x - s, top - 5, wood[0]); }
+  if (f.horn === 'stjarna') { const y = top - 5, x = Math.round(cx); const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 1, y - 2, 3, 5, g[1]); P.rect(x - 3, y, 7, 1, g[1]); P.px(x, y - 3, g[0]); P.px(x - 1, y - 1, g[0]); P.px(x + 1, y + 1, g[2]); P.rect(x, y + 3, 1, 2, '#d8a030'); }
+  if (f.horn === 'spiral') { const x = Math.round(cx); for (let j = 0; j < 8; j++) P.rect(x - (j < 3 ? 1 : 0), top + 1 - j, j < 3 ? 3 : j < 6 ? 2 : 1, 1, j % 2 ? '#ecd4f8' : '#fff8ec'); }
+}
+function topp(P, f, R, cx, top, frame) {
+  const x = Math.round(cx), sw = frame === 2 ? 1 : 0;
+  if (f.topp === 'grodd' || f.topp === 'bar' || f.topp === 'blomma') { P.rect(x, top - 4, 1, 5, '#67a63e'); P.rect(x - 3, top - 4, 3, 2, '#86c04a'); P.px(x - 3, top - 4, '#a8d65a'); }
+  if (f.topp === 'bar') { P.ell(x + 1 + sw, top - 6, 2.6, 2.6, '#c23e3a'); P.px(x + sw, top - 7, '#ff9a84'); P.ell(x + 4 + sw, top - 4, 1.8, 1.8, '#e8604c'); }
+  if (f.topp === 'blomma') { const y = top - 6; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.ell(x + dx + sw, y + dy, 1.6, 1.6, '#fff8ec'); P.px(x + sw, y, '#f6d050'); P.px(x + sw + 1, y, '#f6d050'); }
+  if (f.topp === 'mossa') { for (let i = -4; i <= 4; i++) { const hh = 2 + ((i * 7 + 3) % 3); P.rect(x + i, top + 1 - hh, 1, hh + 1, i % 2 ? '#76ae44' : '#a8d65a'); } P.px(x - 2, top - 3, '#fff0a0'); }
+  if (f.topp === 'svamp') { P.ell(x, top - 2, 7, 3.4, '#e8604c'); P.rect(x - 6, top - 1, 13, 1, '#c23e3a'); P.px(x - 3, top - 4, '#fff8ec'); P.px(x + 2, top - 3, '#fff8ec'); P.px(x + 4, top - 2, '#fff8ec'); P.px(x - 2, top - 4, '#ff9a84'); }
+  if (f.topp === 'antenn') for (const s of [-1, 1]) { for (let j = 0; j < 5; j++) P.px(x + s * (2 + Math.floor(j / 2)), top - j, '#7c4a2a'); P.rect(x + s * 4 - 1 + sw, top - 7, 2, 2, '#fff0a0'); }
+  if (f.topp === 'krona') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 3, top - 2, 7, 2, g[1]); for (const dx of [-3, 0, 3]) P.rect(x + dx, top - 4, 1, 2, g[1]); P.px(x, top - 3, '#e8604c'); }
+  if (f.topp === 'luva') { for (let j = 0; j < 6; j++) P.rect(x - 4 + j + sw * (j > 3 ? 1 : 0), top - j, 9 - j * 2 + 2, 1, j % 2 ? '#5a90dc' : '#3d6cb8'); P.rect(x - 5, top + 1, 11, 2, '#fff8ec'); P.ell(x + 4 + sw, top - 6, 1.6, 1.6, '#fff8ec'); }
+}
+function wings(P, f, cx, by, rx, ry, frame) {
+  const flap = frame === 1 || frame === 2 ? 1 : 0;
+  const C = { blad: ['#a8d65a', '#76ae44'], fjaril: ['#ffd0e0', '#c8a0e8'], mal: ['#f0e4cc', '#c8a468'], drake: ['#9ce0c0', '#38866c'] }[f.vinge];
+  for (const s of [-1, 1]) {
+    const wx = cx + s * (rx + 2), wy = by - ry * 0.35 - flap;
+    if (f.vinge === 'drake') { for (let j = 0; j < 6; j++) P.rect(Math.round(wx + s * j * 0.8 - 2), Math.round(wy - 4 + j), 4, 1, C[j % 2]); P.rect(Math.round(wx + s * 4 - 1), Math.round(wy - 5), 2, 1, C[1]); }
+    else { P.ell(wx + s, wy - 2, 4.4, 4.2 + flap * 0.4, C[0]); P.ell(wx, wy + 4, 3.2, 2.8, C[1]); if (f.vinge === 'mal') P.rect(Math.round(wx), Math.round(wy - 3), 2, 2, '#a46a3a'); if (f.vinge === 'fjaril') P.px(Math.round(wx + s), Math.round(wy - 3), '#fff8ec'); }
+  }
+}
+function tail(P, f, R, x, y, frame) {
+  const w = frame === 2 ? 1 : 0;
+  if (f.svans === 'kort') P.ell(x + 2, y, 2.4, 2.2, R[0]);
+  if (f.svans === 'fluff') { P.ell(x + 3, y - 1, 3.6, 3.4, mix(R[0], '#fff8ec', 0.5)); P.px(x + 2, y - 3, '#fff8ec'); }
+  if (f.svans === 'krull') { for (const [dx, dy] of [[1, 0], [2, 0], [3, -1], [4, -2], [4, -3], [3, -4], [2, -4], [1, -3], [2, -2]]) P.px(x + dx + w, y + dy, R[1]); }
+  if (f.svans === 'blad') { P.ell(x + 4, y - 2 + w, 3.6, 2, '#86c04a'); P.rect(x + 1, y - 2 + w, 6, 1, '#4c8a36'); }
+  if (f.svans === 'lykta') { for (let j = 0; j < 5; j++) P.px(x + 1 + j, y - j, '#7c4a2a'); P.rect(x + 5, y - 8 + w, 3, 4, '#f6d050'); P.px(x + 5, y - 8 + w, '#fff4b8'); }
+}
+export function creatureSprite(id, pose = 'idle', frame = 0) {
+  const key = id + pose + frame;
+  let s = cache.get(key);
+  if (!s) { s = drawCreature(id, pose, frame); cache.set(key, s); }
+  return s;
+}
+// ritar Jarlingen med fötterna vid (x, y); → spriten (för hjärtats glöd m.m.)
+export function creature(c, id, x, y, o = {}) {
+  const pose = o.pose || 'idle', t = o.t || 0;
+  let frame = 0;
+  if (pose === 'idle') { const p = Math.floor(t * 2) % 8; frame = p === 7 ? 3 : p % 2; }
+  else if (pose === 'ata') frame = Math.floor(t * 6) % 2 ? 0 : 1;
+  else if (pose === 'glad') frame = Math.floor(t * 6) % 2 ? 2 : 0;
+  else frame = Math.floor(t * 1.5) % 2;
+  const s = creatureSprite(id, pose, frame), sc = o.scale || 1;
+  const hop = pose === 'glad' ? -Math.abs(Math.round(Math.sin(t * 9) * 3)) : 0;
+  if (!o.noShadow) shadow(c, x, y + 1, Math.round(s.rx * 2 * sc * 0.9), Math.max(2, Math.round(3 * sc)));
+  if (o.flip) { c.save(); c.translate(Math.round(x), 0); c.scale(-1, 1); c.drawImage(s.k, -s.ox * sc, Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc); c.restore(); }
+  else c.drawImage(s.k, Math.round(x - s.ox * sc), Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc);
+  // hjärtat lyser
+  if (!o.noGlow) glow(c, x + (s.heart.x - s.ox) * sc, y - (s.oy - s.heart.y) * sc + hop, 7 * sc, formOf(id).hjarta, pose === 'sover' ? 0.6 : 1);
+  if (formOf(id).glans && pose !== 'sover') for (let i = 0; i < 3; i++) { const a = t * 1.3 + i * 2.1, gx = x + Math.cos(a) * (s.rx + 6) * sc, gy = y - s.h * 0.5 * sc + Math.sin(a * 1.3) * s.h * 0.4 * sc; if (Math.floor(t * 4 + i) % 3) { rect(c, gx, gy - 1, 1, 3, '#fff8ec'); rect(c, gx - 1, gy, 3, 1, '#fff8ec'); } }
+  return s;
+}
+// formen som tyst siluett (formboken: låsta former)
+const silh = new Map();
+export function silhouette(c, id, x, y, col = '#8a8278') {
+  let k = silh.get(id + col);
+  if (!k) {
+    const s = creatureSprite(id, 'idle', 0); k = document.createElement('canvas'); k.width = s.w; k.height = s.h;
+    const g = k.getContext('2d'); g.drawImage(s.k, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, s.w, s.h);
+    k.ox = s.ox; k.oy = s.oy; silh.set(id + col, k);
+  }
+  c.drawImage(k, Math.round(x - k.ox), Math.round(y - k.oy));
+}
+
+// ---------- ägget ----------
+export function egg(c, x, y, o = {}) {
+  const t = o.t || 0, crack = o.crack | 0, wob = crack ? Math.round(Math.sin(t * 30) * crack * 0.6) : Math.round(Math.sin(t * 2) * 0.6);
+  const key = 'egg' + (o.fam || 'j') + crack;
+  let k = cache.get(key);
+  if (!k) {
+    const P = new Pix(22, 26), R = o.fam === 's' ? RAMP.natt : ['#fff8ec', '#f6e8d0', '#e0c8a0', '#b09070'];
+    for (let yy = 0; yy < 26; yy++) for (let xx = 0; xx < 22; xx++) {
+      const dx = (xx + 0.5 - 11) / 9, dy = (yy + 0.5 - 14) / 11 * (yy < 14 ? 0.92 : 1), r = dx * dx * (1 + (yy < 14 ? (14 - yy) / 30 : 0)) + dy * dy;
+      if (r > 1) continue;
+      const l = dx * 0.7 + dy; P.px(xx, yy, l < -0.7 ? R[0] : l > 0.55 ? R[2] : R[1]);
+    }
+    // prickar som lyser
+    for (const [px, py] of [[7, 9], [14, 12], [9, 18], [15, 19], [11, 6]]) { P.px(px, py, o.fam === 's' ? '#fff0a0' : '#ff9ec4'); P.px(px + 1, py, o.fam === 's' ? '#f6d050' : '#ffd0e0'); }
+    if (crack) { const zz = [[11, 4], [10, 5], [11, 6], [12, 7], [11, 8], [10, 9], [11, 10]]; zz.slice(0, 2 + crack * 2).forEach(([a, b]) => P.px(a, b, '#74482c')); }
+    P.kontur(); k = P.canvas(); cache.set(key, k);
+  }
+  shadow(c, x, y + 1, 18, 4);
+  glow(c, x, y - 12, 18, o.fam === 's' ? '#c8c4f0' : '#ffd0e0', 0.8 + Math.sin(t * 2) * 0.3);
+  c.drawImage(k, Math.round(x - 11 + wob), Math.round(y - 25));
+}
+
+// ---------- möblerna ----------
+const fcache = new Map();
+function furnPix(id) {
+  const P = new Pix(30, 34), T = ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'];
+  const bx = 15, by = 33;   // fötternas mitt
+  switch (id) {
+    case 'matta': P.ell(bx, by - 2, 13, 2.6, '#a8d65a'); P.ell(bx, by - 2, 10, 1.6, '#76ae44'); P.px(bx - 5, by - 3, '#fff0a0'); P.px(bx + 6, by - 2, '#ff9ec4'); break;
+    case 'boll': P.ell(bx, by - 5, 5, 5, '#76ae44'); P.ell(bx - 1, by - 6, 3, 3, '#a8d65a'); P.px(bx - 2, by - 8, '#d8f0a0'); P.px(bx + 2, by - 3, '#4c8a36'); break;
+    case 'sten': P.ell(bx, by - 4, 6, 4, '#b0a898'); P.ell(bx - 1, by - 5, 4, 2.4, '#d8d0c0'); P.px(bx - 2, by - 6, '#a8e4f0'); P.px(bx + 2, by - 4, '#ff9ec4'); P.px(bx, by - 3, '#fff0a0'); break;
+    case 'blomma': P.rect(bx, by - 10, 1, 10, '#67a63e'); P.ell(bx - 2, by - 5, 2, 1, '#86c04a'); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.ell(bx + dx, by - 13 + dy, 1.8, 1.8, '#a8e4f0'); P.rect(bx - 1, by - 14, 2, 2, '#fff0a0'); break;
+    case 'svampsang': P.rect(bx - 2, by - 8, 4, 8, '#f0e4cc'); P.ell(bx, by - 10, 11, 4, '#e8604c'); P.rect(bx - 10, by - 9, 21, 2, '#c23e3a'); for (const [dx, dy] of [[-5, -12], [2, -12], [6, -10], [-1, -10]]) P.px(bx + dx, by + dy, '#fff8ec'); P.rect(bx - 8, by - 2, 16, 2, '#f0e4cc'); P.rect(bx - 8, by - 3, 16, 1, '#ff9ec4'); break;
+    case 'svampbord': P.rect(bx - 1, by - 7, 3, 7, '#f0e4cc'); P.ell(bx, by - 8, 7, 2.6, '#c98e52'); P.rect(bx - 6, by - 8, 13, 1, '#e8b878'); P.rect(bx + 2, by - 12, 3, 3, '#fff8ec'); P.px(bx + 3, by - 13, '#d8c8ac'); break;
+    case 'tekopp': P.rect(bx - 7, by - 8, 14, 7, '#fff8ec'); P.ell(bx, by - 2, 7, 2, '#f0e4cc'); P.rect(bx - 6, by - 8, 12, 1, '#a8e4f0'); P.rect(bx + 7, by - 7, 2, 4, '#f0e4cc'); P.px(bx - 3, by - 5, '#ff9ec4'); P.px(bx + 2, by - 5, '#ff9ec4'); P.ell(bx, by - 1, 9, 1.4, '#d8c8ac'); break;
+    case 'bokhylla': P.rect(bx - 8, by - 22, 16, 22, T[2]); P.rect(bx - 7, by - 21, 14, 20, T[3]); for (const yy of [by - 14, by - 7]) P.rect(bx - 7, yy, 14, 1, T[1]); [['#e8604c', 3], ['#5a90dc', 2], ['#86c04a', 3], ['#f6d050', 2]].forEach(([cc, w], i) => { P.rect(bx - 6 + i * 3, by - 20, w, 6, cc); P.rect(bx - 5 + i * 3, by - 13, w, 6, ['#a874d0', '#ff9a84', '#6cc4e4', '#e8b878'][i]); }); P.rect(bx - 8, by - 23, 16, 1, T[0]); break;
+    case 'teleskop': P.rect(bx - 1, by - 9, 2, 9, T[2]); P.rect(bx - 4, by - 1, 8, 1, T[2]); for (let j = 0; j < 8; j++) P.rect(bx - 6 + j, by - 12 - Math.floor(j / 2), 3, 3, j < 5 ? '#d8a030' : '#f6d050'); P.px(bx + 3, by - 16, '#fff0a0'); break;
+    default: break;
+  }
+  return P.kontur().canvas();
+}
+// hängande saker ritas från taket (x, ytop)
+function hangPix(id) {
+  const P = new Pix(20, 30), x = 10;
+  if (id === 'lykta' || id === 'guldlykta') { const g = id === 'guldlykta'; P.rect(x, 0, 1, 12, '#7c4a2a'); P.rect(x - 4, 12, 9, 2, g ? '#d8a030' : '#a46a3a'); P.rect(x - 3, 14, 7, 8, g ? '#fff4b8' : '#fff0a0'); P.rect(x - 3, 14, 1, 8, '#fff8ec'); P.rect(x - 4, 22, 9, 2, g ? '#d8a030' : '#a46a3a'); P.px(x, 17, '#e8604c'); }
+  if (id === 'gunga') { P.rect(x - 6, 0, 1, 20, '#7c4a2a'); P.rect(x + 6, 0, 1, 20, '#7c4a2a'); P.ell(x, 21, 8, 2.4, '#86c04a'); P.rect(x - 7, 21, 15, 1, '#4c8a36'); }
+  if (id === 'stjarnmobil') { P.rect(x, 0, 1, 8, '#7c4a2a'); P.rect(x - 8, 8, 17, 1, '#a46a3a'); for (const [dx, l] of [[-8, 6], [0, 10], [8, 4]]) { P.rect(x + dx, 9, 1, l, '#c8a468'); const sy = 9 + l; P.rect(x + dx - 1, sy, 3, 3, '#f6d050'); P.px(x + dx, sy - 1, '#f6d050'); P.px(x + dx, sy + 3, '#f6d050'); P.px(x + dx - 1, sy, '#fff4b8'); } }
+  return P.kontur().canvas();
+}
+export function furn(c, id, x, y, o = {}) {
+  const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id);
+  let k = fcache.get(id);
+  if (!k) { k = hangs ? hangPix(id) : furnPix(id); fcache.set(id, k); }
+  const sw = hangs ? Math.round(Math.sin((o.t || 0) * 1.4) * 1) : 0;
+  if (hangs) { c.drawImage(k, Math.round(x - 10 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18, 16, '#fff0a0', 0.9); return; }
+  if (id !== 'matta') shadow(c, x, y, id === 'bokhylla' ? 18 : 14, 3);
+  c.drawImage(k, Math.round(x - 15), Math.round(y - 33));
+}
+// en möbel som ikon (butiken): mitten vid (x, y)
+export function furnIcon(c, id, x, y) {
+  const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id);
+  if (hangs) furn(c, id, x, y - 16, {}); else furn(c, id, x, y + 12, {});
+}
+
+// ---------- rummet ----------
+const SKY = {
+  dag: ['#a8e4f0', '#c8eef4', '#fff4dc'], kvall: ['#e8a868', '#f2c27e', '#ffd8b0'], natt: ['#3e2a4c', '#4e3660', '#6a4a7c'], morgon: ['#f2b88a', '#f2dca0', '#fff4dc'],
+};
+export const skyPhase = (h) => (h >= 21 || h < 6 ? 'natt' : h < 8 ? 'morgon' : h >= 18 ? 'kvall' : 'dag');
+export function room(c, V, o) {
+  const t = o.t || 0, ph = o.phase || 'dag', night = ph === 'natt';
+  // brädväggen (trä i varma ramper, mörkare på natten)
+  const wall = night ? ['#5c3e3a', '#4c3230', '#3e2826'] : ['#c98e52', '#a46a3a', '#8a5a34'];
+  rect(c, 0, 0, V.W, V.H, wall[1]);
+  for (let x = 0, i = 0; x < V.W; x += 18, i++) { rect(c, x, 0, 1, V.H, wall[2]); rect(c, x + 1, 0, 1, V.H, wall[0]); for (let y = (i * 37) % 60; y < V.H; y += 60 + (i % 3) * 13) { rect(c, x + 3, y, 2, 2, wall[2]); rect(c, x + 3, y, 1, 1, darken(wall[2], 0.3)); } }
+  // fönstret med himmel efter klockan
+  const ww = o.ww || 60, wh = o.wh || 52, wx = o.wx ?? V.cx + V.cw - 76, wy = o.wy ?? V.top + 74;
+  rect(c, wx - 4, wy - 4, ww + 8, wh + 8, selout(night ? '#7c4a2a' : '#a46a3a'));
+  rect(c, wx - 3, wy - 3, ww + 6, wh + 6, night ? '#7c4a2a' : '#c98e52'); rect(c, wx - 3, wy - 3, ww + 6, 1, night ? '#a46a3a' : '#e8b878');
+  const S2 = SKY[ph];
+  for (let y = 0; y < wh; y++) { const u = y / wh; rect(c, wx, wy + y, ww, 1, u < 0.45 ? S2[0] : u < 0.8 ? S2[1] : S2[2]); }
+  if (night) { for (let i = 0; i < 9; i++) { const sx = wx + 3 + Math.floor(rnd(i * 5 + 1) * (ww - 6)), sy = wy + 3 + Math.floor(rnd(i * 7 + 2) * (wh - 14)); if ((Math.floor(t * 1.5 + i) % 5)) rect(c, sx, sy, 1, 1, '#fff8ec'); } disc(c, wx + ww - 16, wy + 13, 6, '#fff4dc'); disc(c, wx + ww - 13, wy + 11, 5, S2[0]); }
+  else { disc(c, wx + 14, wy + 12, ph === 'kvall' ? 7 : 5, ph === 'kvall' ? '#ffd8b0' : '#fff8ec'); for (const [ox, oy] of [[30, 20], [8, 32]]) { const cx = wx + ((ox + t * 2) % (ww + 10)) - 5; disc(c, cx, wy + oy, 4, '#fff8ec'); disc(c, cx + 5, wy + oy - 1, 5, '#fff8ec'); } }
+  // kullar i fönstret
+  for (let x = 0; x < ww; x++) { const hh = 6 + Math.round(Math.sin(x * 0.12) * 3 + Math.sin(x * 0.31) * 1.5); rect(c, wx + x, wy + wh - hh, 1, hh, night ? '#3e3a56' : '#86c04a'); rect(c, wx + x, wy + wh - hh, 1, 1, night ? '#56507a' : '#a8d65a'); }
+  // spröjs och fönsterbräda
+  rect(c, wx + ww / 2 - 1, wy, 2, wh, night ? '#7c4a2a' : '#c98e52'); rect(c, wx, wy + wh / 2 - 1, ww, 2, night ? '#7c4a2a' : '#c98e52');
+  rect(c, wx - 6, wy + wh + 3, ww + 12, 3, night ? '#a46a3a' : '#e8b878'); rect(c, wx - 6, wy + wh + 6, ww + 12, 1, SHADE_);
+  if (!night) glow(c, wx + ww / 2, wy + wh / 2, 40, '#fff4dc', 0.5);
+  // bordet som burken står på (en tjock planka med framkant)
+  if (o.tableY != null) {
+    const ty = o.tableY, top = night ? ['#a46a3a', '#7c4a2a', '#56321e'] : ['#f0c890', '#d8a060', '#a46a3a'];
+    rect(c, 0, ty, V.W, 7, top[1]); rect(c, 0, ty, V.W, 1, top[0]);
+    for (let x = 9; x < V.W; x += 31) rect(c, x, ty + 3, 12, 1, top[0]);
+    rect(c, 0, ty + 7, V.W, 1, selout(top[2])); rect(c, 0, ty + 8, V.W, 9, top[2]); rect(c, 0, ty + 8, V.W, 1, darken(top[1], 0.1));
+    rect(c, 0, ty + 17, V.W, 3, SHADE_);
+  }
+}
+// en liten burk med en vuxen Jarling som flyttat ut (står på bordet eller hyllan)
+export function smallJar(c, jx, y, form) {
+  rect(c, jx - 9, y - 18, 18, 18, '#7c8a8c'); rect(c, jx - 8, y - 18, 16, 17, '#e8dcc8'); rect(c, jx - 8, y - 4, 16, 3, '#86c04a'); rect(c, jx - 8, y - 4, 16, 1, '#a8d65a');
+  rect(c, jx - 9, y - 22, 18, 4, '#7c4a2a'); rect(c, jx - 8, y - 21, 16, 2, '#c98e52'); rect(c, jx - 8, y - 21, 16, 1, '#e8b878');
+  mini(c, form, jx, y - 1);
+  rect(c, jx - 6, y - 16, 1, 6, '#fff8ec');
+  rect(c, jx - 8, y, 18, 2, SHADE_);
+}
+const SHADE_ = 'rgba(30,26,20,0.26)';
+// hyllan med de vuxna Jarlingarna som flyttat ut (små burkar)
+export function shelf(c, x, y, w, list, t) {
+  rect(c, x, y, w, 4, '#a46a3a'); rect(c, x, y, w, 1, '#e8b878'); rect(c, x, y + 4, w, 1, '#56321e'); rect(c, x + 1, y + 5, w - 2, 2, SHADE_);
+  for (const s of [x + 6, x + w - 8]) { rect(c, s, y + 5, 2, 5, '#7c4a2a'); }
+  list.slice(-5).forEach((it, i) => {
+    const jx = x + 12 + i * 24;
+    rect(c, jx - 8, y - 18, 16, 18, 'rgba(216,236,240,0.35)'); rect(c, jx - 9, y - 18, 1, 18, '#a8c8d0'); rect(c, jx + 8, y - 18, 1, 18, '#a8c8d0'); rect(c, jx - 8, y - 21, 16, 3, '#c98e52'); rect(c, jx - 8, y - 21, 16, 1, '#e8b878');
+    mini(c, it.form, jx, y - 1);
+    rect(c, jx - 6, y - 16, 1, 6, '#fff8ec');
+  });
+}
+// en liten Jarling (12 bildpunkter) i formens färger: hyllan och små platser. Ritas 1:1, aldrig nedskalad.
+export function mini(c, id, x, y) {
+  let k = cache.get('mini' + id);
+  if (!k) {
+    const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, P = new Pix(16, 16);
+    if (f.ora === 'langa') for (const s of [-1, 1]) P.rect(8 + s * 2 - (s < 0 ? 1 : 0), 1, 2, 5, R[1]);
+    if (f.ora === 'spetsiga' || f.ora === 'runda') for (const s of [-1, 1]) P.rect(8 + s * 3 - (s < 0 ? 1 : 0), 4, 2, 2, R[1]);
+    if (f.topp === 'bar') P.rect(7, 2, 3, 3, '#c23e3a');
+    if (f.topp === 'mossa' || f.topp === 'blomma') P.rect(6, 4, 5, 2, '#86c04a');
+    if (f.topp === 'svamp') P.rect(4, 3, 9, 3, '#e8604c');
+    if (f.horn === 'stjarna' || f.topp === 'krona') P.rect(7, 2, 3, 3, '#f6d050');
+    if (f.horn === 'gevir') for (const s of [-1, 1]) P.rect(8 + s * 3, 2, 1, 4, '#a46a3a');
+    P.ell(8, 10.5, f.form === 'bred' ? 6.4 : 5.2, f.form === 'hog' ? 5.4 : 4.8, R[1]);
+    P.ell(7, 9.5, 3, 2.4, R[0]);
+    if (f.vinge) for (const s of [-1, 1]) P.rect(8 + s * 6 - (s < 0 ? 1 : 0), 8, 2, 3, R[0]);
+    P.kontur();
+    P.rect(5, 9, 2, 2, K0); P.rect(10, 9, 2, 2, K0); P.px(5, 9, '#fff8ec'); P.px(10, 9, '#fff8ec');
+    P.px(8, 13, f.hjarta); P.px(7, 12, f.hjarta); P.px(9, 12, f.hjarta);
+    k = P.canvas(); cache.set('mini' + id, k);
+  }
+  c.drawImage(k, Math.round(x - 8), Math.round(y - 15));
+}
+
+// ---------- burken ----------
+// x, y = övre vänstra hörnet på glaset; w, h = glasets storlek. o: { theme, t, place, dirt, flies, night, inner(c, floorY), egg }
+export function jarArt(c, x, y, w, h, o) {
+  const T = THEMES[o.theme] || THEMES.glas, t = o.t || 0, M = RAMP[T.moss] || RAMP.moss;
+  const floorY = y + h - 16;
+  // skugga på hyllan
+  shadow(c, x + w / 2 + 4, y + h + 2, w + 18, 8);
+  // insidan: mörkare rum genom glaset
+  const inn = mix(T.glas, o.night ? '#3e2a4c' : '#f0d4b0', o.night ? 0.6 : 0.45);
+  rect(c, x + 3, y + 6, w - 6, h - 10, inn);
+  rect(c, x + 3, y + 6, w - 6, Math.round(h * 0.3), mix(inn, '#fff8ec', o.night ? 0.06 : 0.25));
+  // mossiga kullar längst in (djup utan gradient: två platta toner)
+  for (let i = 0; i < w - 6; i++) { const hh = 14 + Math.round(Math.sin(i * 0.07 + 1) * 6 + Math.sin(i * 0.19) * 2); rect(c, x + 3 + i, y + h - 16 - hh, 1, hh, mix(inn, M[1], 0.35)); const h2 = 7 + Math.round(Math.sin(i * 0.11 + 3) * 3); rect(c, x + 3 + i, y + h - 16 - h2, 1, h2, mix(inn, M[2], 0.45)); }
+  if (T.stjarnor || o.night) for (let i = 0; i < 12; i++) { const sx = x + 6 + Math.floor(rnd(i * 3 + 9) * (w - 12)), sy = y + 10 + Math.floor(rnd(i * 11 + 4) * (h - 40)); if (Math.floor(t + i) % 4) rect(c, sx, sy, 1, 1, '#fff4dc'); }
+  // möbler längst bak och hängande
+  const P = o.place || {}, cxj = x + w / 2;
+  if (P.bak) furn(c, P.bak, cxj + 30, floorY + 2, { t });
+  if (P.hang) furn(c, P.hang, x + 26, y + 6, { t });
+  // mossgolvet med tuvor
+  rect(c, x + 3, floorY, w - 6, h - (floorY - y) - 4, M[2]);
+  rect(c, x + 3, floorY, w - 6, 2, M[1]);
+  for (let i = 0; i < w - 6; i += 3) { const hh = 1 + ((i * 7) % 3); rect(c, x + 3 + i, floorY - hh, 2, hh, i % 2 ? M[1] : M[0]); }
+  for (let i = 0; i < 6; i++) { rect(c, x + 8 + Math.floor(rnd(i * 13 + 5) * (w - 20)), floorY + 4 + (i % 3) * 3, 2, 1, i % 2 ? '#fff0a0' : '#ff9ec4'); }
+  // golvmöbler
+  if (P.golvM) furn(c, P.golvM, cxj, floorY + 4, { t });
+  if (P.sang) furn(c, P.sang, cxj - 28, floorY + 4, { t });
+  if (P.golvV) furn(c, P.golvV, x + 18, floorY + 6, { t });
+  if (P.golvH) furn(c, P.golvH, x + w - 22, floorY + 6, { t });
+  // figuren (eller ägget)
+  o.inner?.(c, floorY + 3);
+  // smutsen: löv och mossklumpar som går att torka bort
+  for (const d of o.dirt || []) {
+    const dx = Math.round(x + 10 + d.u * (w - 20)), dy = Math.round(y + 14 + d.v * (h - 40));
+    if (d.k === 0) { rect(c, dx, dy, 5, 3, '#a07c48'); rect(c, dx + 1, dy, 3, 1, '#c8a062'); rect(c, dx + 2, dy + 3, 1, 1, '#74482c'); }
+    else if (d.k === 1) { rect(c, dx, dy, 4, 4, '#96643c'); rect(c, dx + 1, dy + 1, 2, 2, '#74482c'); rect(c, dx, dy, 1, 1, '#b98450'); }
+    else { rect(c, dx, dy + 1, 6, 2, 'rgba(160,124,72,0.7)'); rect(c, dx + 1, dy, 4, 1, 'rgba(200,160,98,0.6)'); }
+  }
+  // eldflugor i burken
+  const nf = o.flies ?? 3;
+  for (let i = 0; i < nf; i++) {
+    const a = t * (0.4 + i * 0.13) + i * 2.4, fx = cxj + Math.cos(a) * (w * 0.32) + Math.sin(a * 2.3) * 6, fy = y + h * 0.35 + Math.sin(a * 1.7) * (h * 0.18);
+    glow(c, fx, fy, 6, '#fff0a0', Math.floor(t * 3 + i) % 4 ? 1 : 0.4);
+    rect(c, fx, fy, 2, 2, '#fff0a0'); rect(c, fx, fy, 1, 1, '#fff8ec');
+  }
+  // glaset: kant, reflexer och lock (ovanpå)
+  const edge = selout(T.kant);
+  rect(c, x, y + 6, 3, h - 10, edge); rect(c, x + w - 3, y + 6, 3, h - 10, edge);
+  rect(c, x + 1, y + 6, 1, h - 10, T.kant); rect(c, x + w - 2, y + 6, 1, h - 10, T.kant);
+  rect(c, x + 3, y + h - 4, w - 6, 3, edge); rect(c, x + 3, y + h - 5, w - 6, 1, T.kant);
+  rect(c, x + 2, y + h - 6, 2, 2, edge); rect(c, x + w - 4, y + h - 6, 2, 2, edge);
+  c.save(); c.globalAlpha = 0.18; rect(c, x + 3, y + 6, w - 6, h - 10, T.glas); c.restore();
+  // ljusa reflexer (glaset skimrar)
+  c.save(); c.globalAlpha = 0.55;
+  rect(c, x + 7, y + 16, 3, h - 40, '#fff8ec'); rect(c, x + 12, y + 22, 1, h - 70, '#fff8ec');
+  rect(c, x + w - 11, y + 20, 2, 18, '#fff8ec');
+  c.restore();
+  // halsen och locket
+  rect(c, x + 6, y, w - 12, 8, edge); rect(c, x + 7, y + 1, w - 14, 6, T.kant); rect(c, x + 7, y + 1, w - 14, 1, '#fff8ec');
+  const lw = w - 4, lx = x + 2, ly = y - 9;
+  rect(c, lx, ly, lw, 10, selout(T.lock)); rect(c, lx + 1, ly + 1, lw - 2, 8, T.lock);
+  rect(c, lx + 1, ly + 1, lw - 2, 2, lighten(T.lock, 0.3)); rect(c, lx + 1, ly + 7, lw - 2, 2, darken(T.lock, 0.25));
+  for (let i = lx + 6; i < lx + lw - 4; i += 8) rect(c, i, ly + 3, 1, 4, darken(T.lock, 0.2));
+  // en liten knopp av mossa på locket
+  rect(c, x + w / 2 - 4, ly - 3, 8, 3, M[1]); rect(c, x + w / 2 - 3, ly - 4, 6, 1, M[0]); rect(c, x + w / 2 - 1, ly - 5, 2, 1, '#ff9ec4');
+  // natt: burken lyser varmt inifrån
+  if (o.night) glow(c, x + w / 2, y + h / 2, w * 0.6, '#ffd0e0', 0.35);
+}
+export { Pix };

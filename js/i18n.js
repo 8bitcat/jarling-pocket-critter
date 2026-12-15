@@ -2,7 +2,7 @@
 // Övriga språk ligger i js/i18n/<id>.js och har den engelska texten som nyckel:
 //   export default { t: { 'English text {0}': 'Übersetzung {0}', … } }
 // Nycklarna tas fram med node tools/i18n-ut.mjs (tools/i18n-nycklar.json). Saknas en text visas engelskan.
-// Språket väljs i inställningarna (sparas i 'kitebell.sprak'); utan val gäller enhetens språk, annars engelska.
+// Språket väljs i inställningarna (sparas i 'jarling.sprak'); utan val gäller enhetens språk, annars engelska.
 //   ?lang=de   tvingar ett språk (tester, skärmbilder)
 export const LANGS = [
   ['en', 'English'], ['sv', 'Svenska'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano'],
@@ -10,7 +10,7 @@ export const LANGS = [
   ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['cs', 'Čeština'],
 ];
 const IDS = LANGS.map((l) => l[0]);
-const KEY = 'kitebell.sprak';
+const KEY = 'jarling.sprak';
 function pick() {
   try { const q = new URLSearchParams(location.search).get('lang'); if (IDS.includes(q)) return q; } catch { /* ok */ }
   try { const s = localStorage.getItem(KEY); if (IDS.includes(s)) return s; } catch { /* ok */ }

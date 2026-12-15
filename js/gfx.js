@@ -1,5 +1,5 @@
-// Ritytan och grafiken för Kitebell Tower. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
-// All grafik är handpixlad i koden (js/sprites.js) – inga bildfiler behövs, så spelet startar direkt och utan nät.
+// Ritytan och grafiken för Jarling: Pocket Critter. Canvas i heltalsskala, logisk bredd 216–264 px, stående.
+// All grafik är ritad i koden (js/sprites.js för ikonerna, js/art.js för Jarlingen, burken och rummet) – inga bildfiler behövs, så spelet startar direkt och utan nät.
 // Formspråket följer Drömgården-stilen (D:\GamesProjects\grafikstilar\dromgarden\README.md): varm, grov pixelgrafik,
 // ljus uppifrån vänster, sel-out-kontur i brunlila (aldrig svart), platta ytor med ljus kant och skuggkant,
 // trä och pergament i gränssnittet, mjuka platta markskuggor.
@@ -256,18 +256,17 @@ function corner(c, x, y, sx, sy) {
   for (let i = 2; i < 4; i++) { px(i, 2, PAL.gold2); px(2, i, PAL.gold2); }
 }
 export function rivet(c, x, y) { rect(c, x, y, 2, 2, PAL.gold3); rect(c, x, y, 1, 1, PAL.gold0); }
-// en tygvimpel (som en drakes svans) med text, t.ex. rubriker
-export function pennant(c, cx, y, label, col = PAL.red1) {
-  const tw = textW(label) + 20, x = Math.round(cx - tw / 2), edge = selout(PAL.red2);
+// en liten träskylt som hänger i två snören, med en mosstuva på ovankanten (rubriker)
+export function pennant(c, cx, y, label) {
+  const tw = textW(label) + 18, x = Math.round(cx - tw / 2), edge = selout(PAL.tra3);
+  rect(c, x + 4, y - 6, 1, 7, PAL.tra4); rect(c, x + tw - 5, y - 6, 1, 7, PAL.tra4);
   rect(c, x + 2, y + 14, tw - 2, 2, SHADE);
-  rect(c, x, y, tw, 14, edge);
-  rect(c, x + 1, y + 1, tw - 2, 12, col);
-  rect(c, x + 1, y + 1, tw - 2, 1, PAL.red0); rect(c, x + 1, y + 12, tw - 2, 1, PAL.red2);
-  // urklippta ändar
-  rect(c, x - 6, y + 3, 7, 10, edge); rect(c, x - 5, y + 4, 6, 8, PAL.red2); rect(c, x - 5, y + 4, 6, 1, PAL.red1); rect(c, x - 5, y + 7, 2, 2, edge);
-  rect(c, x + tw - 1, y + 3, 7, 10, edge); rect(c, x + tw - 1, y + 4, 6, 8, PAL.red2); rect(c, x + tw - 1, y + 4, 6, 1, PAL.red1); rect(c, x + tw + 3, y + 7, 2, 2, edge);
-  // stygn
-  for (let i = x + 4; i < x + tw - 4; i += 4) rect(c, i, y + 10, 2, 1, PAL.red2);
+  rect(c, x + 1, y, tw - 2, 14, edge); rect(c, x, y + 1, tw, 12, edge);
+  rect(c, x + 1, y + 1, tw - 2, 12, PAL.tra1);
+  rect(c, x + 2, y + 1, tw - 4, 1, PAL.tra0); rect(c, x + 1, y + 2, 1, 10, PAL.tra0); rect(c, x + 2, y + 12, tw - 4, 1, PAL.tra3);
+  rect(c, x + 2, y + 7, tw - 4, 1, PAL.tra2);
+  for (let i = x + 3; i < x + tw - 6; i += 7) { rect(c, i, y - 1, 3, 2, PAL.grn1); rect(c, i + 1, y - 2, 1, 1, PAL.grn0); }
+  rect(c, x + tw - 8, y - 2, 2, 2, '#ff9ec4');
   text(c, label, cx, y + 3, { align: 'c', color: PAL.cream0, outline: edge });
 }
 

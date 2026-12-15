@@ -1,68 +1,72 @@
-// Sparläget (kitebell.save) och köpen (kitebell.kop, för sig så att inget i spelet kan ta bort ett köp).
-import { PARTS, LOOKS, GIFTS, QUESTS, NICK_A, NICK_B, FLOOR_H, PX_PER_M, LANTERNS, ACH } from './data.js';
-import { rng, hashStr } from './world.js';
+// Sparläget (jarling.save) och köpen (jarling.kop, för sig så att inget i spelet kan ta bort ett köp).
+// Tiden: allt räknas i riktig tid (Date.now). Proven kan spola fram tiden med __jl.spola(timmar) och låtsas
+// vara en annan dag med ?dag=ÅÅÅÅ-MM-DD.
+import { GIFTS, FURN, NICK_A, NICK_B, JNAMES } from './data.js';
 
-const KEY = 'kitebell.save', KOP_KEY = 'kitebell.kop';
+const KEY = 'jarling.save', KOP_KEY = 'jarling.kop';
+export const freshJar = (fam = 'j') => ({
+  fam, stage: 0, form: null, namn: '', born: 0, t: Date.now(),
+  mat: 80, lek: 70, ren: 90, sleep: null,
+  care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0 }, moodDays: [],
+  cycle: 0, adultCare: 0, place: {}, tema: 'glas', wish: { d: '', done: false }, seed: Math.floor(Math.random() * 1e9),
+});
 const fresh = () => ({
-  v: 1, feathers: 0, rung: -1, parts: { glid: 0, dubbel: 0, magnet: 0 }, look: 'lapp', looks: { lapp: 1 },
-  best: 0, gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' }, daily: {}, quests: { d: '', list: [] },
-  days: [], nick: '', seen: {}, sessions: 0, fallsAt: {}, falls: 0, tot: { bells: 0, feathers: 0, glide: 0 }, t0: Date.now(),
-  // 1.1: lyktorna (index 0–9), följeslagarna, vald följeslagare, prestationerna (id → tid) och senast sedda «Nytt»
-  lyktor: {}, pets: {}, pet: '', ach: {}, nySett: '',
+  v: 1, glimmer: 30, jars: [freshJar('j')], cur: 0,
+  furn: {}, themes: { glas: 1 }, food: { d: '', mossa: 0 }, berries: 0,
+  gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' },
+  days: [], nick: '', seen: {}, sessions: 0, forms: {}, shelf: [],
+  tot: { flugor: 0, mat: 0, lek: 0, stad: 0, sov: 0, besok: 0, presenter: 0, forv: 0 },
+  gav: {}, granne: '', t0: Date.now(),
 });
 function read() {
-  try { const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; s.parts = { ...f.parts, ...s.parts }; s.tot = { ...f.tot, ...s.tot }; for (const k of ['lyktor', 'pets', 'ach', 'seen', 'looks']) s[k] = s[k] || {}; return s; } catch { return fresh(); }
+  try {
+    const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+    s.tot = { ...f.tot, ...s.tot };
+    for (const k of ['furn', 'themes', 'seen', 'forms', 'gav', 'food']) s[k] = s[k] || {};
+    if (!Array.isArray(s.jars) || !s.jars.length) s.jars = [freshJar('j')];
+    s.jars = s.jars.map((j) => ({ ...freshJar(j.fam || 'j'), ...j, cnt: { ...freshJar().cnt, ...(j.cnt || {}) }, today: j.today || { d: '', did: {} }, place: j.place || {}, wish: j.wish || { d: '', done: false } }));
+    if (s.cur >= s.jars.length) s.cur = 0;
+    return s;
+  } catch { return fresh(); }
 }
 export const S = read();
 export const isNew = !localStorage.getItem(KEY);
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ingen lagring */ } }
 
+// ---------- tid ----------
+let off = 0;
+try { off = Number(localStorage.getItem('jarling.prov.off') || 0) || 0; } catch { /* ok */ }
+export const now = () => Date.now() + off;
+export function spola(h) { off += h * 3600e3; try { localStorage.setItem('jarling.prov.off', String(off)); } catch { /* ok */ } }
 const pad = (n) => String(n).padStart(2, '0');
-export const dateStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const dateStr = (d = new Date(now())) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 let fake = null;
 try { const q = new URLSearchParams(location.search).get('dag'); if (/^\d{4}-\d\d-\d\d$/.test(q || '')) fake = q; } catch { /* ok */ }
 export const today = () => fake || dateStr();
 export const addDays = (date, n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dateStr(d); };
 export function weekOf(date) { const d = new Date(date + 'T12:00:00'); const day = (d.getDay() + 6) % 7; d.setDate(d.getDate() - day + 3); const w1 = new Date(d.getFullYear(), 0, 4); return `${d.getFullYear()}-W${pad(1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7))}`; }
 export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); persist(); } }
-export const meters = (y) => Math.max(0, Math.floor(y / PX_PER_M));
+export const dayCount = () => S.days.length;
+export const hour = () => new Date(now()).getHours();
+export const isNight = () => { const h = hour(); return h >= 21 || h < 7; };
 
-// ---------- tornet ----------
-export const checkpoint = () => S.rung + 1;                 // våningsindex man börjar på (golvet ovanför senaste klockan)
-export const floorsWoken = () => S.rung + 1;
-export const bestM = () => Math.max(S.best, meters(checkpoint() * FLOOR_H));
+// ---------- burkarna ----------
+export const jar = () => S.jars[S.cur] || S.jars[0];
+export const glim = (n) => { S.glimmer = Math.max(0, S.glimmer + n); persist(); };
 
-// ---------- draken ----------
-export const kite = () => ({ glide: S.parts.glid, dubbel: S.parts.dubbel, magnet: S.parts.magnet, silk: !!kop.own.silke });
-export const partCost = (id) => { const p = PARTS.find((x) => x.id === id), lv = S.parts[id] | 0; return lv < p.cost.length ? p.cost[lv] : null; };
-export function buyPart(id) { const c = partCost(id); if (c == null || S.feathers < c) return false; S.feathers -= c; S.parts[id]++; persist(); return true; }
-// den billigaste delen som inte är full (dag 7-gåvan och mysterielådan ger en nivå av den)
-export function cheapestPart() { let best = null; for (const p of PARTS) { const c = partCost(p.id); if (c != null && (!best || c < best.c)) best = { id: p.id, c }; } return best?.id || null; }
-export const hasLook = (k) => !!S.looks[k] || (k === 'regnbage' && !!kop.own.silke) || (k === 'norrsken' && !!kop.own.norrsken);
-// nattdraken köps för fjädrar i ateljén
-export function buyLook(k) { const c = LOOKS[k]?.cost; if (!c || hasLook(k) || S.feathers < c) return false; S.feathers -= c; S.looks[k] = 1; S.look = k; persist(); return true; }
-// följeslagarna (1.1)
-export const hasPet = (k) => !!S.pets[k] || (k === 'uggla' && !!kop.own.norrsken) || (k === 'sparv' && !!kop.own.startpaket);
-export const petOf = () => (S.pet && hasPet(S.pet) ? S.pet : null);
-export function givePet(k) { if (S.pets[k]) return false; S.pets[k] = 1; if (!S.pet) S.pet = k; persist(); return true; }
-// lyktsamlingen (1.1)
-export const lanternCount = () => Object.keys(S.lyktor).length;
-export function takeLantern(i) { if (S.lyktor[i]) return 0; S.lyktor[i] = 1; persist(); return lanternCount() >= LANTERNS ? 2 : 1; }
-export const lookOf = () => LOOKS[hasLook(S.look) ? S.look : 'lapp'];
-export const featherMul = () => (kop.own.nyckel ? 2 : 1);
+// ---------- mossa: fyra gratis portioner om dagen ----------
+export function mossLeft() { if (S.food.d !== today()) { S.food = { d: today(), mossa: 0 }; } return Math.max(0, 4 - (S.food.mossa | 0)); }
+export function takeMoss() { if (mossLeft() <= 0) return false; S.food.mossa = (S.food.mossa | 0) + 1; persist(); return true; }
 
-// prestationerna (1.1): räknas fram ur sparläget. → de som är nya sedan förra gången
-export function newAchievements() {
-  const fl = S.rung + 1, full = PARTS.some((p) => (S.parts[p.id] | 0) >= p.cost.length);
-  const have = { forsta: S.tot.bells >= 1, v10: fl >= 10, v20: fl >= 20, v30: fl >= 30, v40: fl >= 40, v50: fl >= 50, lyktor: lanternCount() >= LANTERNS,
-    glid300: S.tot.glide >= 300, svit7: S.streak.best >= 7, dagens3: Object.values(S.daily).some((d) => d.stars >= 3), drake: full };
-  const out = [];
-  for (const a of ACH) if (have[a.id] && !S.ach[a.id]) { S.ach[a.id] = Date.now(); out.push(a); }
-  if (out.length) persist();
-  return out;
+// ---------- möbler och teman ----------
+export const ownsFurn = (id) => !!S.furn[id] || (id === 'guldlykta' && !!kop.own.startpaket) || (id === 'svampsang' && !!kop.own.startpaket);
+export function buyFurn(id) {
+  const f = FURN.find((x) => x.id === id); if (!f || ownsFurn(id) || f.only || S.glimmer < f.cost) return false;
+  S.glimmer -= f.cost; S.furn[id] = 1; persist(); return true;
 }
+export const ownsTheme = (id) => !!S.themes[id] || (['stjarnnatt', 'korall', 'guldglas'].includes(id) && !!kop.own.formlyktan);
 
-// ---------- sviten (dagar i rad med minst en ringd klocka eller dagens torn). Förlåtande: ett frysskydd i veckan ----------
+// ---------- sviten (dagar i rad med minst en omsorgsdag). Förlåtande: ett frysskydd i veckan ----------
 export function streakNow() {
   const t = today(), s = S.streak;
   if (!s.last) return 0;
@@ -70,7 +74,7 @@ export function streakNow() {
   if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) return s.n;
   return 0;
 }
-export const playedToday = () => S.streak.last === today();
+export const caredToday = () => S.streak.last === today();
 export function bumpStreak() {
   const t = today(), s = S.streak;
   if (s.last === t) return { n: s.n };
@@ -83,89 +87,46 @@ export function bumpStreak() {
 
 // ---------- dagens gåva: sju kort, ett per dag man kommer. En missad dag tar inte bort något ----------
 export const giftReady = () => S.gift.last !== today();
+const cheapestFurn = () => FURN.filter((f) => !f.only && !ownsFurn(f.id)).sort((a, b) => a.cost - b.cost)[0]?.id || null;
 export function takeGift() {
   if (!giftReady()) return null;
-  const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1, out = { day, f: 0 };
-  // sviten ger 10 % mer per dag i rad, högst dubbelt
-  const mul = 1 + Math.min(1, Math.max(0, streakNow() - 1) * 0.1);
-  if (g.f) out.f += Math.round(g.f * mul);
-  if (g.box) { const r = rng(hashStr('box' + today()))(); if (r < 0.3 && cheapestPart()) { out.part = cheapestPart(); S.parts[out.part]++; } else out.f += 60 + Math.round(r * 120); }
-  if (g.part) { const p = cheapestPart(); if (p) { out.part = p; S.parts[p]++; } else out.f += 300; if (!S.looks.sol) { S.looks.sol = 1; out.look = 'sol'; } }
-  S.feathers += out.f;
-  S.gift.i++; S.gift.last = today();
+  const g = GIFTS[S.gift.i % 7], day = (S.gift.i % 7) + 1, out = { day, g: 0 };
+  const mul = 1 + Math.min(1, Math.max(0, streakNow() - 1) * 0.1);   // sviten ger 10 % mer per dag i rad, högst dubbelt
+  if (g.g) out.g += Math.round(g.g * mul);
+  if (g.box) { const id = cheapestFurn(); if (id && Math.random() < 0.4) { S.furn[id] = 1; out.mobel = id; } else out.g += 50 + Math.round(Math.random() * 60); }
+  if (g.mobel) { const id = !ownsFurn('stjarnmobil') ? 'stjarnmobil' : cheapestFurn(); if (id) { S.furn[id] = 1; out.mobel = id; } else out.g += 150; }
+  S.glimmer += out.g; S.gift.i++; S.gift.last = today();
   persist();
   return out;
 }
 
-// ---------- invånarnas uppdrag: tre om dagen, samma för alla samma dag ----------
-export function quests() {
-  const t = today();
-  if (S.quests.d !== t) {
-    const r = rng(hashStr('uppdrag-' + t)), pool = QUESTS.slice(), list = [], keys = new Set();
-    while (list.length < 3 && pool.length) {
-      const q = pool.splice(Math.floor(r() * pool.length), 1)[0], k = q.key || q.id;
-      if (keys.has(k)) continue;
-      keys.add(k); list.push({ id: q.id, have: 0, taken: false });
-    }
-    S.quests = { d: t, list }; persist();
-  }
-  return S.quests.list.map((q) => ({ ...QUESTS.find((x) => x.id === q.id), ...q }));
-}
-// räkna upp ett uppdrag: kind = 'klockor' | 'fjadrar' | 'glid' | 'vind' | 'dagens' | 'hojd' (hojd: sätt i stället för att lägga till)
-export function questAdd(kind, n = 1) {
-  quests();
-  let done = null;
-  for (const q of S.quests.list) {
-    const Q = QUESTS.find((x) => x.id === q.id), k = Q.key || Q.id;
-    if (k !== kind) continue;
-    const before = q.have;
-    q.have = kind === 'hojd' ? Math.max(q.have, n) : q.have + n;
-    if (before < Q.n && q.have >= Q.n) done = Q;
-  }
-  persist();
-  return done;
-}
-export function takeQuest(id) {
-  const q = S.quests.list.find((x) => x.id === id), Q = QUESTS.find((x) => x.id === id);
-  if (!q || q.taken || q.have < Q.n) return 0;
-  q.taken = true; S.feathers += Q.f; persist();
-  return Q.f;
-}
-export const questReady = () => quests().some((q) => !q.taken && q.have >= q.n);
-
-// ---------- smeknamn ----------
+// ---------- namn ----------
 export function nick() { if (!S.nick) rollNick(); return S.nick; }
 export function rollNick() { S.nick = NICK_A[Math.floor(Math.random() * NICK_A.length)] + ' ' + NICK_B[Math.floor(Math.random() * NICK_B.length)]; persist(); return S.nick; }
+export const randomName = (not) => { let n; do n = JNAMES[Math.floor(Math.random() * JNAMES.length)]; while (n === not && JNAMES.length > 1); return n; };
 
 // ---------- köpen ----------
 // usd = reservpriset som visas tills StoreKit har svarat (StoreKit visar spelarens egen valuta)
 export const PRODUCTS = {
-  nyckel: { once: true, usd: '$3.99', icon: 'key' },
-  silke: { once: true, usd: '$1.99', icon: 'kite' },
-  fjaderkorg: { once: false, usd: '$1.49', icon: 'basket' },
-  // 1.1
-  norrsken: { once: true, usd: '$1.99', icon: 'kite', ny: true },
-  startpaket: { once: true, usd: '$0.99', icon: 'gift', ny: true },
+  glimmerburk: { once: false, usd: '$1.99', icon: 'glimmerjar' },
+  andraagget: { once: true, usd: '$4.99', icon: 'egg' },
+  formlyktan: { once: true, usd: '$3.99', icon: 'lantern' },
+  startpaket: { once: true, usd: '$0.99', icon: 'gift' },
 };
-export const ORDER = ['nyckel', 'silke', 'norrsken', 'startpaket', 'fjaderkorg'];
+export const ORDER = ['startpaket', 'glimmerburk', 'formlyktan', 'andraagget'];
 function readKop() { try { const k = JSON.parse(localStorage.getItem(KOP_KEY) || '{}'); return { own: k.own || {}, tx: k.tx || [] }; } catch { return { own: {}, tx: [] }; } }
 export const kop = readKop();
 export function persistKop() { try { localStorage.setItem(KOP_KEY, JSON.stringify(kop)); } catch { /* ok */ } }
-let unlockAll = false;
-try { unlockAll = !window.Capacitor?.isNativePlatform?.() && new URLSearchParams(location.search).has('allt'); } catch { /* ok */ }
-if (unlockAll) { kop.own.nyckel = true; kop.own.silke = true; }
 export const owns = (k) => !!kop.own[k];
 export function grantProduct(k) {
   const p = PRODUCTS[k];
   if (!p) return false;
   if (p.once && kop.own[k]) return false;
   if (p.once) kop.own[k] = true;
-  if (k === 'fjaderkorg') { S.feathers += 800; persist(); }
-  if (k === 'silke') { S.look = 'regnbage'; persist(); }
-  if (k === 'norrsken') { S.look = 'norrsken'; S.pet = 'uggla'; persist(); }
-  // startpaketet: 600 fjädrar en gång, soluppgångsdraken och sparven direkt
-  if (k === 'startpaket') { if (!S.seen.startFjadrar) { S.seen.startFjadrar = 1; S.feathers += 600; } S.looks.sol = 1; if (!S.pet) S.pet = 'sparv'; persist(); }
-  persistKop();
+  if (k === 'glimmerburk') S.glimmer += 500;
+  if (k === 'startpaket' && !S.seen.startGlimmer) { S.seen.startGlimmer = 1; S.glimmer += 300; }
+  if (k === 'andraagget' && S.jars.length < 2) S.jars.push(freshJar('s'));
+  persist(); persistKop();
   return true;
 }
 export function revokeProduct(k) { if (kop.own[k]) { delete kop.own[k]; persistKop(); } }

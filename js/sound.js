@@ -1,14 +1,15 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/kb_kedja.sh).
+// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/jl_kedja.sh;
+// tills den har gått ligger AI-ljud från våra andra spel som reserv, se audio/KALLOR.md).
 // Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
-const KEY = 'kitebell.ljud';
+const KEY = 'jarling.ljud';
 const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
 export const soundOn = () => S.sfx, musicOn = () => S.music;
 
 let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
 const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'hopp', 'dubbelhopp', 'landa', 'fjader', 'klocka', 'vakna', 'vind', 'kra', 'kugge', 'fall', 'kop', 'gava', 'del_ny', 'streak', 'rekord', 'varld', 'halsning', 'amb_torn', 'amb_glid', 'lykta', 'fladder', 'samling'];
-const MUSIC = ['meny', 'klattra', 'urverk', 'lykta'];
+const SFX = ['klick', 'oppna', 'stang', 'fel', 'kop', 'gava', 'streak', 'mumsa', 'pip', 'kurr', 'gaspa', 'snark', 'glas', 'fanga', 'guldfluga', 'stad', 'glitter', 'forvandling', 'klacka', 'mobel', 'present', 'vakna', 'amb_natt', 'amb_dag'];
+const MUSIC = ['meny', 'natt', 'lek'];
 
 function ctxOk() {
   if (!ac) {
@@ -38,14 +39,14 @@ export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`
 
 // reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
 const SYN = {
-  klick: ['square', [1200], 0.025, 0.04], oppna: ['triangle', [392, 523], 0.05, 0.08], stang: ['triangle', [523, 392], 0.05, 0.08], fel: ['square', [140], 0.12, 0.08],
-  hopp: ['triangle', [330, 520], 0.04, 0.07], dubbelhopp: ['triangle', [440, 660, 880], 0.035, 0.07], landa: ['square', [110], 0.03, 0.05], fjader: ['sine', [1760, 2349], 0.05, 0.07],
-  klocka: ['sine', [262, 262, 0, 262], 0.5, 0.16], vakna: ['triangle', [523, 659, 784, 1047, 1319], 0.1, 0.1], vind: ['sawtooth', [90], 0.5, 0.02],
-  kra: ['sawtooth', [520, 380], 0.08, 0.06], kugge: ['square', [180, 90], 0.05, 0.1], fall: ['triangle', [660, 520, 400, 300], 0.09, 0.08],
-  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], del_ny: ['sine', [880, 1175, 1568, 2093], 0.07, 0.1],
-  streak: ['triangle', [784, 988, 1175], 0.09, 0.08], rekord: ['triangle', [523, 659, 784, 1047, 1319], 0.12, 0.13], varld: ['triangle', [392, 523, 659, 784, 1047, 1319], 0.12, 0.13],
-  halsning: ['square', [500, 620, 560], 0.05, 0.04],
-  lykta: ['sine', [1319, 1760, 2093], 0.06, 0.08], fladder: ['square', [900, 700], 0.04, 0.05], samling: ['triangle', [523, 659, 784, 1047, 1319, 1568], 0.11, 0.12],
+  klick: ['square', [1200], 0.025, 0.04], oppna: ['triangle', [523, 659], 0.05, 0.08], stang: ['triangle', [659, 523], 0.05, 0.08], fel: ['square', [160], 0.12, 0.07],
+  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], streak: ['triangle', [784, 988, 1175], 0.09, 0.08],
+  mumsa: ['square', [220, 0, 240, 0, 210], 0.05, 0.05], pip: ['sine', [1319, 1760], 0.06, 0.09], kurr: ['sine', [330, 294, 330], 0.08, 0.08],
+  gaspa: ['sine', [659, 523, 392], 0.12, 0.07], snark: ['sine', [110, 98], 0.3, 0.05], glas: ['sine', [2637, 3136], 0.06, 0.06],
+  fanga: ['sine', [1568, 2093], 0.04, 0.08], guldfluga: ['sine', [1568, 2093, 2637, 3136], 0.05, 0.09], stad: ['triangle', [1760, 1975], 0.03, 0.05],
+  glitter: ['sine', [2093, 2637, 3136, 2637], 0.04, 0.06], forvandling: ['triangle', [523, 659, 784, 1047, 1319, 1568, 2093], 0.11, 0.12],
+  klacka: ['square', [300, 0, 260, 0, 420], 0.05, 0.07], mobel: ['triangle', [196, 262], 0.06, 0.1], present: ['triangle', [784, 1047, 1319], 0.08, 0.1],
+  vakna: ['triangle', [523, 659, 784, 1047], 0.1, 0.09],
 };
 function synth(name, vol) {
   const d = SYN[name]; if (!d) return;
@@ -82,10 +83,9 @@ export function blip(pitch = 'mellan') {
 
 // reservmusik: pentatoniska slingor (midinoter, 0 = paus), melodi i åttondelar och bas i fjärdedelar
 const PAT = {
-  meny: { bpm: 84, bas: [48, 55, 52, 55, 45, 52, 47, 55], mel: [72, 0, 76, 79, 0, 76, 74, 0, 72, 0, 69, 72, 0, 74, 76, 0] },
-  klattra: { bpm: 112, bas: [45, 52, 48, 55, 43, 50, 47, 52], mel: [69, 72, 76, 72, 74, 76, 79, 76, 72, 76, 81, 79, 76, 74, 72, 0] },
-  lykta: { bpm: 92, bas: [40, 47, 43, 47, 45, 52, 47, 50], mel: [76, 0, 79, 83, 0, 79, 76, 74, 71, 0, 74, 76, 0, 71, 67, 0] },
-  urverk: { bpm: 96, bas: [43, 50, 47, 50, 41, 48, 45, 50], mel: [67, 71, 74, 71, 72, 74, 76, 0, 74, 72, 71, 67, 69, 71, 72, 0] },
+  meny: { bpm: 80, bas: [48, 55, 52, 55, 45, 52, 47, 55], mel: [76, 0, 79, 84, 0, 79, 76, 0, 74, 0, 72, 74, 0, 76, 79, 0] },
+  natt: { bpm: 60, bas: [45, 52, 48, 52, 43, 50, 47, 50], mel: [69, 0, 0, 72, 0, 0, 76, 0, 74, 0, 0, 72, 0, 0, 69, 0] },
+  lek: { bpm: 116, bas: [48, 55, 50, 57, 45, 52, 47, 55], mel: [72, 76, 79, 76, 81, 79, 76, 74, 72, 74, 76, 79, 84, 81, 79, 0] },
 };
 function synthMusic(name) {
   const p = PAT[name], len = 60 / p.bpm / 2;
@@ -132,7 +132,7 @@ async function setLoop(kind, name, path) {
 }
 export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
 export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
-// drakens fladder: en slinga som går medan Wren glider
+// en extra slinga (t.ex. eldflugornas surr i leken)
 export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
 export function loopOff() { setLoop('glide', null, null); }
 export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }

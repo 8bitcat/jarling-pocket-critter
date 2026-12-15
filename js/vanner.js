@@ -1,11 +1,11 @@
-// Kitebell Tower – kompisar och dagens torn mot kitebell.8bitcat.io (kontraktet: server/README.md).
-// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «kitebell.»). Ritar ingenting.
+// Jarling – vänner, burkbesök och presenter mot jarling.8bitcat.io (kontraktet: server/README.md).
+// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «jarling.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
 // och spelet fungerar som vanligt.
 //
 //   vanner.id()                      installationens id (slumpat uuid, skapas första gången)
 //   vanner.kod()                     min sexsiffriga kod, eller null innan första lyckade reg()
-//   await vanner.reg(extra)          { namn, sprak, token, rang, streak } → { kod } | null. Det som skickats en gång
+//   await vanner.reg(extra)          { namn, sprak, token, rang, streak, burk } → { kod } | null. Det som skickats en gång
 //                                    kommer med nästa gång, så reg() utan argument räcker som «jag är här».
 //                                    token: null = notiserna avstängda.
 //   await vanner.laggTill(kod)       → { ok:true, vanner } | { ok:false, fel:'kod'|'egen'|'full'|'id'|'nat' }
@@ -15,10 +15,12 @@
 //   vanner.cachad()                  samma lista direkt ur localStorage, utan nätanrop (eller null)
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
-//   vanner.delaLank()                https://kitebell.8bitcat.io/v/<kod>, eller null utan kod
-//   vanner.kodUrLank(text)           sex siffror ur «kitebell://v/123456», en https-länk eller inskriven text, annars null
-export const SERVER = 'https://kitebell.8bitcat.io';
-const P = 'kitebell.', TID = 4000;
+//   await vanner.present(kod, sak)   sak = 'eldfluga'|'bar'|'glimmer' → { ok } | { ok:false, fel:'idag'|'van'|'kod'|'nat' }
+//   await vanner.presenter()         → [{ fran, sak, t }] (nya presenter till mig; servern räknar dem som lämnade)
+//   vanner.delaLank()                https://jarling.8bitcat.io/v/<kod>, eller null utan kod
+//   vanner.kodUrLank(text)           sex siffror ur «jarling://v/123456», en https-länk eller inskriven text, annars null
+export const SERVER = 'https://jarling.8bitcat.io';
+const P = 'jarling.', TID = 4000;
 
 // localStorage kan saknas eller vara spärrat: då lever värdena bara i minnet
 const minne = {};
@@ -79,7 +81,7 @@ export const vanner = {
   async reg(extra) {
     try {
       const minns = { ...(lasJson('reg') || {}) };
-      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
+      for (const k of ['namn', 'sprak', 'token', 'rang', 'streak', 'burk']) if (extra && extra[k] !== undefined) minns[k] = extra[k];
       skriv('reg', JSON.stringify(minns));
       const j = await anrop('POST', '/reg', { ...minns, id: this.id(), sprak: minns.sprak || sprakNu(), tz: tidszon() });
       if (!j || !/^\d{6}$/.test(j.kod || '')) return null;
@@ -152,6 +154,21 @@ export const vanner = {
       if (v0 && v0.dag <= v.dag) ta('vantar');
       return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'dag') };
     } catch { return { ok: false, fel: 'nat' }; }
+  },
+
+  async present(kod, sak) {
+    try {
+      let j = await anrop('POST', '/present', { id: this.id(), kod: String(kod), sak, dag: idagLokalt() });
+      if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/present', { id: this.id(), kod: String(kod), sak, dag: idagLokalt() });
+      if (!j) return { ok: false, fel: 'nat' };
+      return j.ok ? { ok: true } : { ok: false, fel: String(j.fel || 'kod') };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+  async presenter() {
+    try {
+      const j = await anrop('GET', `/presenter?id=${encodeURIComponent(this.id())}`);
+      return Array.isArray(j?.presenter) ? j.presenter.filter((p) => p && ['eldfluga', 'bar', 'glimmer'].includes(p.sak)) : [];
+    } catch { return []; }
   },
 
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },

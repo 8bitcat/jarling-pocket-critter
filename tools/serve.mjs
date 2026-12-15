@@ -1,4 +1,4 @@
-// Statisk server för Kitebell Tower: node tools/serve.mjs [port]  (standard 8983 – aldrig 8792)
+// Statisk server för Jarling: Pocket Critter: node tools/serve.mjs [port]  (standard 8983 – aldrig 8792)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,5 +25,5 @@ export function startServer(port = PORT) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  startServer().then(() => console.log(`Kitebell Tower: http://127.0.0.1:${PORT}/`));
+  startServer().then(() => console.log(`Jarling: http://127.0.0.1:${PORT}/`));
 }

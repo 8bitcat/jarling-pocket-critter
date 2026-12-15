@@ -1,7 +1,7 @@
 // Betygsfrågan i App Store (@capacitor-community/in-app-review, som Pixelcity och Santa Surfer). Ställs bara i ett
-// glatt ögonblick (ny värld, nytt rekord i dagens torn, en drakdel full), aldrig för en helt ny spelare (minst 3 speldagar),
+// glatt ögonblick (en förvandling, en ny form i formboken, en hel formbok), aldrig för en helt ny spelare (minst 3 speldagar),
 // högst var 120:e dag – och Apple själv visar rutan högst tre gånger om året. På webben händer ingenting.
-const KEY = 'kitebell.rate';
+const KEY = 'jarling.rate';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ok */ } };
 const plug = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.InAppReview || null : null; } catch { return null; } };

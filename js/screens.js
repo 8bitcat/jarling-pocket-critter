@@ -1,303 +1,391 @@
-// Startskärmen (tornet med Wren och den stora KLÄTTRA-knappen) och alla rutor: paus, tornkartan, ateljén,
-// dagens gåva, sviten, dagens torn med uppdragen, resultatet, butiken, kompisar, inställningar, guiden,
-// fler spel, notisfrågan och belöningar. Allt nås inom två tryck från startskärmen.
-import { V, PAL, rect, panel, spr, disc, glow, sky, wind, rnd, icon, mix, shadow, selout, lighten, darken, SHADE, line } from './gfx.js';
+// Startskärmen (rummet, burken med Jarlingen, mätarna och knapparna) och alla rutor: mata, formboken, möblerna och
+// temana, vänner och besök, presenter, butiken, dagens gåva, sviten, förvandlingen, namnet, inställningar, språk,
+// guiden, fler spel och notisfrågan. Allt nås inom två tryck från startskärmen (grundregel 2).
+import { V, PAL, rect, panel, glow, icon, selout, SHADE, mix } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
-import { WORLDS, FOLK, PARTS, LOOKS, GIFTS, MORE, FLOOR_H, worldOf, worldIdx, PETS, ACH, NY, LANTERNS } from './data.js';
+import { FORMS, formOf, JARLING_FORMS, SKYMNING_FORMS, FOOD, FURN, furnOf, THEMES, THEME_ORDER, WISHES, PRESENTS, GIFTS, MORE, NEIGHBOUR } from './data.js';
 import {
-  S, persist, today, checkpoint, floorsWoken, bestM, partCost, buyPart, hasLook, lookOf, streakNow, giftReady, takeGift,
-  quests, takeQuest, questReady, nick, rollNick, owns, ORDER, PRODUCTS, meters, buyLook, hasPet, petOf, lanternCount,
+  S, persist, jar, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, mossLeft, takeMoss,
+  ownsFurn, buyFurn, ownsTheme, randomName, isNight, hour, dayCount, glim,
 } from './state.js';
-import { gcVisa, gcFinns } from './gamecenter.js';
-import { buy, restore, priceText, canBuy, offered } from './shop.js';
+import {
+  tick, hearts, isEgg, isAdult, growNeed, growHave, growLeft, newEggReady, hatch, newEgg, feed, cleaned, sleep, wake,
+  sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough,
+} from './jarling.js';
+import { creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini } from './art.js';
+import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
-import { VERSION, WEB, APP_STORE_ID } from './config.js';
-import { startClimb, startDaily, current, grass } from './climb.js';
-import { dayNo, STARS } from './daily.js';
-import { shareResult } from './share.js';
+import { VERSION, WEB, APP_STORE_ID, BUNDLE } from './config.js';
+import { startLek } from './lek.js';
+import { shareForm } from './share.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-const FOLKS = ['ivy', 'cloud', 'clock', 'storm', 'lantern'];
-function bar(c, x, y, w, f, col = PAL.grn1) { rect(c, x, y, w, 7, PAL.tra4); rect(c, x + 1, y + 1, w - 2, 5, PAL.tra3); const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f))); rect(c, x + 1, y + 1, fw, 5, col); rect(c, x + 1, y + 1, fw, 1, PAL.cream0); }
-// «Nytt»-märket (1.1): en liten röd lapp
-function nyTag(c, x, y) { const t = L(['NEW', 'NY']), w = textW(t) + 6; rect(c, x, y, w, 10, selout(PAL.red2)); rect(c, x + 1, y + 1, w - 2, 8, PAL.red1); text(c, t, x + w / 2, y + 2, { align: 'c', color: PAL.cream0 }); }
-const nyOsedd = () => S.nySett !== NY;
-// ett moln: gräddvita bollar med sel-out-kontur och en skuggad underkant
-function cloud(c, x, y) {
-  const B = [[0, 0, 7], [8, -3, 8], [16, 0, 6]], e = selout(PAL.cream3);
-  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r + 1, e);
-  for (const [dx, dy, r] of B) disc(c, x + dx, y + dy, r, PAL.cream2);
-  for (const [dx, dy, r] of B) disc(c, x + dx - 1, y + dy - 1, r - 1, PAL.cream0);
-}
-function stars(c, n, x, y) { for (let i = 0; i < 3; i++) text(c, i < n ? '★' : '☆', x + i * 9, y, { color: i < n ? PAL.gold2 : PAL.st2 }); }
 export const productName = (k) => L(PTEXT[k].name);
-export function goHome() { G.go('home'); music('meny'); ambience('amb_torn'); }
-export function playDaily() { G.show('dagens'); }
+export const formName = (id) => L(formOf(id).name);
+export function goHome() { G.go('home'); G.stad = null; music(isNight() ? 'natt' : 'meny'); ambience(isNight() ? 'amb_natt' : 'amb_dag'); }
+const found = (list) => list.filter((f) => S.forms[f.id]).length;
+G.rects = {};
+// ägget: tre tryck kläcker det
+G.eggTaps = 0;
+
+function bar(c, x, y, w, f, col) { rect(c, x, y, w, 7, PAL.tra4); rect(c, x + 1, y + 1, w - 2, 5, PAL.tra3); const fw = Math.round((w - 2) * Math.max(0, Math.min(1, f))); rect(c, x + 1, y + 1, fw, 5, col); rect(c, x + 1, y + 1, fw, 1, PAL.cream0); }
+function heartsRow(c, x, y, n) { for (let i = 0; i < 5; i++) icon(c, i < n ? 'heart' : 'heart0', x + i * 12, y); }
+// burken står på bordet strax ovanför önskeskylten; omsorgsknapparna ligger under
+const careY = () => V.H - V.bot - 92;
+const tableY = () => careY() - 46;
+const jarBox = () => { const w = Math.min(V.cw - 70, 160), h = Math.max(130, Math.min(180, tableY() + 2 - (V.top + 92))); return { x: Math.round(V.W / 2 - w / 2), y: tableY() + 2 - h, w, h }; };
+// G.anim: { kind: 'ata' | 'glad' | 'klack', t0 } – korta animationer i burken
+const animPose = () => { const a = G.anim; if (!a) return null; const age = G.t - a.t0; if (age > (a.len || 1.6)) { G.anim = null; return null; } return a.kind; };
 
 // ---------- startskärmen ----------
 export function drawHome(c) {
-  const t = G.t, cp = checkpoint(), w = worldOf(cp + 1);
-  sky(c, 0, 0, V.W, V.H, w.sky);
-  wind(c, 0, 0, V.W, V.H, t, 0.35, PAL.cream0, t * 8);
-  // moln som driver förbi
-  for (let i = 0; i < 6; i++) { const x = ((rnd(i * 7 + 1) * V.W + t * (4 + i)) % (V.W + 60)) - 30, y = V.top + 60 + rnd(i * 3 + 2) * (V.H * 0.55); cloud(c, x, y); }
+  const t = G.t, J = jar();
+  tick(J);
+  if (sleptEnough(J)) { const g = wake(J); if (g) { play('vakna'); G.show('reward', { icon: 'sun', title: L(['{0} woke up!', '{0} har vaknat!'], J.namn), body: L(['It slept well and gathered {0} glimmer in the night.', 'Den har sovit gott och samlat {0} glimmer i natt.'], g) }); } }
+  const ph = J.sleep ? 'natt' : skyPhase(hour()), night = ph === 'natt';
+  const B = jarBox(), pose = animPose();
+  // fönstret sitter i väggen ovanför burken, till höger; bordet under
+  const winW = Math.min(64, V.cx + V.cw - B.x - B.w + 34), winY = V.top + 66;
+  room(c, V, { t, phase: ph, wx: V.cx + V.cw - winW - 10, wy: winY, ww: winW, wh: Math.min(56, Math.max(36, B.y - winY + 24)), tableY: tableY() });
+  // de vuxna som flyttat ut står i små burkar bredvid (högst två på varje sida)
+  S.shelf.slice(-4).forEach((it, i) => { const side = i % 2 ? 1 : -1, k = i >> 1; smallJar(c, side < 0 ? B.x - 14 - k * 22 : B.x + B.w + 14 + k * 22, tableY() + 2, it.form); });
 
-  // ---- tornet: våningarna runt kontrollpunkten, väckta lyser ----
-  const tw = 96, tx = Math.round(V.W / 2 - tw / 2), fh = 34, baseY = V.H - V.bot - 112;
-  const lo = Math.max(0, cp - 3);
-  grass(c, baseY, 11);
-  shadow(c, V.W / 2 + 6, baseY + 3, tw + 34, 7);
-  for (let i = 0; i < 9; i++) {
-    const f = lo + i, y = baseY - (i + 1) * fh;
-    if (y < V.top + 74) break;
-    const W2 = WORLDS[worldIdx(f + 1)], awake = f <= S.rung;
-    const stone = awake ? W2.wall : mix(W2.wall, PAL.st3, 0.6), hi = lighten(stone, 0.18), seam = darken(stone, 0.34);
-    rect(c, tx - 1, y, tw + 2, fh, selout(stone));
-    rect(c, tx, y, tw, fh - 1, stone);
-    rect(c, tx, y, 1, fh - 1, hi);
-    for (let yy = y + 8, row = 0; yy < y + fh - 2; yy += 8, row++) { rect(c, tx, yy, tw, 1, seam); rect(c, tx, yy + 1, tw, 1, hi); for (let xx = tx + (row % 2 ? 6 : 14); xx < tx + tw; xx += 16) { rect(c, xx, yy - 7, 1, 7, seam); rect(c, xx + 1, yy - 6, 1, 6, hi); } }
-    // två fönster med spröjs och fönsterbräda
-    for (const wx of [tx + 14, tx + tw - 30]) {
-      rect(c, wx - 1, y + 9, 18, 18, darken(stone, 0.45));
-      const lit = awake ? (Math.floor(t + f) % 7 ? PAL.lamp : PAL.gold1) : mix(PAL.st5, PAL.ink1, 0.5);
-      rect(c, wx, y + 10, 16, 16, lit);
-      if (awake) { rect(c, wx + 1, y + 11, 2, 1, PAL.cream0); rect(c, wx + 1, y + 12, 1, 2, PAL.cream0); }
-      rect(c, wx + 7, y + 10, 2, 16, PAL.tra3); rect(c, wx, y + 17, 16, 2, PAL.tra3); rect(c, wx + 7, y + 10, 1, 16, PAL.tra2); rect(c, wx, y + 17, 16, 1, PAL.tra2);
-      rect(c, wx - 2, y + 26, 20, 2, lighten(stone, 0.3)); rect(c, wx - 2, y + 28, 20, 1, SHADE);
-      if (awake) glow(c, wx + 8, y + 18, 12, PAL.lamp, 0.5);
-    }
-    // golvlist (trä på väckta våningar) + klocka i mitten
-    rect(c, tx - 5, y + fh - 4, tw + 10, 4, selout(awake ? PAL.tra2 : PAL.st3)); rect(c, tx - 4, y + fh - 3, tw + 8, 2, awake ? PAL.tra1 : PAL.st3); rect(c, tx - 4, y + fh - 3, tw + 8, 1, awake ? PAL.tra0 : PAL.st2);
-    const bellY = y + 4, rung = awake, next = f === cp;
-    spr(c, 'bell', V.W / 2 - 7, bellY + 6, { swap: { Y: rung ? PAL.gold1 : PAL.st3, u: rung ? PAL.gold0 : PAL.st2, z: rung ? PAL.gold3 : PAL.st4 }, f: next && Math.floor(t * 3) % 2 ? 1 : 0 });
-    if (next && Math.floor(t * 2) % 2) text(c, '!', V.W / 2 + 8, bellY + 6, { color: PAL.red1, outline: PAL.ink0 });
-    text(c, String(f + 1), tx + tw + 6, y + 12, { color: PAL.cream0, outline: PAL.tra4 });
-    // invånaren i fönstret på väckta våningar
-    if (awake && i % 2 === 0) spr(c, FOLK[FOLKS[worldIdx(f + 1)]].spr, tx + 16, y + 14, { f: Math.floor(t * 1.2 + f) % 5 === 0 ? 1 : 0 });
-  }
-  // grunden: sten med ljus överkant
-  rect(c, tx - 8, baseY - 2, tw + 16, 6, selout(PAL.st3)); rect(c, tx - 7, baseY - 1, tw + 14, 4, PAL.st2); rect(c, tx - 7, baseY - 1, tw + 14, 1, PAL.st0);
-  // Wren med draken ovanför tornet på kontrollpunktens våning
-  const wy = baseY - (cp - lo) * fh - 12, bob = Math.round(Math.sin(t * 2) * 2), look = lookOf();
-  const kx = V.W / 2 + 30, ky = wy - 46 + bob;
-  for (let i = 0; i < 9; i++) rect(c, kx + 6 - i * 2 - 2, ky + 12 + i * 2 + Math.round(Math.sin(t * 6 + i) * 1.5), 2, 2, look.tail[i % look.tail.length]);
-  line(c, kx + 6, ky + 13, V.W / 2 + 24, wy + 1, PAL.tra3);
-  spr(c, 'kite', kx, ky, { swap: { X: look.a, O: look.b } });
-  shadow(c, V.W / 2 + 19, wy + 10, 12, 3);
-  spr(c, 'wren', V.W / 2 + 12, wy - 7, { f: Math.floor(t * 0.6) % 4 === 0 ? 5 : 0 });
-  const pet = petOf();
-  if (pet) spr(c, pet, V.W / 2 - 2, wy - 16 + Math.round(Math.sin(t * 4) * 2), { f: Math.floor(t * 6) % 2 });
-
-  // ---- toppen: loggan och de runda knapparna ----
-  const ty = V.top + 6;
-  panel(c, V.cx + 4, ty, V.cw - 8, 46, 'stone');
-  text(c, 'KITEBELL', V.W / 2, ty + 7, { align: 'c', color: PAL.cream0, outline: PAL.tra4, scale: 2 });
-  text(c, 'TOWER', V.W / 2, ty + 27, { align: 'c', color: PAL.gold1, outline: PAL.tra4 });
-  iconButton(c, V.cx + 10, ty + 12, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null });
-  iconButton(c, V.cx + 36, ty + 12, 'settings', () => G.show('settings'), { size: 22 });
-  iconButton(c, V.cx + V.cw - 58, ty + 12, 'gift', () => G.show('gift'), { size: 22, dot: giftReady(), on: giftReady() });
-  iconButton(c, V.cx + V.cw - 32, ty + 12, 'friends', () => G.show('friends'), { size: 22 });
-  // fjädrar och bästa höjd
-  const iy = ty + 52;
-  panel(c, V.cx + 8, iy, V.cw - 16, 17, 'cream', false);
-  icon(c, 'feather', V.cx + 10, iy);
-  text(c, fmt(S.feathers), V.cx + 28, iy + 5, { color: PAL.ink1 });
-  text(c, L(['Best {0} m', 'Bäst {0} m'], fmt(bestM())), V.cx + V.cw - 12, iy + 5, { align: 'r', color: PAL.red2 });
-  hit(V.cx + 8, iy, V.cw / 2, 16, () => G.show('atelier'));
-
-  // ---- KLÄTTRA ----
-  const by = V.H - V.bot - 102, bx = V.cx + 8, bw = V.cw - 16;
-  panel(c, bx, by, bw, 52, 'brass');
-  text(c, L(['{0} · floor {1}', '{0} · våning {1}'], L(w.name), cp + 1), bx + bw / 2, by + 6, { align: 'c', color: PAL.ink1 });
-  button(c, bx + 8, by + 18, bw - 16, 28, L(['CLIMB', 'KLÄTTRA']), () => startClimb(cp), { kind: 'red', icon: 'kite' });
-  // ---- flikraden: ateljén, kartan, dagens torn, butiken ----
-  const ry = V.H - V.bot - 44, gw = Math.floor((V.cw - 12 - 9) / 4);
-  const done = !!S.daily[today()]?.done;
-  const canAfford = PARTS.some((p) => { const k = partCost(p.id); return k != null && S.feathers >= k; });
-  [['atelier', L(['Workshop', 'Ateljé']), () => G.show('atelier'), canAfford],
-    ['map', L(['Map', 'Karta']), () => G.show('map'), false],
-    ['daily', L(['Daily', 'Dagens']), () => G.show('dagens'), !done || questReady()],
-    ['shop', L(['Shop', 'Butik']), () => G.show('shop'), false]].forEach(([ic, lab, fn, d], i) => {
-    const x = V.cx + 6 + i * (gw + 3);
-    button(c, x, ry, gw, 38, '', fn, { kind: i === 2 ? 'sky' : 'stone', dot: d, noDeco: true });
-    icon(c, ic, x + gw / 2 - 8, ry + 4);
-    text(c, lab, x + gw / 2, ry + 24, { align: 'c', color: i === 2 ? PAL.ink1 : PAL.cream0, outline: i === 2 ? null : selout(PAL.tra3) });
-    if (ic === 'map' && nyOsedd()) nyTag(c, x + gw - 18, ry - 4);
+  // ---- burken ----
+  const want = wantNow(J);
+  jarArt(c, B.x, B.y, B.w, B.h, {
+    t, theme: J.tema, place: J.place, night, flies: J.sleep ? 5 : 3 + (J.place.hang === 'lykta' || J.place.hang === 'guldlykta' ? 1 : 0),
+    dirt: G.stad ? G.stad.spots : dirt(J).slice(0, 3),
+    inner: (cc, fy) => {
+      if (isEgg(J)) { egg(cc, B.x + B.w / 2, fy, { t, crack: G.eggTaps, fam: J.fam }); return; }
+      const sad = hearts(J) <= 1 && !J.sleep;
+      const p = J.sleep ? 'sover' : pose === 'ata' ? 'ata' : pose === 'glad' ? 'glad' : sad ? 'ledsen' : 'idle';
+      const wx = B.x + B.w / 2 + (J.sleep ? -12 : Math.round(Math.sin(t * 0.35) * 18));
+      creature(cc, J.form, wx, fy, { t, pose: p, flip: Math.cos(t * 0.35) < 0 && !J.sleep });
+      if (pose === 'ata') { const a = G.t - G.anim.t0; if (a < 0.6) icon(cc, G.anim.food === 'bar' ? 'berry' : 'moss', wx - 6, fy - 60 + a * 50); }
+      if (J.sleep) for (let i = 0; i < 3; i++) { const zt = (t * 0.6 + i / 3) % 1; text(cc, 'z', wx + 12 + zt * 10, fy - 30 - zt * 26, { color: PAL.cream0, outline: PAL.ink2 }); }
+    },
   });
+  G.rects.burk = { x: B.x, y: B.y, w: B.w, h: B.h };
+  // tryck i burken: ägget, smutsen, eller ett kurr
+  hit(B.x, B.y, B.w, B.h, (p) => {
+    if (isEgg(J)) { G.eggTaps++; play('klacka', 0.9, 0.9 + G.eggTaps * 0.1); if (G.eggTaps >= 3) doHatch(); return; }
+    if (G.stad) { wipe(p, B); return; }
+    if (J.sleep) { play('snark', 0.6); return; }
+    play(Math.random() < 0.5 ? 'pip' : 'kurr', 0.8); G.anim = { kind: 'glad', t0: G.t, len: 0.9 };
+  }, { quiet: true });
+  // två burkar (Andra ägget): pilar för att byta
+  if (S.jars.length > 1) {
+    iconButton(c, B.x - 22, B.y + B.h / 2 - 10, 'back', () => { S.cur = (S.cur + S.jars.length - 1) % S.jars.length; G.stad = null; persist(); }, { size: 20, kind: 'stone' });
+    iconButton(c, B.x + B.w + 2, B.y + B.h / 2 - 10, 'next', () => { S.cur = (S.cur + 1) % S.jars.length; G.stad = null; persist(); }, { size: 20, kind: 'stone' });
+  }
+
+  // ---- överst: glimmer, namnet, mätarna, gåvan och inställningarna ----
+  const ty = V.top + 4, tx = V.cx + 4, tw = V.cw - 8;
+  panel(c, tx, ty, tw, 56, 'stone');
+  icon(c, 'glimmer', tx + 6, ty + 6);
+  text(c, fmt(S.glimmer), tx + 22, ty + 10, { color: PAL.gold0, outline: PAL.tra4 });
+  hit(tx + 4, ty + 4, 60, 18, () => { G.show('shop'); G.st8('butik_oppnad'); });
+  const nm = isEgg(J) ? L(['A glowing egg', 'Ett lysande ägg']) : J.namn;
+  text(c, nm, V.W / 2, ty + 6, { align: 'c', color: PAL.cream0, outline: PAL.tra4 });
+  text(c, isEgg(J) ? L(['Tap it!', 'Tryck på det!']) : formName(J.form), V.W / 2, ty + 17, { align: 'c', color: PAL.gold1, outline: PAL.tra4 });
+  iconButton(c, tx + tw - 50, ty + 4, 'gift', () => G.show('gift'), { size: 20, dot: giftReady(), on: giftReady() });
+  iconButton(c, tx + tw - 26, ty + 4, 'settings', () => G.show('settings'), { size: 20 });
+  // humör och växt
+  const my = ty + 32;
+  if (!isEgg(J)) {
+    heartsRow(c, tx + 6, my, hearts(J));
+    G.rects.vaxt = { x: tx + tw / 2 + 2, y: my - 2, w: tw / 2 - 8, h: 20 };
+    const need = growNeed(J), have = growHave(J), adult = isAdult(J);
+    bar(c, tx + tw / 2 + 4, my + 2, tw / 2 - 40, need ? have / need : 1, adult ? PAL.gold1 : PAL.grn1);
+    text(c, adult ? (newEggReady(J) ? L(['egg!', 'ägg!']) : `${growLeft(J)}d`) : L(['{0}d', '{0}d'], growLeft(J)), tx + tw - 8, my + 2, { align: 'r', color: PAL.cream0, outline: PAL.tra4 });
+    iconButton(c, tx + tw / 2 - 24, my - 4, 'streak', () => G.show('streak'), { size: 20, badge: streakNow() || null, kind: 'stone' });
+    hit(tx + tw / 2 + 2, my - 2, tw / 2 - 8, 16, () => G.show('vaxt'));
+  }
+
+  // ---- under burken: vad den vill ----
+  const wy = tableY() + 20;
+  const wantText = {
+    agg: L(['Tap the egg three times!', 'Tryck tre gånger på ägget!']), sover: L(['{0} is sleeping. Glimmer: +{1}', '{0} sover. Glimmer: +{1}'], J.namn, sleepGlimmer(J)),
+    nojd: L(['{0} is happy ♥', '{0} är nöjd ♥'], J.namn),
+  }[want] || L(['{0} wishes for {1}', '{0} önskar sig {1}'], J.namn, L(WISHES[want]?.t || ['?', '?']));
+  const ww = Math.min(V.cw - 16, textW(wantText) + 30);
+  panel(c, V.W / 2 - ww / 2, wy, ww, 18, want === 'nojd' || want === 'sover' ? 'cream' : 'brass', false);
+  if (WISHES[want]) icon(c, WISHES[want].icon, V.W / 2 - ww / 2 + 3, wy + 1);
+  text(c, wantText, V.W / 2 + (WISHES[want] ? 8 : 0), wy + 5, { align: 'c', color: PAL.ink1 });
+  if (G.stad) para(c, L(['Tap the leaves and dust to wipe them away!', 'Tryck på löv och damm för att torka bort dem!']), B.x + 4, B.y + 12, B.w - 8, { align: 'c', color: PAL.cream0, outline: PAL.tra4 });
+
+  // ---- omsorgsknapparna ----
+  const ry = careY(), gw = Math.floor((V.cw - 12 - 9) / 4), eggNow = isEgg(J);
+  const did = J.today.d === today() ? J.today.did : {};
+  [['mata', 'berry', L(['Feed', 'Mata']), 'green', () => G.show('mata')],
+    ['leka', 'firefly', L(['Play', 'Leka']), 'red', () => startLek()],
+    ['stada', 'broom', L(['Clean', 'Städa']), 'sky', () => startStad()],
+    [J.sleep ? 'vakna' : 'sov', J.sleep ? 'sun' : 'moon', J.sleep ? L(['Wake', 'Väck']) : L(['Sleep', 'Sov']), 'stone', () => toggleSleep()],
+  ].forEach(([id, ic, lab, kind, fn], i) => {
+    const x = V.cx + 6 + i * (gw + 3);
+    G.rects[id === 'vakna' ? 'sov' : id] = { x, y: ry, w: gw, h: 40 };
+    const off = eggNow || (J.sleep && id !== 'vakna');
+    button(c, x, ry, gw, 40, '', fn, { kind, disabled: off, onDisabled: () => say1(eggNow ? L(['Hatch the egg first: tap it three times.', 'Kläck ägget först: tryck tre gånger på det.']) : L(['{0} is sleeping. Wake it first.', '{0} sover. Väck den först.'], J.namn)), noDeco: true });
+    icon(c, ic, x + gw / 2 - 8, ry + 4, { alpha: off ? 0.5 : 1 });
+    text(c, lab, x + gw / 2, ry + 25, { align: 'c', color: off ? PAL.st1 : kind === 'stone' ? PAL.cream0 : PAL.ink0, outline: kind === 'stone' && !off ? selout(PAL.tra3) : null });
+    const k = { mata: 'mata', leka: 'leka', stada: 'stada', sov: 'sova', vakna: 'sova' }[id];
+    if (did[k]) icon(c, 'check', x + gw - 13, ry - 4);
+    else if (!off && want === { mata: 'bar', leka: 'leka', stada: 'stada', sov: 'sova' }[id]) dot(c, x + gw - 6, ry - 2);
+  });
+
+  // ---- nedersta raden: formboken, möblerna, vänner, butiken ----
+  const by = V.H - V.bot - 46;
+  const n24 = found(JARLING_FORMS) + found(SKYMNING_FORMS);
+  [['formbok', 'book', L(['Forms {0}/{1}', 'Former {0}/{1}'], n24, owns('andraagget') ? 32 : 24), () => G.show('formbok'), newEggReady(J)],
+    ['mobler', 'chair', L(['Furniture', 'Möbler']), () => { G.show('mobler'); G.st8('mobler_oppnad'); }, false],
+    ['vanner', 'friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
+    ['butik', 'shop', L(['Shop', 'Butik']), () => { G.show('shop'); G.st8('butik_oppnad'); }, false],
+  ].forEach(([id, ic, lab, fn, d], i) => {
+    const x = V.cx + 6 + i * (gw + 3);
+    G.rects[id] = { x, y: by, w: gw, h: 40 };
+    button(c, x, by, gw, 40, '', fn, { kind: 'cream', dot: d, noDeco: true, disabled: eggNow && id !== 'butik', onDisabled: () => say1(L(['Hatch the egg first: tap it three times.', 'Kläck ägget först: tryck tre gånger på det.'])) });
+    icon(c, ic, x + gw / 2 - 8, by + 4, { alpha: eggNow && id !== 'butik' ? 0.5 : 1 });
+    para(c, lab, x + 2, by + 23, gw - 4, { align: 'c', color: PAL.ink1 });
+  });
+}
+
+// ---------- ägget kläcks ----------
+function doHatch() {
+  const J = jar(), r = hatch(J);
+  G.eggTaps = 0;
+  if (!r) return;
+  play('forvandling'); G.anim = { kind: 'glad', t0: G.t, len: 2 };
+  G.st8(J.fam === 's' ? 'agg2_klackt' : 'intro_klar');
+  G.show('namn', { first: true });
+  if (!S.seen.guide) { S.seen.guide = 1; persist(); G.show('guide'); G.guideStep = 0; }
+}
+// ---------- städa: torka bort smutsen ----------
+function startStad() {
+  const J = jar(), spots = dirt(J);
+  if (J.ren >= 90 || !spots.length) { say1(L(['The jar is already sparkling clean!', 'Burken är redan skinande ren!'])); play('glas'); return; }
+  G.stad = { spots };
+  G.st8('stada_start');
+}
+function wipe(p, B) {
+  const sp = G.stad.spots;
+  let best = -1, bd = 14;
+  sp.forEach((d, i) => { const dx = B.x + 10 + d.u * (B.w - 20) + 2, dy = B.y + 14 + d.v * (B.h - 40) + 1, dd = Math.hypot(dx - p.x, dy - p.y); if (dd < bd) { bd = dd; best = i; } });
+  if (best < 0) { play('glas', 0.5); return; }
+  sp.splice(best, 1); play('stad', 0.8, 0.9 + Math.random() * 0.2); glim(3);
+  if (!sp.length) { G.stad = null; play('glitter'); after(cleaned(jar()), L(['Sparkling clean!', 'Skinande rent!'])); }
+}
+// ---------- sömnen ----------
+function toggleSleep() {
+  const J = jar();
+  if (J.sleep) { const g = wake(J); play('vakna'); G.show('reward', { icon: 'sun', title: L(['Good morning, {0}!', 'God morgon, {0}!'], J.namn), body: g ? L(['It gathered {0} glimmer while it slept.', 'Den samlade {0} glimmer medan den sov.'], g) : L(['A short nap. Sleep longer to gather more glimmer.', 'En kort tupplur. Sov längre för att samla mer glimmer.']) }); music('meny'); return; }
+  play('gaspa'); music('natt');
+  after(sleep(J), L(['Good night, {0}. The jar darkens and glimmer gathers.', 'God natt, {0}. Burken mörknar och glimmer samlas.'], J.namn));
+}
+// efter varje omsorg: önskemålet, omsorgsdagen, sviten och förvandlingen
+export function after(r, msg) {
+  if (!r) return;
+  const J = jar();
+  if (msg) say1(msg);
+  if (r.wish) { play('glitter'); setTimeout(() => say1(L(['Wish granted! +{0} glimmer', 'Önskemålet uppfyllt! +{0} glimmer'], r.wish.g)), 900); G.st8('onskan'); }
+  if (r.careDay) {
+    G.st8('omsorgsdag');
+    if (!S.seen.forstaDag) { S.seen.forstaDag = 1; persist(); G.st8('forsta_vinst'); }
+    if (!r.forv) setTimeout(() => say1(isAdult(J) ? L(['A care day! {0} feels at home.', 'En omsorgsdag! {0} trivs.'], J.namn) : L(['A care day! {0} more until it transforms.', 'En omsorgsdag! {0} kvar till förvandlingen.'], growLeft(J))), 1800);
+    if (r.streak?.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days in a row!', '{0} dagar i rad!'], r.streak.milestone), body: L(['You have cared for your Jarling every day. The daily gift grows with the streak.', 'Du har tagit hand om din Jarling varje dag. Dagens gåva växer med sviten.']) }); }
+  }
+  if (r.forv) { play('forvandling'); G.show('forv', r.forv); G.st8('forv_' + r.forv.to); G.onForv?.(r.forv); }
 }
 
 // ---------- rutorna ----------
 const M = {};
 export function drawModal(c) { M[G.modal]?.(c, G.mdata || {}); }
 
-M.pause = (c) => {
-  const R = current(), daily = R?.mode === 'daily';
-  const r = modal(c, 190, daily ? 160 : 128, L(['Paused', 'Paus']), G.close);
-  let y = r.y + 6;
-  button(c, r.x + 4, y, r.w - 8, 24, L(['Continue', 'Fortsätt']), G.close, { kind: 'red', icon: 'play' }); y += 32;
-  if (daily) { button(c, r.x + 4, y, r.w - 8, 24, L(['Start over', 'Börja om']), () => { G.close(); startDaily(); }, { kind: 'sky', icon: 'restore' }); y += 32; }
-  button(c, r.x + 4, y, r.w - 8, 24, L(['Settings', 'Inställningar']), () => { G.modal = 'settings'; }, { icon: 'settings' }); y += 32;
-  button(c, r.x + 4, y, r.w - 8, 24, L(['Back to the tower', 'Tillbaka till tornet']), () => { G.modal = null; G.queue = []; goHome(); }, { kind: 'stone', icon: 'back' });
+// mata: mossa (gratis, fyra om dagen) eller ljusbär (glimmer eller en gåva från en vän)
+M.mata = (c) => {
+  const J = jar(), r = modal(c, 220, 160, L(['Feed', 'Mata']), G.close);
+  const cw = (r.w - 6) / 2;
+  const opts = [
+    { k: 'mossa', ic: 'moss', sub: mossLeft() > 0 ? L(['Free · {0} left today', 'Gratis · {0} kvar i dag'], mossLeft()) : L(['None left today', 'Slut för i dag']), ok: mossLeft() > 0 },
+    { k: 'bar', ic: 'berry', sub: S.berries > 0 ? L(['Gift from a friend ×{0}', 'Gåva från en vän ×{0}'], S.berries) : L(['{0} glimmer', '{0} glimmer'], FOOD.bar.cost), ok: S.berries > 0 || S.glimmer >= FOOD.bar.cost },
+  ];
+  opts.forEach((o, i) => {
+    const x = r.x + i * (cw + 6), y = r.y + 2;
+    panel(c, x, y, cw, 96, o.ok ? 'cream' : 'muted', false);
+    icon(c, o.ic, x + cw / 2 - 8, y + 8, { alpha: o.ok ? 1 : 0.5 });
+    text(c, L(FOOD[o.k].name), x + cw / 2, y + 28, { align: 'c', color: PAL.red2 });
+    para(c, L(FOOD[o.k].about), x + 4, y + 40, cw - 8, { align: 'c', color: PAL.ink3 });
+    button(c, x + 4, y + 72, cw - 8, 20, o.sub, () => {
+      if (o.k === 'mossa' && !takeMoss()) return;
+      if (o.k === 'bar') { if (S.berries > 0) S.berries--; else if (S.glimmer >= FOOD.bar.cost) S.glimmer -= FOOD.bar.cost; else return; persist(); }
+      G.close(); play('mumsa'); G.anim = { kind: 'ata', t0: G.t, len: 1.6, food: o.k };
+      const res = feed(o.k, J);
+      if (!S.seen.forstaMat) { S.seen.forstaMat = 1; persist(); G.st8('forsta_mat'); }
+      setTimeout(() => { after(res, L(['Yum! {0} is full and happy.', 'Mums! {0} är mätt och glad.'], J.namn)); G.onFed?.(); }, 1500);
+    }, { kind: o.ok ? 'green' : 'dark', disabled: !o.ok, onDisabled: () => say1(o.k === 'mossa' ? L(['The moss grows back tomorrow.', 'Mossan växer ut igen i morgon.']) : L(['Not enough glimmer. Play to earn more!', 'Inte tillräckligt med glimmer. Lek för att tjäna mer!'])), noDeco: true });
+  });
+  text(c, L(['Full: {0} %', 'Mätt: {0} %'], Math.round(J.mat)), r.x + r.w / 2, r.y + r.h - 12, { align: 'c', color: PAL.ink3 });
 };
 
-// ---------- tornkartan: alla våningar i en lodrät rad ----------
-M.map = (c) => {
-  const r = modal(c, 236, 380, L(['Tower map', 'Tornkartan']), G.close);
-  if (nyOsedd()) { S.nySett = NY; persist(); }
-  const cp = checkpoint(), top = cp + 3, rowH = 26;
-  const y0 = r.y + para(c, owns('nyckel') ? L(['Your bell key opens every woken floor. Tap one to start there.', 'Din klocknyckel öppnar varje väckt våning. Tryck på en för att börja där.']) : L(['Woken floors glow. You climb on from the last bell you rang.', 'Väckta våningar lyser. Du klättrar vidare från den sista klockan du ringde.']), r.x + 2, r.y, r.w - 4, { color: PAL.ink3, align: 'c' }) * LINE + 4;
-  const rows = [];
-  for (let f = top; f >= 0; f--) { if ((f + 1) % 10 === 9 || f === top) rows.push({ world: worldIdx(f + 1) }); rows.push({ f }); }
-  const H = rows.reduce((s, x) => s + (x.f != null ? rowH : 16), 0);
-  const off = scroll(c, 'map', r.x, y0, r.w, r.y + r.h - 26 - y0, H);
-  let yy = y0 - off;
-  if (!G.mapScrolled) { G.mapScrolled = true; }
-  for (const row of rows) {
-    if (row.f == null) {
-      if (yy > y0 - 16 && yy < r.y + r.h) { const W2 = WORLDS[row.world]; rect(c, r.x, yy + 2, r.w - 4, 12, W2.wall); text(c, L(W2.name), r.x + (r.w - 4) / 2, yy + 4, { align: 'c', color: PAL.cream0 }); if (W2.id === 'lantern') { spr(c, 'lykta', r.x + r.w - 40, yy + 2); text(c, `${lanternCount()}/${LANTERNS}`, r.x + r.w - 8, yy + 4, { align: 'r', color: PAL.gold1 }); if (W2.ny === NY) nyTag(c, r.x + 3, yy + 3); } }
-      yy += 16; continue;
-    }
-    const f = row.f, awake = f <= S.rung, here = f === cp, open = f <= cp;
-    if (yy > y0 - rowH && yy < r.y + r.h) {
-      panel(c, r.x, yy, r.w - 4, rowH - 3, here ? 'brass' : awake ? 'cream' : 'muted', false);
-      spr(c, 'bell', r.x + 4, yy + 4, { swap: { Y: awake ? PAL.gold1 : PAL.st3, u: awake ? PAL.gold0 : PAL.st2, z: awake ? PAL.gold3 : PAL.st4 } });
-      text(c, L(['Floor {0}', 'Våning {0}'], f + 1), r.x + 24, yy + 3, { color: awake || here ? PAL.ink1 : PAL.st4 });
-      text(c, `${fmt(meters(f * FLOOR_H))} m`, r.x + 24, yy + 12, { color: awake || here ? PAL.ink3 : PAL.st3 });
-      if (here) text(c, L(['You are here', 'Du är här']), r.x + r.w - 10, yy + 8, { align: 'r', color: PAL.red2 });
-      else if (open) { icon(c, owns('nyckel') ? 'play' : 'key', r.x + r.w - 26, yy + 2); }
-      else icon(c, 'lock', r.x + r.w - 26, yy + 2, { alpha: 0.6 });
-      if (open) hit(r.x, yy, r.w - 4, rowH - 3, () => {
-        if (here || owns('nyckel')) { G.close(); startClimb(f); return; }
-        G.modal = 'shop'; G.mdata = { mark: 'nyckel', pitch: L(["The Bell Ringer's Key lets you start from any woken bell, and doubles every feather.", 'Klockringarens nyckel låter dig börja från vilken väckt klocka som helst och dubblar varje fjäder.']) };
+// växtmätaren förklarad
+M.vaxt = (c) => {
+  const J = jar(), r = modal(c, 220, 176, L(['Growing', 'Växandet']), G.close);
+  const adult = isAdult(J);
+  creature(c, J.form, r.x + 30, r.y + 58, { t: G.t });
+  para(c, adult ? (newEggReady(J) ? L(['{0} is all grown up. A new egg glows in the jar: start it from the Form book.', '{0} är fullvuxen. Ett nytt ägg lyser i burken: väck det från Formboken.'], J.namn) : L(['{0} is all grown up. After {1} more care days a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdagar till börjar ett nytt ägg lysa.'], J.namn, growLeft(J)))
+    : L(['{0} care days left until {1} transforms.', '{0} omsorgsdagar kvar tills {1} förvandlas.'], growLeft(J), J.namn), r.x + 62, r.y + 4, r.w - 64, { color: PAL.ink1 });
+  para(c, L(['A care day is a day with two kinds of care: feed, play, clean, sleep or visit. Which form it becomes depends on how you care for it.', 'En omsorgsdag är en dag med två sorters omsorg: mata, leka, städa, sova eller hälsa på. Vilken form den blir beror på hur du sköter den.']), r.x + 2, r.y + 74, r.w - 4, { color: PAL.ink3 });
+};
+
+// förvandlingen: den gamla formen lyser upp och blir den nya
+M.forv = (c, d) => {
+  const J = jar(), r = modal(c, 214, 228, L(['Transformation!', 'Förvandling!']), G.close);
+  const age = G.t - (d.t0 ?? (d.t0 = G.t)), cx = r.x + r.w / 2, fy = r.y + 96;
+  for (let i = 0; i < 16; i++) { const a = G.t * 1.6 + i * 0.4; rect(c, cx + Math.cos(a) * (46 + (i % 3) * 6), r.y + 60 + Math.sin(a) * 34, 2, 2, ['#ff9ec4', '#fff0a0', '#a8d65a', '#a8e4f0'][i % 4]); }
+  glow(c, cx, fy - 24, 44, '#fff0a0', 1.3);
+  if (age < 1.2 && d.from) { if (Math.floor(age * 10) % 2) silhouette(c, d.from, cx, fy, '#fff8ec'); else creature(c, d.from, cx, fy, { t: G.t, noGlow: true }); }
+  else creature(c, d.to, cx, fy, { t: G.t, pose: 'glad' });
+  text(c, L(['{0} became a {1}!', '{0} blev en {1}!'], J.namn, formName(d.to)), cx, r.y + 106, { align: 'c', color: PAL.red2 });
+  if (d.first) text(c, L(['New in the form book! {0}/24', 'Ny i formboken! {0}/24'], found(JARLING_FORMS)), cx, r.y + 120, { align: 'c', color: PAL.grn3 });
+  para(c, L(formOf(d.to).hint), r.x + 4, r.y + 134, r.w - 8, { align: 'c', color: PAL.ink3 });
+  const bw = (r.w - 6) / 2;
+  button(c, r.x, r.y + r.h - 24, bw, 22, L(['Share', 'Dela']), () => shareForm(J.namn, formName(d.to), found(JARLING_FORMS)), { kind: 'sky', icon: 'share' });
+  button(c, r.x + bw + 6, r.y + r.h - 24, bw, 22, 'OK', G.close, { kind: 'green' });
+};
+
+// namnet: väljs ur en lista, tärningen ger ett nytt (ingen textinmatning)
+M.namn = (c, d) => {
+  const J = jar(), r = modal(c, 204, 178, d.first ? L(["It's a Jarling!", 'Det är en Jarling!']) : L(['Name', 'Namn']), d.first ? null : G.close);
+  glow(c, r.x + r.w / 2, r.y + 30, 30, '#ffd0e0', 1);
+  creature(c, J.form, r.x + r.w / 2, r.y + 56, { t: G.t, pose: 'glad' });
+  if (d.first) para(c, L(['It lives on light, moss and company. What shall we call it?', 'Den lever av ljus, mossa och sällskap. Vad ska den heta?']), r.x + 4, r.y + 64, r.w - 8, { align: 'c', color: PAL.ink3 });
+  text(c, J.namn, r.x + r.w / 2 - 12, r.y + 100, { align: 'c', color: PAL.red2, scale: 2 });
+  iconButton(c, r.x + r.w / 2 + textW(J.namn, 2) / 2 - 4, r.y + 96, 'dice', () => { J.namn = randomName(J.namn); persist(); play('klick'); }, { size: 22 });
+  button(c, r.x + 20, r.y + r.h - 26, r.w - 40, 22, L(['That\'s the name!', 'Det får den heta!']), () => { G.close(); if (d.first) play('pip'); }, { kind: 'red', icon: 'heart' });
+};
+
+// ---------- formboken ----------
+M.formbok = (c) => {
+  const J = jar(), tab = G.fbTab === 's' ? 's' : 'j', r = modal(c, 244, 392, L(['Form book', 'Formboken']), () => { G.fbSel = null; G.close(); });
+  const list = tab === 's' ? SKYMNING_FORMS : JARLING_FORMS;
+  const tw = (r.w - 4) / 2;
+  button(c, r.x, r.y, tw, 18, L(['Jarling {0}/24', 'Jarling {0}/24'], found(JARLING_FORMS)), () => { G.fbTab = 'j'; G.fbSel = null; }, { kind: tab === 'j' ? 'red' : 'cream', noDeco: true });
+  button(c, r.x + tw + 4, r.y, tw, 18, L(['Twilight {0}/8', 'Skymning {0}/8'], found(SKYMNING_FORMS)), () => { G.fbTab = 's'; G.fbSel = null; }, { kind: tab === 's' ? 'red' : 'cream', noDeco: true, icon: owns('andraagget') ? null : 'lock' });
+  let y = r.y + 24;
+  // ett nytt ägg att väcka
+  if (newEggReady(J)) {
+    panel(c, r.x, y, r.w - 2, 30, 'brass', false); icon(c, 'egg', r.x + 4, y + 7);
+    text(c, L(['A new egg glows in the jar!', 'Ett nytt ägg lyser i burken!']), r.x + 24, y + 5, { color: PAL.ink1 });
+    button(c, r.x + 24, y + 14, r.w - 30, 14, L(['Wake it ({0} moves to the shelf)', 'Väck det ({0} flyttar till hyllan)'], J.namn), () => { newEgg(J); G.fbSel = null; G.close(); play('glas'); say1(L(['{0} moved to the shelf. Tap the new egg!', '{0} flyttade till hyllan. Tryck på det nya ägget!'], S.shelf[S.shelf.length - 1].namn)); G.st8('nytt_agg'); }, { kind: 'green', noDeco: true });
+    y += 34;
+  }
+  if (tab === 's' && !owns('andraagget')) {
+    para(c, L(['The Second Egg gives you a second jar with a twilight egg. It can become 8 forms of its own.', 'Andra ägget ger dig en andra burk med ett skymningsägg. Det kan bli 8 egna former.']), r.x + 2, y + 4, r.w - 4, { align: 'c', color: PAL.ink3 });
+    y += 40;
+  }
+  // rutnätet: fyra i bredd
+  const per = 4, cw = Math.floor((r.w - 2 - (per - 1) * 3) / per), ch = 48, sel = G.fbSel;
+  const rows = Math.ceil(list.length / per), gridH = rows * (ch + 3);
+  const detailH = sel ? 92 : 0, bottom = r.y + r.h - detailH - 2;
+  const off = scroll(c, 'formbok' + tab, r.x, y, r.w, bottom - y, gridH + 4);
+  list.forEach((f, i) => {
+    const x = r.x + (i % per) * (cw + 3), yy = y + Math.floor(i / per) * (ch + 3) - off;
+    if (yy > bottom || yy + ch < y) return;
+    const have = !!S.forms[f.id], here = J.form === f.id;
+    panel(c, x, yy, cw, ch, here ? 'brass' : sel === f.id ? 'cream' : have ? 'cream' : 'muted', false);
+    if (f.rare) { rect(c, x + cw - 7, yy + 2, 5, 5, selout('#f6d050')); rect(c, x + cw - 6, yy + 3, 3, 3, '#f6d050'); }
+    c.save(); c.beginPath(); c.rect(x + 1, yy + 1, cw - 2, ch - 12); c.clip();
+    if (have) creature(c, f.id, x + cw / 2, yy + ch - 14, { t: G.t + i, noGlow: true }); else silhouette(c, f.id, x + cw / 2, yy + ch - 14, mix('#8a8278', '#d8c8ac', 0.3));
+    c.restore();
+    text(c, have ? formName(f.id) : '???', x + cw / 2, yy + ch - 10, { align: 'c', color: have ? PAL.ink1 : PAL.st4 });
+    hit(x, yy, cw, ch, () => {
+      G.fbSel = f.id; play('klick');
+      if (f.rare && !have && !owns('formlyktan') && !S.seen.offerLykta && S.sessions >= 2) { S.seen.offerLykta = 1; persist(); G.st8('erbjudande_visat_formlyktan'); setTimeout(() => G.show('shop', { mark: 'formlyktan', pitch: L(['Curious? The Form Lantern shows exactly what every rare form needs, and gives three rare jar themes.', 'Nyfiken? Formlyktan visar exakt vad varje sällsynt form behöver, och ger tre sällsynta burkteman.']) }), 400); }
+    });
+  });
+  endScroll(c);
+  // vald form: ledtråden (och exakt med Formlyktan)
+  if (sel) {
+    const f = formOf(sel), have = !!S.forms[sel], dy = r.y + r.h - detailH;
+    panel(c, r.x, dy, r.w - 2, detailH - 2, 'cream', false);
+    text(c, have ? formName(sel) : '???', r.x + 6, dy + 5, { color: PAL.red2 });
+    text(c, L(['Form {0}', 'Form {0}'], f.s) + (f.rare ? ' · ' + L(['rare', 'sällsynt']) : ''), r.x + r.w - 8, dy + 5, { align: 'r', color: PAL.ink4 });
+    let ly = dy + 17;
+    ly += para(c, L(f.hint), r.x + 6, ly, r.w - 14, { color: PAL.ink3 }) * LINE + 2;
+    if (f.exakt && owns('formlyktan')) { icon(c, 'lantern', r.x + 4, ly - 2); para(c, L(f.exakt), r.x + 22, ly, r.w - 30, { color: PAL.grn3 }); }
+    else if (f.exakt) button(c, r.x + 6, dy + detailH - 24, r.w - 14, 18, L(['Form Lantern: show exactly how', 'Formlyktan: visa exakt hur']), () => { G.modal = 'shop'; G.mdata = { mark: 'formlyktan' }; G.st8('erbjudande_visat_formlyktan'); }, { kind: 'brass', icon: 'lantern', noDeco: true });
+  }
+  // Andra ägget erbjuds efter den första förvandlingen
+  if (!owns('andraagget') && S.tot.forv >= 1 && !sel && tab === 'j') {
+    const yy = r.y + r.h - 22;
+    button(c, r.x, yy, r.w - 2, 20, L(['Second Egg: a second jar · {0}', 'Andra ägget: en andra burk · {0}'], priceText('andraagget')), () => { G.modal = 'shop'; G.mdata = { mark: 'andraagget' }; }, { kind: 'sky', icon: 'egg' });
+    if (!G.aggSett) { G.aggSett = 1; G.st8('erbjudande_visat_andraagget'); }
+  }
+};
+
+// ---------- möbler och burkteman ----------
+M.mobler = (c) => {
+  const J = jar(), tab = G.mbTab === 'tema' ? 'tema' : 'mobel', r = modal(c, 244, 384, L(['Furniture', 'Möbler']), G.close);
+  icon(c, 'glimmer', r.x + 2, r.y); text(c, fmt(S.glimmer), r.x + 18, r.y + 3, { color: PAL.ink1 });
+  const tw = (r.w - 4) / 2;
+  button(c, r.x, r.y + 14, tw, 18, L(['Furniture', 'Möbler']), () => { G.mbTab = 'mobel'; }, { kind: tab === 'mobel' ? 'red' : 'cream', noDeco: true });
+  button(c, r.x + tw + 4, r.y + 14, tw, 18, L(['Jar themes', 'Burkteman']), () => { G.mbTab = 'tema'; }, { kind: tab === 'tema' ? 'red' : 'cream', noDeco: true });
+  const y0 = r.y + 38, per = 3, cw = Math.floor((r.w - 2 - (per - 1) * 3) / per), ch = 66;
+  let offerFurn = null;
+  if (tab === 'mobel') {
+    const list = FURN.filter((f) => !f.only || ownsFurn(f.id));
+    const bottom = r.y + r.h - 26;
+    const off = scroll(c, 'mobler', r.x, y0, r.w, bottom - y0, Math.ceil(list.length / per) * (ch + 3));
+    list.forEach((f, i) => {
+      const x = r.x + (i % per) * (cw + 3), yy = y0 + Math.floor(i / per) * (ch + 3) - off;
+      if (yy > bottom || yy + ch < y0) return;
+      const have = ownsFurn(f.id), placed = J.place[f.slot] === f.id, can = S.glimmer >= f.cost;
+      if (!have && !can && f.cost - S.glimmer <= 200 && (!offerFurn || f.cost < offerFurn.cost)) offerFurn = f;
+      panel(c, x, yy, cw, ch, placed ? 'brass' : have ? 'cream' : 'muted', false);
+      c.save(); c.beginPath(); c.rect(x + 1, yy + 1, cw - 2, 38); c.clip(); furnIcon(c, f.id, x + cw / 2, yy + 20); c.restore();
+      para(c, L(f.name), x + 2, yy + 38, cw - 4, { align: 'c', color: PAL.ink1 });
+      if (placed) icon(c, 'check', x + cw - 14, yy + 2);
+      else if (!have) { icon(c, 'glimmer', x + 2, yy + 2, { alpha: can ? 1 : 0.6 }); text(c, String(f.cost), x + 17, yy + 5, { color: can ? PAL.ink1 : PAL.st4 }); }
+      hit(x, yy, cw, ch, () => {
+        if (have) { if (placed) delete J.place[f.slot]; else { J.place[f.slot] = f.id; const w = placedFurniture(J); if (w) after({ wish: w }); } persist(); play('mobel'); return; }
+        if (buyFurn(f.id)) { J.place[f.slot] = f.id; persist(); play('mobel'); play('glitter', 0.6); G.st8('mobel_' + f.id); say1(L(['{0} is in the jar!', '{0} står i burken!'], L(f.name))); const w = placedFurniture(J); if (w) after({ wish: w }); }
+        else { play('fel', 0.6); say1(L(['{0} glimmer needed. Play to earn more!', '{0} glimmer behövs. Lek för att tjäna mer!'], f.cost)); }
       });
-    }
-    yy += rowH;
+    });
+    endScroll(c);
+    // Glimmerburken erbjuds från dag 2 när en möbel kostar lite mer än man har (aldrig första sessionen)
+    if (offerFurn && dayCount() >= 2 && S.sessions >= 2) {
+      button(c, r.x, r.y + r.h - 22, r.w - 2, 20, L(['Glimmer Jar: 500 glimmer · {0}', 'Glimmerburk: 500 glimmer · {0}'], priceText('glimmerburk')), () => doBuy('glimmerburk'), { kind: 'sky', icon: 'glimmerjar' });
+      if (!G.glimSett) { G.glimSett = 1; G.st8('erbjudande_visat_glimmerburk'); }
+    } else text(c, L(['Tap a thing you own to place it or put it away.', 'Tryck på något du har för att ställa in eller ta bort det.']), r.x + r.w / 2, r.y + r.h - 14, { align: 'c', color: PAL.ink3 });
+    return;
   }
-  endScroll(c);
-  button(c, r.x, r.y + r.h - 22, r.w, 20, L(['Achievements', 'Prestationer']), () => { G.modal = 'ach'; G.st8('prestationer'); }, { kind: 'brass', icon: 'trophy' });
-};
-
-// ---------- prestationerna (1.1), samma som i Game Center ----------
-M.ach = (c) => {
-  const r = modal(c, 236, 380, L(['Achievements', 'Prestationer']), G.close);
-  const klara = ACH.filter((a) => S.ach[a.id]).length;
-  text(c, L(['{0} of {1} done', '{0} av {1} klara'], klara, ACH.length), r.x + r.w / 2, r.y, { align: 'c', color: PAL.ink3 });
-  // raderna är så höga som texten (beskrivningen radbryts; på tyska, franska … blir den ofta två rader)
-  const y0 = r.y + 12, bot = r.y + r.h - (gcFinns() ? 26 : 0), tw = r.w - 48;
-  const rader = ACH.map((a) => wrap(L(a.how), tw)), hojd = rader.map((ln) => 19 + ln.length * 9);
-  const off = scroll(c, 'ach', r.x, y0, r.w, bot - y0, hojd.reduce((s2, h) => s2 + h, 0));
-  let yy = y0 - off;
-  ACH.forEach((a, i) => {
-    const have = !!S.ach[a.id], rowH = hojd[i];
-    if (yy >= y0 - rowH && yy <= bot) {
-      panel(c, r.x, yy, r.w - 4, rowH - 3, have ? 'cream' : 'muted', false);
-      icon(c, a.icon, r.x + 3, yy + 4, { alpha: have ? 1 : 0.5 });
-      text(c, L(a.name), r.x + 22, yy + 3, { color: have ? PAL.red2 : PAL.st4 });
-      rader[i].forEach((ln, j) => text(c, ln, r.x + 22, yy + 13 + j * 9, { color: have ? PAL.ink3 : PAL.st3 }));
-      if (have) icon(c, 'check', r.x + r.w - 22, yy + 4); else icon(c, 'lock', r.x + r.w - 22, yy + 4, { alpha: 0.6 });
-    }
-    yy += rowH;
-  });
-  endScroll(c);
-  if (gcFinns()) button(c, r.x, r.y + r.h - 22, r.w, 20, 'Game Center', () => gcVisa(), { kind: 'sky', icon: 'trophy' });
-};
-
-// ---------- ateljén: drakdelar och utseende ----------
-M.atelier = (c) => {
-  const r = modal(c, 240, 340, L(['Kite workshop', 'Drakateljén']), G.close);
-  icon(c, 'feather', r.x + 2, r.y); text(c, fmt(S.feathers), r.x + 20, r.y + 4, { color: PAL.ink1 });
-  if (owns('nyckel')) text(c, L(['Feathers ×2', 'Fjädrar ×2']), r.x + r.w - 4, r.y + 4, { align: 'r', color: PAL.grn3 });
-  // två flikar (1.1): drakdelarna och utseendet (duk + följeslagare)
-  const tab = G.atTab === 'look' ? 'look' : 'parts', tw = (r.w - 4) / 2;
-  button(c, r.x, r.y + 18, tw, 18, L(['Kite parts', 'Drakdelar']), () => { G.atTab = 'parts'; }, { kind: tab === 'parts' ? 'red' : 'cream', noDeco: true });
-  button(c, r.x + tw + 4, r.y + 18, tw, 18, L(['Looks', 'Utseende']), () => { G.atTab = 'look'; }, { kind: tab === 'look' ? 'red' : 'cream', noDeco: true });
-  if (tab === 'look') { atelierLooks(c, r); return; }
-  let y = r.y + 42, short = null;
-  for (const p of PARTS) {
-    const lv = S.parts[p.id] | 0, max = p.cost.length, cost = partCost(p.id), h = 62;
-    panel(c, r.x, y, r.w - 2, h, 'cream', false);
-    icon(c, p.icon, r.x + 4, y + 4);
-    text(c, L(p.name), r.x + 24, y + 4, { color: PAL.red2 });
-    for (let k = 0; k < max; k++) { rect(c, r.x + r.w - 12 - (max - k) * 9, y + 5, 7, 7, PAL.ink0); rect(c, r.x + r.w - 11 - (max - k) * 9, y + 6, 5, 5, k < lv ? PAL.gold1 : PAL.cream2); }
-    para(c, L(p.about), r.x + 24, y + 15, r.w - 30, { color: PAL.ink3 });
-    if (cost == null) text(c, L(['Complete!', 'Klar!']), r.x + r.w / 2, y + h - 18, { align: 'c', color: PAL.grn3 });
-    else {
-      const can = S.feathers >= cost;
-      if (!can && cost - S.feathers <= 800 && (!short || cost < short.cost)) short = { id: p.id, cost };
-      button(c, r.x + 24, y + h - 24, r.w - 32, 20, L(['Upgrade · {0}', 'Uppgradera · {0}'], fmt(cost)), () => {
-        if (!buyPart(p.id)) return;
-        play('del_ny'); G.st8('del_' + p.id + '_' + S.parts[p.id]);
-        say1(L(['{0} level {1}!', '{0} nivå {1}!'], L(p.name), S.parts[p.id]));
-        if (partCost(p.id) == null) G.onPartFull?.(p.id);
-      }, { kind: can ? 'red' : 'dark', icon: 'feather', disabled: !can, onDisabled: () => say1(L(['Not enough feathers yet. Climb and collect more!', 'Inte tillräckligt med fjädrar än. Klättra och samla fler!'])) });
-    }
-    y += h + 5;
-  }
-  y += 4;
-  if (short) button(c, r.x, Math.min(y, r.y + r.h - 22), r.w, 20, L(['Feather Basket: 800 feathers · {0}', 'Fjäderkorg: 800 fjädrar · {0}'], priceText('fjaderkorg')), () => doBuy('fjaderkorg'), { kind: 'sky', icon: 'basket' });
-  if (short && !G.basketSeen) { G.basketSeen = true; G.st8('fjaderkorg_visad'); }
-};
-
-// ateljéns andra flik: drakduken (sex dukar), följeslagarna och lyktsamlingen
-function atelierLooks(c, r) {
-  let y = r.y + 42;
-  text(c, L(['Kite cloth', 'Drakduken']), r.x + 2, y, { color: PAL.red2 }); y += 11;
-  const ks = Object.keys(LOOKS), per = 3, kw = Math.floor((r.w - 2 - (per - 1) * 4) / per);
-  ks.forEach((k, i) => {
-    const x = r.x + (i % per) * (kw + 4), yy = y + Math.floor(i / per) * 48, have = hasLook(k), sel = lookOf() === LOOKS[k], Lk = LOOKS[k];
-    panel(c, x, yy, kw, 44, sel ? 'brass' : 'cream', false);
-    spr(c, 'kite', x + kw / 2 - 6, yy + 4, { swap: { X: Lk.a, O: Lk.b }, alpha: have ? 1 : 0.4 });
-    for (let j = 0; j < 4; j++) rect(c, x + kw / 2 - 1 - j * 2, yy + 18 + j * 2, 2, 2, Lk.tail[j % Lk.tail.length]);
-    if (!have) icon(c, 'lock', x + kw - 16, yy + 2);
-    if (!have && Lk.cost) { icon(c, 'feather', x + 2, yy + 20); text(c, String(Lk.cost), x + 18, yy + 24, { color: PAL.ink3 }); }
-    text(c, L(Lk.short), x + kw / 2, yy + 33, { align: 'c', color: PAL.ink1 });
-    hit(x, yy, kw, 44, () => {
-      if (have) { S.look = k; persist(); play('klick'); return; }
-      if (k === 'regnbage') { G.modal = 'shop'; G.mdata = { mark: 'silke' }; return; }
-      if (k === 'norrsken') { G.modal = 'shop'; G.mdata = { mark: 'norrsken' }; return; }
-      if (Lk.cost) { if (buyLook(k)) { play('del_ny'); G.st8('drake_' + k); say1(L(['The {0} is yours!', '{0} är din!'], L(Lk.name))); } else say1(L(['{0} feathers needed.', '{0} fjädrar behövs.'], Lk.cost)); return; }
-      say1(k === 'lykta' ? L(['Find all ten lanterns in the Lantern Loft.', 'Hitta alla tio lyktor i Lyktloftet.']) : L(['Day 7 of the daily gift gives this kite.', 'Dag 7 i dagens gåva ger den här draken.']));
+  // temana
+  THEME_ORDER.forEach((id, i) => {
+    const T = THEMES[id], x = r.x + (i % per) * (cw + 3), yy = y0 + Math.floor(i / per) * (ch + 3);
+    const have = ownsTheme(id), sel = J.tema === id, can = !T.rare && S.glimmer >= T.cost;
+    panel(c, x, yy, cw, ch, sel ? 'brass' : have ? 'cream' : 'muted', false);
+    // en liten burk i temat
+    const jx = x + cw / 2 - 12, jy = yy + 8;
+    rect(c, jx - 1, jy + 3, 26, 26, selout(T.kant)); rect(c, jx, jy + 4, 24, 24, mix(T.glas, '#8a6a5c', 0.3)); rect(c, jx, jy + 22, 24, 6, '#76ae44'); rect(c, jx + 2, jy + 6, 2, 12, '#fff8ec');
+    rect(c, jx - 1, jy, 26, 4, T.lock); rect(c, jx - 1, jy, 26, 1, '#fff8ec');
+    if (T.stjarnor) for (let k = 0; k < 4; k++) rect(c, jx + 5 + k * 5, jy + 8 + (k % 2) * 6, 1, 1, '#fff4dc');
+    para(c, L(T.name), x + 2, yy + 38, cw - 4, { align: 'c', color: PAL.ink1 });
+    if (sel) icon(c, 'check', x + cw - 14, yy + 2);
+    else if (!have && T.rare) icon(c, 'lantern', x + 2, yy + 2, { alpha: 0.7 });
+    else if (!have) { icon(c, 'glimmer', x + 2, yy + 2, { alpha: can ? 1 : 0.6 }); text(c, String(T.cost), x + 17, yy + 5, { color: can ? PAL.ink1 : PAL.st4 }); }
+    hit(x, yy, cw, ch, () => {
+      if (have) { J.tema = id; persist(); play('glas'); return; }
+      if (T.rare) { G.modal = 'shop'; G.mdata = { mark: 'formlyktan', pitch: L(['The three rare jar themes come with the Form Lantern.', 'De tre sällsynta burktemana följer med Formlyktan.']) }; G.st8('erbjudande_visat_formlyktan'); return; }
+      if (S.glimmer >= T.cost) { S.glimmer -= T.cost; S.themes[id] = 1; J.tema = id; persist(); play('glas'); play('glitter', 0.6); G.st8('tema_' + id); }
+      else { play('fel', 0.6); say1(L(['{0} glimmer needed.', '{0} glimmer behövs.'], T.cost)); }
     });
   });
-  y += Math.ceil(ks.length / per) * 48 + 2;
-  // följeslagarna (1.1)
-  text(c, L(['Companions', 'Följeslagare']), r.x + 2, y, { color: PAL.red2 }); y += 11;
-  const ps = [...Object.keys(PETS), ''], pw = Math.floor((r.w - 2 - (ps.length - 1) * 4) / ps.length);
-  ps.forEach((k, i) => {
-    const x = r.x + i * (pw + 4), have = !k || hasPet(k), sel = (petOf() || '') === k;
-    panel(c, x, y, pw, 40, sel ? 'brass' : 'cream', false);
-    if (k) spr(c, k, x + pw / 2 - 5, y + 6, { f: Math.floor(G.t * 6) % 2, alpha: have ? 1 : 0.35 }); else icon(c, 'close', x + pw / 2 - 8, y + 4, { alpha: 0.5 });
-    if (!have) icon(c, 'lock', x + pw - 16, y + 1);
-    text(c, k ? L(PETS[k].name).split(' ').pop().replace(/^./, (s) => s.toUpperCase()) : L(['None', 'Ingen']), x + pw / 2, y + 28, { align: 'c', color: PAL.ink1 });
-    hit(x, y, pw, 40, () => {
-      if (have) { S.pet = k; persist(); play('klick'); return; }
-      if (k === 'uggla') { G.modal = 'shop'; G.mdata = { mark: 'norrsken' }; return; }
-      say1(L(PETS[k].how));
-    });
-  });
-  y += 46;
-  // lyktsamlingen
-  const n = lanternCount();
-  panel(c, r.x, y, r.w - 2, 34, 'dark', false);
-  spr(c, 'lykta', r.x + 6, y + 6);
-  text(c, L(['Lantern collection {0}/{1}', 'Lyktsamlingen {0}/{1}'], n, LANTERNS), r.x + 22, y + 5, { color: PAL.gold1 });
-  bar(c, r.x + 22, y + 18, r.w - 30, n / LANTERNS, PAL.gold2);
-  if (n >= LANTERNS) text(c, L(['Complete!', 'Komplett!']), r.x + r.w - 8, y + 5, { align: 'r', color: PAL.grn1 });
-}
-
-// ---------- sviten ----------
-M.streak = (c) => {
-  const r = modal(c, 214, 150, L(['Bell streak', 'Klocksviten']), G.close);
-  icon(c, 'streak', r.x + 4, r.y + 6);
-  text(c, L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + 26, r.y + 10, { color: PAL.red2 });
-  para(c, L(["Ring a bell or climb today's tower each day to keep the streak. One missed day a week is forgiven. The streak makes the daily gift bigger.", 'Ring i en klocka eller klättra i dagens torn varje dag för att hålla sviten. En missad dag i veckan förlåts. Sviten gör dagens gåva större.']), r.x + 2, r.y + 30, r.w - 4, { color: PAL.ink1 });
-  text(c, L(['Best: {0}', 'Bäst: {0}'], S.streak.best), r.x + 2, r.y + r.h - 12, { color: PAL.ink3 });
 };
 
 // ---------- dagens gåva: sju kort ----------
@@ -311,160 +399,106 @@ M.gift = (c) => {
     const took = i < cur || (i === cur && !giftReady()), now = i === cur && giftReady();
     panel(c, x, y, w, ch, now ? 'brass' : took ? 'muted' : 'cream', now);
     text(c, L(['Day {0}', 'Dag {0}'], i + 1), x + w / 2, y + 4, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st3 : PAL.ink3 });
-    icon(c, g.part ? 'kite' : g.box ? 'chest' : 'feather', x + w / 2 - 8, y + 16);
-    text(c, g.part ? L(['Kite part', 'Drakdel']) : g.box ? L(['Mystery', 'Mysterium']) : `+${g.f}`, x + w / 2, y + 36, { align: 'c', color: now ? PAL.ink1 : took ? PAL.st3 : PAL.ink1 });
+    icon(c, g.mobel ? 'chair' : g.box ? 'gift' : 'glimmer', x + w / 2 - 8, y + 16);
+    text(c, g.mobel ? L(['Furniture', 'Möbel']) : g.box ? L(['Surprise', 'Överraskning']) : `+${g.g}`, x + w / 2, y + 36, { align: 'c', color: took ? PAL.st3 : PAL.ink1 });
     if (took) icon(c, 'check', x + w - 16, y + ch - 16);
   });
   if (giftReady()) button(c, r.x + 10, r.y + r.h - 28, r.w - 20, 26, L(['TAKE IT', 'TA EMOT']), () => {
     const g = takeGift(); if (!g) return;
     play('gava'); G.st8('gava'); G.close();
     const parts = [];
-    if (g.f) parts.push(L(['{0} feathers', '{0} fjädrar'], g.f));
-    if (g.part) parts.push(L(['{0} +1 level', '{0} +1 nivå'], L(PARTS.find((p) => p.id === g.part).name)));
-    if (g.look) parts.push(L(['the Sunrise kite!', 'Soluppgångsdraken!']));
-    G.show('reward', { icon: g.part ? 'kite' : 'feather', title: L(['Day {0}', 'Dag {0}'], g.day), body: parts.join(', ') });
+    if (g.g) parts.push(L(['{0} glimmer', '{0} glimmer'], g.g));
+    if (g.mobel) parts.push(L(['the {0}!', '{0}!'], L(furnOf(g.mobel).name)));
+    G.show('reward', { icon: g.mobel ? 'chair' : 'glimmer', title: L(['Day {0}', 'Dag {0}'], g.day), body: parts.join(', ') + (g.mobel ? ' ' + L(['Place it under Furniture.', 'Ställ in den under Möbler.']) : '') });
   }, { kind: 'red', icon: 'gift' });
   else text(c, L(['Come back tomorrow!', 'Kom tillbaka i morgon!']), r.x + r.w / 2, r.y + r.h - 18, { align: 'c', color: PAL.ink3 });
 };
 
-// belöningsruta: { icon | world, title, body }
+// ---------- sviten ----------
+M.streak = (c) => {
+  const r = modal(c, 214, 150, L(['Care streak', 'Omsorgssviten']), G.close);
+  icon(c, 'streak', r.x + 4, r.y + 6);
+  text(c, L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + 26, r.y + 10, { color: PAL.red2 });
+  para(c, L(['A day with two kinds of care keeps the streak. One missed day a week is forgiven. The streak makes the daily gift bigger.', 'En dag med två sorters omsorg håller sviten vid liv. En missad dag i veckan förlåts. Sviten gör dagens gåva större.']), r.x + 2, r.y + 30, r.w - 4, { color: PAL.ink1 });
+  text(c, L(['Best: {0}', 'Bäst: {0}'], S.streak.best), r.x + 2, r.y + r.h - 12, { color: PAL.ink3 });
+};
+
+// belöningsruta: { icon | form, title, body }
 M.reward = (c, d) => {
   const r = modal(c, 204, 156, null, G.close);
-  for (let i = 0; i < 14; i++) { const a = G.t * 2 + i * 0.45; rect(c, r.x + r.w / 2 + Math.cos(a) * (40 + (i % 3) * 6), r.y + 36 + Math.sin(a) * 26, 2, 2, [PAL.red1, PAL.gold1, PAL.grn1, PAL.sky0][i % 4]); }
-  glow(c, r.x + r.w / 2, r.y + 34, 30, PAL.lamp, 1.2);
-  if (d.world != null) spr(c, FOLK[FOLKS[d.world]].spr, r.x + r.w / 2 - 6, r.y + 26, { f: Math.floor(G.t * 2) % 2 });
-  else if (d.pet) spr(c, d.pet, r.x + r.w / 2 - 5, r.y + 28, { f: Math.floor(G.t * 6) % 2 });
-  else icon(c, d.icon || 'gift', r.x + r.w / 2 - 8, r.y + 26);
-  text(c, d.title || '', r.x + r.w / 2, r.y + 62, { align: 'c', color: PAL.red2 });
-  para(c, d.body || '', r.x + 4, r.y + 76, r.w - 8, { color: PAL.ink1, align: 'c' });
+  for (let i = 0; i < 14; i++) { const a = G.t * 2 + i * 0.45; rect(c, r.x + r.w / 2 + Math.cos(a) * (40 + (i % 3) * 6), r.y + 34 + Math.sin(a) * 24, 2, 2, ['#ff9ec4', '#fff0a0', '#a8d65a', '#a8e4f0'][i % 4]); }
+  glow(c, r.x + r.w / 2, r.y + 32, 30, '#fff0a0', 1.2);
+  if (d.form) creature(c, d.form, r.x + r.w / 2, r.y + 50, { t: G.t, pose: 'glad' });
+  else icon(c, d.icon || 'gift', r.x + r.w / 2 - 8, r.y + 24);
+  text(c, d.title || '', r.x + r.w / 2, r.y + 60, { align: 'c', color: PAL.red2 });
+  para(c, d.body || '', r.x + 4, r.y + 74, r.w - 8, { color: PAL.ink1, align: 'c' });
   button(c, r.x + 30, r.y + r.h - 26, r.w - 60, 22, 'OK', G.close, { kind: 'green' });
-};
-
-// ---------- dagens torn: banan, kompisarna och invånarnas uppdrag ----------
-let lb = { list: null, t: -99, busy: false };
-function friendsToday() {
-  if (G.t - lb.t > 20 && !lb.busy) { lb.t = G.t; lb.busy = true; vanner.lista(today()).then((l) => { lb.list = l?.vanner || vanner.cachad?.()?.vanner || []; lb.busy = false; }).catch(() => { lb.busy = false; }); }
-  return lb.list || vanner.cachad?.()?.vanner || [];
-}
-M.dagens = (c) => {
-  const rec = S.daily[today()] || {}, n = dayNo(today());
-  const r = modal(c, 240, 392, L(["Today's tower #{0}", 'Dagens torn #{0}'], n), G.close);
-  let y = r.y;
-  panel(c, r.x, y, r.w - 2, 76, 'brass', false);
-  stars(c, rec.stars | 0, r.x + 8, y + 6);
-  text(c, rec.done ? L(['Best today: {0} m', 'Bäst i dag: {0} m'], fmt(rec.best)) : L(['Not climbed yet today', 'Inte klättrat än i dag']), r.x + 40, y + 6, { color: PAL.ink1 });
-  para(c, L(['Same tower for everyone. Stars at {0}, {1} and {2} m.', 'Samma torn för alla. Stjärnor vid {0}, {1} och {2} m.'], ...STARS), r.x + 8, y + 18, r.w - 18, { color: PAL.ink3 });
-  const bw = rec.done ? (r.w - 22) / 2 : r.w - 18;
-  button(c, r.x + 8, y + 44, bw, 26, rec.done ? L(['Climb again', 'Klättra igen']) : L(['CLIMB', 'KLÄTTRA']), () => { G.close(); startDaily(); }, { kind: 'red', icon: 'play' });
-  if (rec.done) button(c, r.x + 14 + bw, y + 44, bw, 26, L(['Share', 'Dela']), () => shareResult({ n, stars: rec.stars | 0, m: rec.best }), { kind: 'sky', icon: 'share' });
-  y += 82;
-  // uppdragen
-  text(c, L(['Tasks from the tower folk', 'Uppdrag från tornets invånare']), r.x + 2, y, { color: PAL.red2 }); y += 12;
-  for (const q of quests()) {
-    const done = q.have >= q.n;
-    panel(c, r.x, y, r.w - 2, 30, q.taken ? 'muted' : 'cream', false);
-    text(c, L(q.t, fmt(q.n)), r.x + 6, y + 4, { color: q.taken ? PAL.st4 : PAL.ink1 });
-    bar(c, r.x + 6, y + 16, 90, q.have / q.n, PAL.gold2);
-    text(c, `${fmt(Math.min(q.have, q.n))}/${fmt(q.n)}`, r.x + 102, y + 16, { color: q.taken ? PAL.st3 : PAL.ink3 });
-    if (q.taken) icon(c, 'check', r.x + r.w - 22, y + 7);
-    else if (done) button(c, r.x + r.w - 62, y + 5, 56, 20, `+${q.f}`, () => { const f = takeQuest(q.id); if (f) { play('gava'); G.st8('uppdrag'); say1(L(['+{0} feathers!', '+{0} fjädrar!'], f)); } }, { kind: 'green', icon: 'feather' });
-    else { icon(c, 'feather', r.x + r.w - 46, y + 7, { alpha: 0.6 }); text(c, `+${q.f}`, r.x + r.w - 28, y + 11, { color: PAL.ink3 }); }
-    y += 34;
-  }
-  // kompisarna i dag
-  y += 2;
-  text(c, L(['Friends today', 'Kompisar i dag']), r.x + 2, y, { color: PAL.red2 }); y += 12;
-  const list = [{ namn: nick() + ' ★', idag: rec.done ? { stjarnor: rec.stars, tips: rec.best } : null }, ...friendsToday()]
-    .sort((a, b) => (b.idag ? b.idag.tips : -1) - (a.idag ? a.idag.tips : -1));
-  list.slice(0, 5).forEach((f, i) => {
-    const yy = y + i * 13;
-    text(c, `${i + 1}. ${f.namn || '?'}`, r.x + 4, yy, { color: PAL.ink1 });
-    if (f.idag) { stars(c, f.idag.stjarnor | 0, r.x + r.w - 84, yy); text(c, `${fmt(f.idag.tips | 0)} m`, r.x + r.w - 4, yy, { align: 'r', color: PAL.ink3 }); } else text(c, L(['not yet', 'inte än']), r.x + r.w - 4, yy, { align: 'r', color: PAL.ink4 });
-  });
-  if (list.length < 2) para(c, L(["Add friends with a code and compare today's tower.", 'Lägg till kompisar med en kod och jämför dagens torn.']), r.x + 2, y + 16, r.w - 4, { color: PAL.ink3, align: 'c' });
-  button(c, r.x, r.y + r.h - 22, r.w, 20, L(['Friends', 'Vänner']), () => { G.modal = 'friends'; }, { kind: 'stone', icon: 'friends' });
-};
-
-// resultatet efter dagens torn
-M.dresult = (c, d) => {
-  const r = modal(c, 220, 196, d.record ? L(['New record!', 'Nytt rekord!']) : L(['Good climb!', 'Bra klättrat!']), null);
-  glow(c, r.x + r.w / 2, r.y + 20, 26, PAL.lamp, 1);
-  text(c, `${fmt(d.m)} m`, r.x + r.w / 2, r.y + 6, { align: 'c', color: PAL.red2, scale: 2 });
-  stars(c, d.stars, r.x + r.w / 2 - 13, r.y + 28);
-  const nxt = STARS.find((s) => s > d.m);
-  text(c, nxt ? L(['Next star at {0} m', 'Nästa stjärna vid {0} m'], nxt) : L(['All three stars!', 'Alla tre stjärnorna!']), r.x + r.w / 2, r.y + 42, { align: 'c', color: PAL.ink3 });
-  text(c, L(['{0} bells · {1} feathers', '{0} klockor · {1} fjädrar'], d.bells, d.feathers), r.x + r.w / 2, r.y + 56, { align: 'c', color: PAL.ink1 });
-  if (d.best > d.m) text(c, L(['Best today: {0} m', 'Bäst i dag: {0} m'], fmt(d.best)), r.x + r.w / 2, r.y + 70, { align: 'c', color: PAL.ink3 });
-  const bw = (r.w - 6) / 2, y = r.y + r.h - 58;
-  button(c, r.x, y, bw, 24, L(['Again', 'Igen']), () => { G.close(); startDaily(); }, { kind: 'red', icon: 'restore' });
-  button(c, r.x + bw + 6, y, bw, 24, L(['Share', 'Dela']), () => shareResult({ n: d.n, stars: d.bestStars, m: d.best }), { kind: 'sky', icon: 'share' });
-  button(c, r.x, y + 30, r.w, 22, L(['Back to the tower', 'Tillbaka till tornet']), () => { G.close(); goHome(); }, { kind: 'stone', icon: 'back' });
 };
 
 // ---------- butiken ----------
 const PTEXT = {
-  nyckel: { name: ["Bell Ringer's Key", 'Klockringarens nyckel'], what: ['Start from any woken bell on the tower map, and get double feathers forever.', 'Börja från vilken väckt klocka som helst på tornkartan, och få dubbla fjädrar för alltid.'] },
-  silke: { name: ['Silk Kite', 'Silkesdraken'], what: ['The kite glides 30 % longer, with its own rainbow tail.', 'Draken glider 30 % längre och får en egen regnbågssvans.'] },
-  fjaderkorg: { name: ['Feather Basket', 'Fjäderkorg'], what: ['800 feathers for the kite workshop.', '800 fjädrar till drakateljén.'] },
-  norrsken: { name: ['Aurora Pack', 'Norrskenspaketet'], what: ['The Aurora kite and the Owlet companion. Looks only, the climb stays the same.', 'Norrskensdraken och följeslagaren Ugglungen. Bara utseende, klättringen är densamma.'] },
-  startpaket: { name: ["Climber's Starter Pack", 'Klätterpaketet'], what: ['600 feathers, the Sunrise kite and the Sparrow companion right away.', '600 fjädrar, Soluppgångsdraken och följeslagaren Sparven direkt.'] },
+  glimmerburk: { name: ['Glimmer Jar', 'Glimmerburk'], what: ['500 glimmer for furniture, themes and light-berries.', '500 glimmer till möbler, teman och ljusbär.'] },
+  andraagget: { name: ['Second Egg', 'Andra ägget'], what: ['A second jar with a twilight egg that can become 8 forms of its own. Switch jars with the arrows.', 'En andra burk med ett skymningsägg som kan bli 8 egna former. Byt burk med pilarna.'] },
+  formlyktan: { name: ['Form Lantern', 'Formlyktan'], what: ['Shows exactly what every rare form needs, and gives three rare jar themes.', 'Visar exakt vad varje sällsynt form behöver, och ger tre sällsynta burkteman.'] },
+  startpaket: { name: ['Starter Jar', 'Startburken'], what: ['300 glimmer, the Mushroom Bed and the Golden Lantern right away.', '300 glimmer, Svampsängen och Guldlyktan direkt.'] },
 };
 let busy = false;
-async function doBuy(k) {
+export async function doBuy(k) {
   if (busy) return;
   if (!canBuy()) { say1(L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.'])); return; }
   busy = true;
   const res = await buy(k);
   busy = false;
-  if (res === 'ok') { play('kop'); if (G.modal === 'shop') G.close(); G.show('reward', { icon: PRODUCTS[k].icon, title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) }); }
+  if (res === 'ok') { play('kop'); if (G.modal === 'shop' || G.modal === 'mobler') G.close(); G.show('reward', { icon: PRODUCTS[k].icon, title: productName(k), body: L(['Thank you! Your purchase is ready.', 'Tack! Ditt köp är klart.']) + (k === 'andraagget' ? ' ' + L(['Use the arrows beside the jar to switch jars.', 'Byt burk med pilarna bredvid burken.']) : '') }); }
   else if (res === 'pending') say1(L(['The purchase is waiting for approval.', 'Köpet väntar på godkännande.']));
   else if (res === 'error') say1(L(['Could not reach the App Store.', 'Kunde inte nå App Store.']), 'bad');
 }
 const restoreSay = (n) => say1(n === 'web' ? L(['Purchases are made in the iPhone app.', 'Köp görs i iPhone-appen.']) : n === 'error' ? L(['Could not reach the App Store.', 'Kunde inte nå App Store.']) : n > 0 ? L(['Purchases restored.', 'Köpen är återställda.']) : L(['Nothing to restore.', 'Inget att återställa.']));
 M.shop = (c, d) => {
-  const r = modal(c, 244, 360, L(['Shop', 'Butik']), G.close);
+  const r = modal(c, 244, 372, L(['Shop', 'Butik']), G.close);
   let y = r.y;
   if (d.pitch) y += para(c, d.pitch, r.x + 2, y, r.w - 4, { color: PAL.red2, align: 'c' }) * LINE + 4;
-  const lst = ORDER.filter((k) => offered(k)), h = 74, top = y, bot = r.y + r.h - 26;
-  const off = scroll(c, 'shop', r.x, top, r.w, bot - top, lst.length * (h + 6) + 34);
+  const h = 74, top = y, bot = r.y + r.h - 26;
+  const off = scroll(c, 'shop', r.x, top, r.w, bot - top, ORDER.length * (h + 6) + 34);
   y = top - off;
-  for (const k of lst) {
+  for (const k of ORDER) {
     const mark = d.mark === k, own = owns(k) && PRODUCTS[k].once;
     if (y > bot || y + h < top) { y += h + 6; continue; }
     panel(c, r.x, y, r.w - 2, h, mark ? 'brass' : 'cream', false);
-    if (mark) { rect(c, r.x - 1, y - 1, r.w, 1, PAL.red1); rect(c, r.x - 1, y + h, r.w, 1, PAL.red1); }
-    if (k === 'nyckel') { spr(c, 'bell', r.x + 8, y + 8, { swap: { Y: PAL.gold1 } }); icon(c, 'key', r.x + 14, y + 26); }
-    else if (k === 'silke') { spr(c, 'kite', r.x + 10, y + 6, { swap: { X: LOOKS.regnbage.a, O: LOOKS.regnbage.b } }); for (let j = 0; j < 8; j++) rect(c, r.x + 15 - j, y + 20 + j * 2 + Math.round(Math.sin(G.t * 6 + j)), 2, 2, LOOKS.regnbage.tail[j % 5]); }
-    else if (k === 'norrsken') { spr(c, 'kite', r.x + 10, y + 6, { swap: { X: LOOKS.norrsken.a, O: LOOKS.norrsken.b } }); spr(c, 'uggla', r.x + 12, y + 30, { f: Math.floor(G.t * 3) % 2 }); }
-    else if (k === 'startpaket') { icon(c, 'gift', r.x + 8, y + 8); spr(c, 'sparv', r.x + 12, y + 30, { f: Math.floor(G.t * 6) % 2 }); }
-    else { icon(c, 'basket', r.x + 8, y + 10); icon(c, 'feather', r.x + 16, y + 28); }
-    if (PRODUCTS[k].ny && nyOsedd()) nyTag(c, r.x + r.w - 30, y + 4);
+    if (mark) { rect(c, r.x - 1, y - 1, r.w, 1, '#ff9ec4'); rect(c, r.x - 1, y + h, r.w, 1, '#ff9ec4'); }
+    if (k === 'andraagget') egg(c, r.x + 18, y + 40, { t: G.t, fam: 's' });
+    else if (k === 'startpaket') { icon(c, 'gift', r.x + 6, y + 6); icon(c, 'glimmer', r.x + 12, y + 26); }
+    else icon(c, PRODUCTS[k].icon, r.x + 10, y + 14);
+    if (k === 'startpaket' && !own) { const left = startLeft(); if (left > 0) text(c, L(['{0} h left', '{0} h kvar'], left), r.x + r.w - 8, y + 6, { align: 'r', color: PAL.red1 }); }
     text(c, productName(k), r.x + 36, y + 6, { color: PAL.red2 });
     para(c, L(PTEXT[k].what), r.x + 36, y + 18, r.w - 44, { color: PAL.ink1 });
     button(c, r.x + 36, y + h - 24, r.w - 44, 20, own ? L(['✓ Yours', '✓ Din']) : priceText(k), () => doBuy(k), { kind: own ? 'dark' : 'red', disabled: own, onDisabled: () => {} });
     y += h + 6;
   }
-  para(c, L(['One-time purchases, no subscriptions. No ads, no tracking. Every floor can be climbed without paying.', 'Engångsköp, inga prenumerationer. Inga annonser, ingen spårning. Varje våning går att klättra utan att betala.']), r.x + 2, y, r.w - 4, { color: PAL.ink3, align: 'c' });
+  para(c, L(['No subscriptions, no ads, no tracking. Your Jarling can never die or run away, and all 24 forms can be reached without paying.', 'Inga prenumerationer, inga annonser, ingen spårning. Din Jarling kan aldrig dö eller rymma, och alla 24 former går att nå utan att betala.']), r.x + 2, y, r.w - 4, { color: PAL.ink3, align: 'c' });
   endScroll(c);
   button(c, r.x + 30, r.y + r.h - 22, r.w - 60, 20, L(['Restore purchases', 'Återställ köp']), async () => restoreSay(await restore()), { kind: 'stone', icon: 'restore' });
 };
+// Startburken: 72 timmar från att den erbjöds första gången (G2)
+export const startLeft = () => (S.seen.startOffer ? Math.max(0, Math.ceil((S.seen.startOffer + 72 * 3600e3 - Date.now()) / 3600e3)) : 0);
 
-// ---------- kompisar: sexsiffrig kod, smeknamn ur en fast lista, ingen inloggning ----------
+// ---------- vänner, besök och presenter ----------
 let fr = { list: null, t: -99, code: '', busy: false, entering: false };
+export const friendsCached = () => fr.list || vanner.cachad?.()?.vanner || [];
 M.friends = (c) => {
-  const r = modal(c, 240, 340, L(['Friends', 'Vänner']), () => { fr.entering = false; G.close(); });
-  if (G.t - fr.t > 20 && !fr.busy) { fr.t = G.t; fr.busy = true; vanner.reg({ namn: nick(), sprak: LANG, rang: floorsWoken(), streak: streakNow() }).then(() => vanner.lista(today())).then((l) => { fr.list = l?.vanner || vanner.cachad?.()?.vanner || fr.list || []; fr.busy = false; }).catch(() => { fr.busy = false; }); }
+  const r = modal(c, 240, 360, L(['Friends', 'Vänner']), () => { fr.entering = false; G.close(); });
+  if (G.t - fr.t > 20 && !fr.busy) { fr.t = G.t; fr.busy = true; G.tellServer?.(); vanner.lista(today()).then((l) => { fr.list = l?.vanner || vanner.cachad?.()?.vanner || fr.list || []; fr.busy = false; }).catch(() => { fr.busy = false; }); G.hamtaPresenter?.(); }
   const kod = vanner.kod();
   let y = r.y;
   panel(c, r.x, y, r.w, 54, 'dark', false);
-  text(c, L(['Your climber code', 'Din klätterkod']), r.x + 8, y + 5, { color: PAL.st2 });
+  text(c, L(['Your friend code', 'Din vänkod']), r.x + 8, y + 5, { color: PAL.st1 });
   text(c, kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·', r.x + 8, y + 17, { scale: 2, color: PAL.gold1 });
   text(c, nick(), r.x + 8, y + 40, { color: PAL.cream0 });
-  iconButton(c, r.x + r.w - 52, y + 28, 'restore', () => { rollNick(); fr.t = -99; }, { size: 20 });
+  iconButton(c, r.x + r.w - 52, y + 28, 'dice', () => { rollNick(); fr.t = -99; }, { size: 20 });
   iconButton(c, r.x + r.w - 26, y + 28, 'share', () => G.invite?.(), { size: 20, on: true });
   y += 60;
   if (fr.entering) {
-    text(c, L(["Enter a friend's code", 'Skriv en kompis kod']), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.red2 });
+    text(c, L(["Enter a friend's code", 'Skriv en väns kod']), r.x + r.w / 2, y + 2, { align: 'c', color: PAL.red2 });
     const shown = (fr.code + '------').slice(0, 6);
     text(c, shown.slice(0, 3) + ' ' + shown.slice(3), r.x + r.w / 2, y + 14, { align: 'c', scale: 2, color: PAL.ink1 });
     const kw = Math.floor((r.w - 8) / 3), kh = 24;
@@ -475,27 +509,84 @@ M.friends = (c) => {
         else if (k === 'OK') {
           if (fr.code.length !== 6) return;
           const res = await vanner.laggTill(fr.code);
-          if (res?.ok) { fr.list = res.vanner || fr.list; fr.entering = false; fr.code = ''; play('gava'); say1(L(['Friend added!', 'Kompis tillagd!'])); G.st8('kompis'); } else { play('fel'); say1(res?.fel === 'kod' ? L(['No player has that code.', 'Ingen spelare har den koden.']) : res?.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : L(['Could not reach the server.', 'Kunde inte nå servern.']), 'bad'); }
+          if (res?.ok) { fr.list = res.vanner || fr.list; fr.entering = false; fr.code = ''; play('gava'); say1(L(['Friend added!', 'Vän tillagd!'])); G.st8('kompis'); } else { play('fel'); say1(res?.fel === 'kod' ? L(['No player has that code.', 'Ingen spelare har den koden.']) : res?.fel === 'egen' ? L(['That is your own code.', 'Det är din egen kod.']) : L(['Could not reach the server.', 'Kunde inte nå servern.']), 'bad'); }
         } else if (fr.code.length < 6) fr.code += k;
       }, { kind: k === 'OK' ? (fr.code.length === 6 ? 'red' : 'dark') : 'cream', noDeco: true });
     });
     button(c, r.x + 40, y + 40 + 4 * (kh + 4) + 2, r.w - 80, 20, L(['Cancel', 'Avbryt']), () => { fr.entering = false; fr.code = ''; }, { kind: 'stone' });
     return;
   }
-  button(c, r.x, y, r.w, 22, L(['Add a friend with a code', 'Lägg till kompis med kod']), () => { fr.entering = true; fr.code = ''; }, { kind: 'green', icon: 'friends' });
+  button(c, r.x, y, r.w, 22, L(['Add a friend with a code', 'Lägg till en vän med kod']), () => { fr.entering = true; fr.code = ''; }, { kind: 'green', icon: 'friends' });
   y += 28;
-  const list = fr.list || vanner.cachad?.()?.vanner || [];
-  if (!list.length) { para(c, fr.busy && !fr.list ? L(['Looking for your friends …', 'Letar efter dina kompisar …']) : L(["No friends yet. Share your code, and you will see each other's daily tower and who is online.", 'Inga kompisar än. Dela din kod, så ser ni varandras dagliga torn och vem som är inne.']), r.x + 6, y + 8, r.w - 12, { color: PAL.ink3, align: 'c' }); return; }
-  const rowH = 30, off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * rowH);
+  // grannen finns alltid, sedan vännerna
+  const list = [{ granne: true, namn: L(NEIGHBOUR.namn), kod: NEIGHBOUR.kod }, ...friendsCached()];
+  const rowH = 34, off = scroll(c, 'friends', r.x, y, r.w, r.y + r.h - y, list.length * rowH + (list.length < 2 ? 40 : 0));
   list.forEach((f, i) => {
     const yy = y + i * rowH - off;
     panel(c, r.x, yy, r.w - 4, rowH - 3, 'cream', false);
-    rect(c, r.x + 6, yy + 10, 6, 6, PAL.ink0); rect(c, r.x + 7, yy + 11, 4, 4, f.inne ? PAL.grn1 : PAL.st2);
-    text(c, f.namn || '?', r.x + 18, yy + 5, { color: PAL.ink1 });
-    text(c, L(['{0} bells', '{0} klockor'], f.rang | 0) + (f.streak ? ` · ${f.streak} ` + L(['days', 'dagar']) : ''), r.x + 18, yy + 15, { color: PAL.ink3 });
-    if (f.idag) { stars(c, f.idag.stjarnor | 0, r.x + r.w - 38, yy + 5); text(c, `${fmt(f.idag.tips | 0)} m`, r.x + r.w - 10, yy + 15, { align: 'r', color: PAL.grn3 }); } else text(c, L(['not yet today', 'inte än i dag']), r.x + r.w - 10, yy + 10, { align: 'r', color: PAL.ink4 });
+    if (f.granne) mini(c, 'mossbjorn', r.x + 12, yy + 24); else if (f.burk?.form && formOf(f.burk.form) && f.burk.form !== 'agg') mini(c, f.burk.form, r.x + 12, yy + 24); else icon(c, 'egg', r.x + 4, yy + 7);
+    rect(c, r.x + 22, yy + 4, 5, 5, PAL.ink0); rect(c, r.x + 23, yy + 5, 3, 3, f.granne || f.inne ? PAL.grn1 : PAL.st2);
+    text(c, f.namn || '?', r.x + 30, yy + 4, { color: PAL.ink1 });
+    const sub = f.granne ? L(['Your neighbour. Visit once a day.', 'Din granne. Hälsa på en gång om dagen.']) : f.burk?.namn ? `${f.burk.namn} · ${formOf(f.burk.form).id === f.burk.form ? formName(f.burk.form) : ''}` : L(['has not hatched yet', 'har inte kläckt än']);
+    text(c, sub.length > 34 ? sub.slice(0, 33) + '…' : sub, r.x + 30, yy + 16, { color: PAL.ink3 });
+    const gav = f.granne ? S.granne === today() : !!f.gav || S.gav[f.kod] === today();
+    button(c, r.x + r.w - 58, yy + 6, 50, 18, gav ? '✓' : L(['Visit', 'Besök']), () => { G.modal = 'besok'; G.mdata = { f }; G.st8('besok_oppnat'); }, { kind: gav ? 'cream' : 'green', noDeco: true });
   });
+  if (list.length < 2) para(c, L(["Share your code. Friends can visit each other's jars and leave presents.", 'Dela din kod. Vänner kan hälsa på i varandras burkar och lämna presenter.']), r.x + 6, y + rowH + 6 - off, r.w - 12, { color: PAL.ink3, align: 'c' });
   endScroll(c);
+};
+// besöket: vännens burk och tre presenter att lämna (en om dagen per vän)
+M.besok = (c, d) => {
+  const f = d.f || {}, r = modal(c, 236, 340, f.namn || '', () => { G.modal = 'friends'; });
+  const b = f.granne ? neighbourJar() : f.burk || {}, B = { x: r.x + 28, y: r.y + 16, w: r.w - 56, h: 150 };
+  jarArt(c, B.x, B.y, B.w, B.h, {
+    t: G.t, theme: THEMES[b.tema] ? b.tema : 'glas', place: placeFrom(b.mobler), night: false, flies: 3,
+    inner: (cc, fy) => { if (b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form)) creature(cc, b.form, B.x + B.w / 2 + Math.round(Math.sin(G.t * 0.4) * 14), fy, { t: G.t }); else egg(cc, B.x + B.w / 2, fy, { t: G.t }); },
+  });
+  const who = b.namn ? `${b.namn}${b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form) ? ' · ' + formName(b.form) : ''}` : '';
+  text(c, who, r.x + r.w / 2, B.y + B.h + 6, { align: 'c', color: PAL.red2 });
+  const gav = f.granne ? S.granne === today() : !!f.gav || S.gav[f.kod] === today();
+  let y = B.y + B.h + 20;
+  if (gav) { para(c, L(['You have visited today. Come back tomorrow!', 'Du har hälsat på i dag. Kom tillbaka i morgon!']), r.x + 4, y + 8, r.w - 8, { align: 'c', color: PAL.ink3 }); return; }
+  text(c, f.granne ? L(['Say hello and leave a present:', 'Säg hej och lämna en present:']) : L(['Leave a present they will see:', 'Lämna en present som de ser:']), r.x + r.w / 2, y, { align: 'c', color: PAL.ink1 });
+  y += 14;
+  const keys = Object.keys(PRESENTS), pw = (r.w - 8) / 3;
+  keys.forEach((k, i) => {
+    const x = r.x + i * (pw + 4);
+    panel(c, x, y, pw, 50, 'cream', false);
+    icon(c, PRESENTS[k].icon, x + pw / 2 - 8, y + 4);
+    para(c, L(PRESENTS[k].name), x + 2, y + 24, pw - 4, { align: 'c', color: PAL.ink1 });
+    hit(x, y, pw, 50, async () => {
+      if (f.granne) { S.granne = today(); persist(); }
+      else {
+        const res = await vanner.present(f.kod, k);
+        if (!res.ok && res.fel !== 'idag') { play('fel'); say1(L(['Could not reach the server. Try again later.', 'Kunde inte nå servern. Försök igen senare.']), 'bad'); return; }
+        S.gav[f.kod] = today(); persist(); f.gav = true;
+      }
+      play('present'); G.st8(f.granne ? 'besok_granne' : 'present');
+      S.tot.presenter++; persist();
+      after(visited(jar()), f.granne ? L(['{0} waves back and gives {1} a hug.', '{0} vinkar tillbaka och kramar {1}.'], f.namn, jar().namn) : L(['{0} will see your present next time.', '{0} ser din present nästa gång.'], f.namn));
+      if (f.granne) { glim(5); }
+      G.modal = 'friends';
+    });
+  });
+};
+// grannens burk följer datumet (en ny möbel ibland, och Tant Tuvas Mossbjörn)
+function neighbourJar() { const d = new Date(); const m = ['svampsang', 'lykta', 'blomma', 'bokhylla', 'boll', 'tekopp'][d.getDate() % 6]; return { form: 'mossbjorn', tema: ['glas', 'barnsten', 'frost'][d.getDay() % 3], mobler: ['matta', m], namn: 'Moss' }; }
+function placeFrom(ids = []) { const p = {}; for (const id of ids || []) { const f = furnOf(id); if (f && !p[f.slot]) p[f.slot] = id; } return p; }
+
+// presenter som kommit från vänner (läses vid start och när vänlistan öppnas)
+M.presenter = (c, d) => {
+  const list = d.list || [], r = modal(c, 220, 120 + Math.min(5, list.length) * 18, L(['Presents!', 'Presenter!']), G.close);
+  glow(c, r.x + r.w / 2, r.y + 14, 24, '#fff0a0', 1);
+  icon(c, 'gift', r.x + r.w / 2 - 8, r.y + 4);
+  list.slice(0, 5).forEach((p, i) => {
+    const y = r.y + 28 + i * 18;
+    icon(c, PRESENTS[p.sak]?.icon || 'gift', r.x + 2, y - 3);
+    text(c, L(['{0} left {1}', '{0} lämnade {1}'], p.fran || '?', L(PRESENTS[p.sak]?.name || ['a present', 'en present'])), r.x + 20, y + 1, { color: PAL.ink1 });
+  });
+  if (list.length > 5) text(c, L(['…and {0} more', '…och {0} till'], list.length - 5), r.x + r.w / 2, r.y + 28 + 5 * 18, { align: 'c', color: PAL.ink3 });
+  button(c, r.x + 30, r.y + r.h - 24, r.w - 60, 22, L(['Thank you!', 'Tack!']), G.close, { kind: 'green', icon: 'heart' });
 };
 
 // ---------- inställningar ----------
@@ -508,58 +599,78 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.cream0);
 }
 M.settings = (c) => {
-  const r = modal(c, 232, 352, L(['Settings', 'Inställningar']), G.close);
+  const r = modal(c, 232, 384, L(['Settings', 'Inställningar']), G.close);
   let y = r.y;
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += 23;
   toggle(c, r.x + 2, y, r.w - 4, L(['Reminders', 'Påminnelser']), notisOn(), () => setNotis(!notisOn()), notisOn() ? 'bell' : 'bell_off'); y += 23;
-  // språket (15 språk, 1.1): ikon, «Språk» och en knapp med det valda språket som öppnar listan
   icon(c, 'language', r.x + 2, y + 2); text(c, L(['Language', 'Språk']), r.x + 22, y + 6, { color: PAL.ink1 });
   button(c, r.x + r.w - 100, y + 1, 98, 19, langName(), () => { G.modal = 'lang'; }, { kind: 'cream', noDeco: true }); y += 28;
-  const b = (label, ic, fn, kind = 'cream') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 27; };
+  const b = (label, ic, fn, kind = 'cream') => { button(c, r.x, y, r.w, 22, label, fn, { kind, icon: ic }); y += 26; };
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.modal = 'more'; G.st8('fler_spel'); }, 'green');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.modal = 'guide'; G.guideStep = 0; }, 'sky');
+  if (!isEgg()) b(L(['Rename {0}', 'Byt namn på {0}'], jar().namn), 'dice', () => { G.modal = 'namn'; G.mdata = {}; });
   b(L(['Restore purchases', 'Återställ köp']), 'restore', async () => restoreSay(await restore()));
   b(L(['Rate the game', 'Betygsätt spelet']), 'rate', () => openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`));
-  b(L(['Reset my climber code', 'Nollställ min klätterkod']), 'friends', async () => {
-    if (G.resetAsk !== Math.floor(G.t / 8)) { G.resetAsk = Math.floor(G.t / 8); say1(L(['Tap again to erase your code and friends from the server.', 'Tryck igen för att radera din kod och dina vänner från servern.'])); return; }
+  b(L(['Reset my friend code', 'Nollställ min vänkod']), 'friends', async () => {
+    if (G.resetAsk !== Math.floor(G.t / 8)) { G.resetAsk = Math.floor(G.t / 8); say1(L(['Tap again to erase your code, friends and presents from the server.', 'Tryck igen för att radera din kod, dina vänner och presenter från servern.'])); return; }
     const q = await vanner.nollstall(); G.resetAsk = null;
     say1(q.ok ? L(['Erased. You have a new code.', 'Raderat. Du har fått en ny kod.']) : L(['Could not reach the server. Try again later.', 'Kunde inte nå servern. Försök igen senare.']), q.ok ? 'good' : 'bad');
   });
   const half = (r.w - 4) / 2;
   button(c, r.x, y, half, 22, L(['Privacy', 'Integritet']), () => openUrl(WEB + 'privacy.html'), { kind: 'cream', icon: 'info' });
   button(c, r.x + half + 4, y, half, 22, 'Support', () => openUrl(WEB + 'support.html'), { kind: 'cream', icon: 'info' });
-  text(c, `Kitebell Tower ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 10, { align: 'c', color: PAL.ink4 });
+  text(c, `Jarling: Pocket Critter ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 10, { align: 'c', color: PAL.ink4 });
   text(c, '8bitcat', r.x + r.w / 2, r.y + r.h - 21, { align: 'c', color: PAL.ink4 });
 };
+M.lang = (c) => {
+  const r = modal(c, 220, 360, L(['Language', 'Språk']), () => { G.modal = 'settings'; });
+  const rowH = 21, off = scroll(c, 'lang', r.x, r.y, r.w, r.h, LANGS.length * rowH);
+  LANGS.forEach(([id, name], i) => {
+    const y = r.y + i * rowH - off;
+    button(c, r.x, y, r.w - 6, rowH - 3, name, async () => { await setLang(id); G.st8('sprak_' + id); G.tellServer?.(); }, { kind: id === LANG ? 'red' : 'cream', noDeco: true });
+  });
+  endScroll(c);
+};
 
-// ---------- så spelar du (öppnas från inställningarna; guiden på våning 1 visas första gången) ----------
+// ---------- guiden: pekar på de riktiga knapparna (visas efter kläckningen, öppnas igen från inställningarna) ----------
 const GUIDE = [
-  ['play', ['Jump', 'Hoppa'], ['Wren runs by herself and turns at the walls. Tap anywhere to jump up to the next ledge.', 'Wren springer själv och vänder vid väggarna. Tryck var som helst för att hoppa upp till nästa avsats.']],
-  ['kite', ['Glide', 'Glida'], ['Hold your finger down while falling. The kite opens and Wren glides across wide gaps. The bar under her shows how long the kite lasts.', 'Håll fingret nere när du faller. Draken öppnas och Wren glider över breda glipor. Mätaren under henne visar hur länge draken orkar.']],
-  ['bell', ['Ring the bells', 'Ring i klockorna'], ['A sleeping bell waits at the top of every floor. Ring it and the floor wakes up. If you fall, you start again at the last bell.', 'En sovande klocka väntar högst upp på varje våning. Ring i den så vaknar våningen. Faller du börjar du om vid den senaste klockan.']],
-  ['atelier', ['The workshop', 'Ateljén'], ['Feathers buy longer wings, a double jump and a wind magnet. Open the Workshop at the bottom of the tower screen.', 'Fjädrar köper längre vingar, dubbelhopp och vindmagnet. Öppna Ateljé längst ned på tornskärmen.']],
-  ['lantern', ['Lanterns and companions', 'Lyktor och följeslagare'], ['High up in the Lantern Loft hang ten paper lanterns. Find them all for a new kite and a little moth that flies with you. Pick kites and companions under Looks in the Workshop.', 'Högt upp i Lyktloftet hänger tio papperslyktor. Hitta alla för en ny drake och en liten mal som flyger med dig. Välj drake och följeslagare under Utseende i Ateljén.']],
-  ['daily', ['Every day', 'Varje dag'], ["Today's tower is the same for everyone: climb as high as you can and compare with friends. Take the daily gift and the tasks too.", 'Dagens torn är samma för alla: klättra så högt du kan och jämför med kompisar. Ta också dagens gåva och uppdragen.']],
+  ['burk', ['Your Jarling', 'Din Jarling'], ['It sleeps, eats and grows in real time, and it can never die or run away. Tap the jar to say hi.', 'Den sover, äter och växer i riktig tid, och den kan aldrig dö eller rymma. Tryck på burken för att säga hej.']],
+  ['mata', ['Feed', 'Mata'], ['Moss is free, four servings a day. Light-berries cost a little glimmer and make it extra happy.', 'Mossa är gratis, fyra portioner om dagen. Ljusbär kostar lite glimmer och gör den extra glad.']],
+  ['leka', ['Play', 'Leka'], ['Catch fireflies together for 30 seconds. Every firefly gives glimmer.', 'Fånga eldflugor tillsammans i 30 sekunder. Varje eldfluga ger glimmer.']],
+  ['vaxt', ['Grow', 'Växa'], ['Two kinds of care in a day make a care day. The bar shows how many days are left until it transforms.', 'Två sorters omsorg på en dag blir en omsorgsdag. Mätaren visar hur många dagar det är kvar till förvandlingen.']],
+  ['formbok', ['24 forms', '24 former'], ['How you care for it decides what it becomes. The Form book has a clue for every form.', 'Hur du sköter den avgör vad den blir. Formboken har en ledtråd till varje form.']],
+  ['sov', ['Good night', 'God natt'], ['Put it to bed in the evening. The jar darkens and glimmer gathers overnight.', 'Lägg den att sova på kvällen. Burken mörknar och glimmer samlas över natten.']],
 ];
 M.guide = (c) => {
-  const n = GUIDE.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [ic, t, body] = GUIDE[i];
+  const n = GUIDE.length, i = Math.max(0, Math.min(n - 1, G.guideStep | 0)), [target, t, body] = GUIDE[i];
   const done = () => { G.close(); G.st8('guide_klar'); };
-  const r = modal(c, 220, 214, L(['How to play', 'Så spelar du']), done);
-  panel(c, r.x + r.w / 2 - 22, r.y + 2, 44, 36, 'brass', false);
-  icon(c, ic, r.x + r.w / 2 - 8, r.y + 12);
-  text(c, L(t), r.x + r.w / 2, r.y + 46, { align: 'c', color: PAL.red2 });
-  para(c, L(body), r.x + 6, r.y + 60, r.w - 12, { color: PAL.ink1 });
-  for (let k = 0; k < n; k++) { const dx = Math.round(r.x + r.w / 2 - (n - 1) * 5 + k * 10 - 3); rect(c, dx, r.y + r.h - 40, 6, 6, PAL.ink0); rect(c, dx + 1, r.y + r.h - 39, 4, 4, k === i ? PAL.red1 : PAL.cream2); }
-  const bw = (r.w - 8) / 2, by = r.y + r.h - 26;
-  if (i > 0) button(c, r.x, by, bw, 22, L(['Back', 'Tillbaka']), () => { G.guideStep = i - 1; }, { kind: 'cream' });
-  else button(c, r.x, by, bw, 22, L(['Skip', 'Hoppa över']), done, { kind: 'cream' });
-  button(c, r.x + bw + 8, by, bw, 22, i < n - 1 ? L(['Next', 'Nästa']) : L(['Done', 'Klar']), () => { if (i < n - 1) G.guideStep = i + 1; else done(); }, { kind: 'red' });
+  const R = G.screen === 'home' ? G.rects[target] : null;
+  // slöja med en ram runt den riktiga knappen
+  rect(c, 0, 0, V.W, V.H, 'rgba(42,28,30,0.55)');
+  hit(0, 0, V.W, V.H, null, { quiet: true });
+  if (R) {
+    const p = Math.floor(G.t * 4) % 2;
+    rect(c, R.x - 3 - p, R.y - 3 - p, R.w + 6 + p * 2, 2, '#fff0a0'); rect(c, R.x - 3 - p, R.y + R.h + 1 + p, R.w + 6 + p * 2, 2, '#fff0a0');
+    rect(c, R.x - 3 - p, R.y - 3 - p, 2, R.h + 6 + p * 2, '#fff0a0'); rect(c, R.x + R.w + 1 + p, R.y - 3 - p, 2, R.h + 6 + p * 2, '#fff0a0');
+  }
+  const w = Math.min(V.cw - 16, 214), h = 112 + Math.max(0, wrap(L(body), w - 16).length - 3) * LINE;
+  const below = R && R.y + R.h / 2 < V.H / 2;
+  const x = Math.round(V.W / 2 - w / 2), y = R ? (below ? Math.min(V.H - V.bot - h - 6, R.y + R.h + 12) : Math.max(V.top + 4, R.y - h - 12)) : Math.round(V.H / 2 - h / 2);
+  panel(c, x, y, w, h, 'cream');
+  hit(x, y, w, h, null, { quiet: true });
+  if (R) { const ax = Math.round(Math.max(x + 10, Math.min(x + w - 14, R.x + R.w / 2 - 3))), ay = below ? y - 5 : y + h; for (let k = 0; k < 5; k++) rect(c, ax + k - (below ? 0 : 0), below ? ay + 4 - k : ay + k, 7 - k * 2 > 0 ? 7 - k * 2 : 1, 1, PAL.tra4); }
+  text(c, L(t), x + w / 2, y + 6, { align: 'c', color: PAL.red2 });
+  para(c, L(body), x + 8, y + 20, w - 16, { color: PAL.ink1 });
+  for (let k = 0; k < n; k++) { const dx = Math.round(x + w / 2 - (n - 1) * 5 + k * 10 - 3); rect(c, dx, y + h - 38, 6, 6, PAL.ink0); rect(c, dx + 1, y + h - 37, 4, 4, k === i ? '#ff9ec4' : PAL.cream2); }
+  const bw = (w - 20) / 2, by = y + h - 26;
+  if (i > 0) button(c, x + 6, by, bw, 20, L(['Back', 'Tillbaka']), () => { G.guideStep = i - 1; }, { kind: 'cream', noDeco: true });
+  else button(c, x + 6, by, bw, 20, L(['Skip', 'Hoppa över']), done, { kind: 'cream', noDeco: true });
+  button(c, x + w - bw - 6, by, bw, 20, i < n - 1 ? L(['Next', 'Nästa']) : L(['Done', 'Klar']), () => { if (i < n - 1) G.guideStep = i + 1; else done(); }, { kind: 'red', noDeco: true });
 };
 
 // ---------- fler spel ----------
 const moreIcons = {};
-// ikonen: Apples (mzstatic) när listan kom från appar.8bitcat.io, annars spelets egen img/more/<id>.jpg
 function moreIcon(g) {
   const k = g.ikon || g.id;
   if (!(k in moreIcons)) {
@@ -571,15 +682,14 @@ function moreIcon(g) {
   return moreIcons[k];
 }
 // «Fler spel från 8bitcat»: listan från appar.8bitcat.io via flerspel8 (sparad 12 h); utan nät MORE i data.js
-const BUNDLE = 'io.eightbitcat.kitebelltower';
 const reservMore = () => MORE.filter((g) => g.id !== APP_STORE_ID && (!g.bara || g.bara === LANG))
-  .map((g) => ({ id: g.id, bundle: '', namn: g[LANG] || g.en || g.sv, ikon: '', url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=kitebell-flerspel&mt=8` }));
+  .map((g) => ({ id: g.id, bundle: '', namn: g[LANG] || g.en || g.sv, ikon: '', url: `https://apps.apple.com/app/id${g.id}?pt=129555837&ct=jarling-flerspel&mt=8` }));
 const fler = { list: null, lang: null, busy: false };
 function flerLista() {
   if ((!fler.list || fler.lang !== LANG) && !fler.busy) {
     fler.busy = true; fler.lang = LANG;
     const reserv = reservMore();
-    const p = window.flerspel8?.hamta ? window.flerspel8.hamta({ app: 'kitebelltower', bundle: BUNDLE, reserv }) : Promise.resolve(reserv);
+    const p = window.flerspel8?.hamta ? window.flerspel8.hamta({ app: 'jarling', bundle: BUNDLE, reserv }) : Promise.resolve(reserv);
     p.then((l) => { fler.list = (l || []).filter((g) => g && g.id !== APP_STORE_ID && g.bundle !== BUNDLE); }, () => { fler.list = reserv; })
       .finally(() => { fler.busy = false; if (!fler.list?.length) fler.list = reserv; });
   }
@@ -596,7 +706,7 @@ M.more = (c) => {
     panel(c, r.x, yy, r.w - 4, rowH - 4, 'cream', false);
     const im = moreIcon(g);
     rect(c, r.x + 3, yy + 2, 30, 30, PAL.ink0);
-    if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); }
+    if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); } else icon(c, 'more', r.x + 10, yy + 9);
     para(c, g.namn, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
     icon(c, 'play', r.x + r.w - 24, yy + 9);
     hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(g.url || `https://apps.apple.com/app/id${g.id}`); });
@@ -604,12 +714,12 @@ M.more = (c) => {
   endScroll(c);
 };
 
-// spelets egen ruta före Apples fråga om notiser (efter första ringda klockan)
+// spelets egen ruta före Apples fråga om notiser (efter första matningen)
 M.notis = (c) => {
-  const r = modal(c, 220, 192, L(['The tower is waking up', 'Tornet vaknar']), null);
-  spr(c, 'pim', r.x + 4, r.y + 8, { f: Math.floor(G.t * 2) % 2 });
-  para(c, L(["You rang your first bell! Today's tower gets a new course every day, and friends can beat your height. Shall I tell you when?", 'Du ringde din första klocka! Dagens torn får en ny bana varje dag, och kompisar kan slå din höjd. Ska jag säga till när?']), r.x + 24, r.y + 2, r.w - 26, { color: PAL.ink1 });
-  para(c, L(['At most one reminder a day. Turn it off in the settings.', 'Högst en påminnelse om dagen. Stäng av i inställningarna.']), r.x + 2, r.y + 84, r.w - 4, { color: PAL.ink3, align: 'c' });
+  const J = jar(), r = modal(c, 220, 196, L(['Sleeps and wakes in real time', 'Sover och vaknar i riktig tid']), null);
+  creature(c, J.form, r.x + 18, r.y + 44, { t: G.t, pose: 'glad' });
+  para(c, L(['{0} wakes up every morning with a new wish, and friends can leave presents. Shall I tell you when?', '{0} vaknar varje morgon med ett nytt önskemål, och vänner kan lämna presenter. Ska jag säga till när?'], J.namn), r.x + 38, r.y + 2, r.w - 40, { color: PAL.ink1 });
+  para(c, L(['At most two reminders a day. Turn them off in the settings.', 'Högst två påminnelser om dagen. Stäng av i inställningarna.']), r.x + 2, r.y + 88, r.w - 4, { color: PAL.ink3, align: 'c' });
   button(c, r.x, r.y + r.h - 52, r.w, 24, L(['Yes, remind me', 'Ja, påminn mig']), () => { G.close(); askOnce(); }, { kind: 'red', icon: 'bell' });
   button(c, r.x + 30, r.y + r.h - 22, r.w - 60, 20, L(['Not now', 'Inte nu']), () => { declineAsk(); G.close(); }, { kind: 'cream' });
 };
