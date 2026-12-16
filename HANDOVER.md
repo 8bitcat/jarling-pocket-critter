@@ -38,7 +38,7 @@
    - Jobbet blir klart eller fel av sig självt, och tornet väcker sessionen.
 
 ## Nästa steg när du väcks
-- **Apple godkänner 1.0** (den släpps av sig själv): släpp självuppdateringen 1.0.1 DIREKT (superprio, Carl 15 dec). Den ska innehålla ljudfixen för iPhone (b533c89, 1.0.0 spelar bara syntljud på telefonen), guiden enligt 1c
+- **1.0.1 (ljudfix + guide 1c) är SLÄPPT som självuppdatering 16 dec (063fe31).** När Apple godkänner 1.0 är nästa släpp 1.0.2 med AI-ljuden. Den gamla planen nedan gäller för 1.0.2: 
   och de nya ljuden, om ljudjobbet är klart.
   1. Ljuden: lägg de valda filerna från `jl_valj.py` i spelets `audio/` och uppdatera `audio/KALLOR.md`.
      Är ljudjobbet inte klart, släpp 1.0.1 med bara guiden och ljuden i 1.0.2.

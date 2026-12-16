@@ -20,5 +20,7 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '--', 'js/config.js', 'version.json', 'app-paket');   // bara släppets egna filer: andra sessioner kan ha ändringar i arbetskopian
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
-git('push', '-q'); git('push', '-q', 'origin', `v${V}`);
+// 8bitcat-repot: pusha med 8bitcat-kontots token via tools/push.sh (vanlig git push nekas för carlpalsson, 403)
+const push = (...a) => execFileSync('bash', [path.join(ROOT, 'tools', 'push.sh'), ...a], { cwd: ROOT, stdio: 'inherit' });
+push('origin', 'master'); push('origin', `v${V}`);
 console.log(`✓ ${V} släppt: webben om ~1 min, appen vid nästa start (+ en omstart)`);
