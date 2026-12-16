@@ -38,13 +38,13 @@
    - Jobbet blir klart eller fel av sig självt, och tornet väcker sessionen.
 
 ## Nästa steg när du väcks
-- **Apple godkänner 1.0** (den släpps av sig själv): släpp självuppdateringen 1.0.1. Den ska innehålla guiden enligt 1c
+- **Apple godkänner 1.0** (den släpps av sig själv): släpp självuppdateringen 1.0.1 DIREKT (superprio, Carl 15 dec). Den ska innehålla ljudfixen för iPhone (b533c89, 1.0.0 spelar bara syntljud på telefonen), guiden enligt 1c
   och de nya ljuden, om ljudjobbet är klart.
   1. Ljuden: lägg de valda filerna från `jl_valj.py` i spelets `audio/` och uppdatera `audio/KALLOR.md`.
      Är ljudjobbet inte klart, släpp 1.0.1 med bara guiden och ljuden i 1.0.2.
-  2. Provkör `node tools/rok.mjs sv`, `node tools/guideprov.mjs sv`, `node tools/utan-nat.mjs` och `node tools/kopprov.mjs`.
+  2. Provkör `node tools/ljudprov.mjs` (status 0 som på iPhone), `node tools/rok.mjs sv`, `node tools/guideprov.mjs sv`, `node tools/utan-nat.mjs` och `node tools/kopprov.mjs`.
   3. Släpp: `node tools/slapp.mjs 1.0.1 "Ny guide och nya ljud"`. Det gör commit, tagg och push till Pages.
-  4. Säg till appstore-oversikt-4e och skriv in släppet i BESLUT.md.
+  4. Säg till appstore-oversikt-4e, skriv in släppet i BESLUT.md, lyssna på musik och effekter på telefonen och skicka klart-notisen (typ fix, ljudet).
 - **Apple avslår:** läs mejlet eller ASC, rätta, lägg till en rad i D:/GamesProjects/APPLE-FEL.md, bygg om via byggkön
   (`ios-linux/bygg.sh jarling 1.0.0` med nytt byggnummer), kör `asc-app.mjs bygge` och sedan `skicka`.
 - **Ljudjobbet slutar med fel:** läs `ut-jl-kedja.log` och starta om fristående på samma sätt (se ovan).
