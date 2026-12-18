@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (tr)
+# Jarling: Virtual Pet Care – App Store texts (tr)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Sanal Evcil Hayvan
 ```
 
 **Subtitle**
 ```
-Kavanozda sevimli bir dost
+Yumurtadan çıkar ve büyüt
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Jarling’in asla ölmez ya da kaçmaz ve 24 formun hepsine ödeme yapmadan ula�
 
 **Keywords**
 ```
-sanal evcil hayvan,yaratık,yumurta,sevimli,bakım,büyütmek,evrim,form,piksel,ateş böceği,günlük
+yaratık,sevimli,bakım,evrim,form,piksel,ateş böceği,günlük,kavanoz,topla,şapka,baloncuk,kış
+```
+
+**What's New**
+```
+Yeni ad: Jarling: Sanal Evcil Hayvan.
+- Yumurtanın çatlayıp Jarling’inin çıkışını izle
+- Daha net bir üst çubuk: dönüşüme kalan gün, seri ve parıltı
+- Altı şapka ve fiyonklu bir gardırop
+- Parıltı veren 12 hedef
+- Baloncuklar: ikinci bir oyun
+- Daha büyük mobilyalar ve daha canlı animasyonlar
+- Kış haftası 19 Ara–6 Oca: kar, Noel şapkası ve Kar küresi kavanozu
 ```

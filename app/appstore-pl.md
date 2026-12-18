@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (pl)
+# Jarling: Virtual Pet Care – App Store texts (pl)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Wirtualny zwierzak
 ```
 
 **Subtitle**
 ```
-Przytulny pupil w słoiku
+Wykluj i wychowaj stworka
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Zakupy opcjonalne: Słoik blasku, Drugie jajo, Latarnia form i Słoik startowy.
 
 **Keywords**
 ```
-wirtualny zwierzak,stworek,wykluć,jajo,słodki,opieka,hodować,ewolucja,formy,piksel,świetlik
+jajo,słodki,opieka,ewolucja,formy,piksel,świetlik,codzienny,słoik,czapki,bańki,zima,tamagotchi
+```
+
+**What's New**
+```
+Nowa nazwa: Jarling: Wirtualny zwierzak.
+- Zobacz, jak jajo pęka i wyskakuje twój Jarling
+- Wyraźniejszy pasek u góry: dni do przemiany, seria i blask
+- Garderoba z sześcioma czapkami i kokardkami
+- 12 celów, które dają blask
+- Bańki: druga zabawa
+- Większe meble i więcej animacji
+- Zimowy tydzień 19 gru–6 sty: śnieg, czapka Mikołaja i słoik Śnieżna kula
 ```

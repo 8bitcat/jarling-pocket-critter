@@ -1,16 +1,16 @@
-# Jarling: Pocket Critter – den svenska App Store-sidan (sv)
+# Jarling: Virtual Pet Care – den svenska App Store-sidan (sv)
 
 Läses av `node app/tools/asc-app.mjs` (kodblocken under varje fet rubrik). Den engelska sidan är `app/appstore-en.md`
 (huvudspråket, och där står också granskningsanteckningarna). Skriven 2026-12-15 av ASC-agenten.
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtuellt husdjur
 ```
 
 **Subtitle**
 ```
-Mysigt husdjur i en glasburk
+Kläck & sköt en gullig varelse
 ```
 
 **Promotional Text**
@@ -48,7 +48,19 @@ Frivilliga köp: Glimmerburk, Andra ägget, Formlyktan och Startburken.
 
 **Keywords**
 ```
-virtuellt djur,varelse,kläcka,ägg,gullig,sköta,växa,former,pixel,eldflugor,avslappnande,daglig,samla
+ägg,växa,former,pixel,eldflugor,mysig,burk,daglig,samla,djur,söt,hattar,bubblor,vinter,husdjursspel
+```
+
+**What's New**
+```
+Nytt namn: Jarling: Virtuellt husdjur.
+- Se ägget spricka och din Jarling hoppa fram
+- En tydligare rad överst: dagar kvar till förvandlingen, sviten och glimret
+- En garderob med sex hattar och rosetter
+- 12 mål som ger glimmer
+- Bubblor: en andra lek
+- Större möbler och mer liv i burken
+- Vinterveckan 19 dec–6 jan: snö, julmössa och burken Snöglas
 ```
 
 **Support URL**

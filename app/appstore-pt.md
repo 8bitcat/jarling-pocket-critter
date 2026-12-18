@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (pt)
+# Jarling: Virtual Pet Care – App Store texts (pt)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Bichinho virtual
 ```
 
 **Subtitle**
 ```
-Bichinho fofo num pote
+Choque e evolua uma criatura
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Compras opcionais: o Pote de brilhos, o Segundo ovo, a Lanterna das formas e o P
 
 **Keywords**
 ```
-bichinho virtual,pet virtual,criatura,chocar,ovo,fofo,cuidar,criar,evoluir,formas,pixel,vaga-lume
+pet virtual,ovo,fofo,cuidar,formas,pixel,vaga-lume,diário,pote,colecionar,chapéus,bolhas,inverno
+```
+
+**What's New**
+```
+Novo nome: Jarling: Bichinho virtual.
+- Veja o ovo rachar e seu Jarling pular para fora
+- Uma barra superior mais clara: dias até a transformação, sequência e brilhos
+- Um guarda-roupa com seis chapéus e laços
+- 12 metas que dão brilhos
+- Bolhas: um segundo jogo
+- Móveis maiores e mais animações
+- Semana de inverno de 19 dez a 6 jan: neve, gorro de Natal e o pote Globo de neve
 ```

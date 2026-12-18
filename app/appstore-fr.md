@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (fr)
+# Jarling: Virtual Pet Care – App Store texts (fr)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling : Animal virtuel
 ```
 
 **Subtitle**
 ```
-Un petit compagnon en bocal
+Fais éclore une créature
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Achats facultatifs : le Bocal d’éclats, le Deuxième œuf, la Lanterne des fo
 
 **Keywords**
 ```
-animal virtuel,créature,éclore,œuf,mignon,soigner,élever,évoluer,formes,pixel,luciole,quotidien
+œuf,mignon,soigner,élever,évoluer,formes,pixel,luciole,quotidien,bocal,doux,chapeaux,bulles,hiver
+```
+
+**What's New**
+```
+Nouveau nom : Jarling : Animal virtuel.
+- Regarde l’œuf se fendre et ton Jarling en sortir
+- Une barre du haut plus claire : jours avant la transformation, série et éclats
+- Une garde-robe avec six chapeaux et nœuds
+- 12 objectifs qui donnent des éclats
+- Bulles : un deuxième jeu
+- Des meubles plus grands et plus d’animations
+- Semaine d’hiver du 19 déc. au 6 janv. : neige, bonnet de Noël et bocal Boule à neige
 ```

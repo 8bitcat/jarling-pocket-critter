@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (nl)
+# Jarling: Virtual Pet Care – App Store texts (nl)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtueel huisdier
 ```
 
 **Subtitle**
 ```
-Knus huisdiertje in een pot
+Broed een schattig wezen uit
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Optionele aankopen: de Glinsterpot, het Tweede ei, de Vormlantaarn en de Startpo
 
 **Keywords**
 ```
-virtueel huisdier,wezen,uitbroeden,ei,schattig,verzorgen,opvoeden,evolueren,vormen,pixel,vuurvlieg
+ei,verzorgen,evolueren,vormen,pixel,vuurvlieg,dagelijks,pot,knus,verzamelen,hoeden,bellen,winter
+```
+
+**What's New**
+```
+Nieuwe naam: Jarling: Virtueel huisdier.
+- Zie het ei openbreken en je Jarling eruit springen
+- Een duidelijkere balk bovenaan: dagen tot de verandering, reeks en glinster
+- Een kledingkast met zes hoeden en strikken
+- 12 doelen die glinster geven
+- Bellen: een tweede spel
+- Grotere meubels en meer animaties
+- Winterweek 19 dec–6 jan: sneeuw, een kerstmuts en de pot Sneeuwbol
 ```

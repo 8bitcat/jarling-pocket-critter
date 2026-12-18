@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (cs)
+# Jarling: Virtual Pet Care – App Store texts (cs)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtuální mazlíček
 ```
 
 **Subtitle**
 ```
-Útulný mazlíček ve sklenici
+Vylíhni a vychovej tvorečka
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Volitelné nákupy: Sklenice třpytu, Druhé vejce, Lucerna podob a Startovní s
 
 **Keywords**
 ```
-virtuální mazlíček,stvoření,vylíhnout,vejce,roztomilý,péče,vychovat,podoby,pixel,světluška,denní
+vejce,roztomilý,péče,podoby,pixel,světluška,denní,sklenice,sbírat,čepice,bubliny,zima,zvířátko
+```
+
+**What's New**
+```
+Nový název: Jarling: Virtuální mazlíček.
+- Podívej se, jak praskne vejce a vyskočí tvůj Jarling
+- Přehlednější horní lišta: dny do proměny, série a třpyt
+- Šatník se šesti čepicemi a mašlemi
+- 12 cílů, které dávají třpyt
+- Bubliny: druhá hra
+- Větší nábytek a víc života ve sklenici
+- Zimní týden 19. 12.–6. 1.: sníh, vánoční čepice a sklenice Sněžítko
 ```

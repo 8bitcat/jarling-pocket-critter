@@ -1,4 +1,4 @@
-# Jarling: Pocket Critter – the English App Store page (en-US, primary language)
+# Jarling: Virtual Pet Care – the English App Store page (en-US, primary language)
 
 Read by `node app/tools/asc-app.mjs` (the code blocks under each bold heading). The Swedish page is `app/appstore.md`,
 the other 13 languages are `app/appstore-<id>.md`. Written 2026-12-15 from KONCEPT.md by the ASC agent; the game session
@@ -6,12 +6,12 @@ corrects button names if they change and runs `node app/tools/asc-app.mjs versio
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtual Pet Care
 ```
 
 **Subtitle**
 ```
-Cozy pet in a glass jar
+Hatch & evolve a cute creature
 ```
 
 **Promotional Text**
@@ -49,7 +49,19 @@ Optional purchases: the Glimmer Jar, the Second Egg, the Form Lantern and the St
 
 **Keywords**
 ```
-virtual pet,creature,hatch,egg,cute,care,raise,evolve,forms,pixel,firefly,relaxing,daily,collect
+egg,raise,forms,pixel,firefly,cozy,jar,critter,daily,collect,kawaii,hats,dress up,bubbles,winter
+```
+
+**What's New**
+```
+New name: Jarling: Virtual Pet Care.
+- Watch the egg crack and your Jarling hop out
+- A clearer top bar: days until it transforms, your streak and glimmer
+- A wardrobe with six hats and bows
+- 12 goals that give glimmer
+- Bubbles: a second game to play
+- Bigger furniture and livelier animations
+- Winter week 19 Dec–6 Jan: snow, a Santa hat and the Snow globe jar
 ```
 
 **Support URL**

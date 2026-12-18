@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (id)
+# Jarling: Virtual Pet Care – App Store texts (id)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Peliharaan Virtual
 ```
 
 **Subtitle**
 ```
-Hewan peliharaan dalam toples
+Tetaskan & rawat makhluk lucu
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Pembelian opsional: Toples Kilau, Telur Kedua, Lentera Wujud, dan Toples Pemula.
 
 **Keywords**
 ```
-peliharaan virtual,makhluk,menetas,telur,lucu,merawat,berevolusi,wujud,piksel,kunang-kunang,harian
+telur,berevolusi,wujud,piksel,kunang-kunang,harian,toples,koleksi,topi,gelembung,musim dingin,imut
+```
+
+**What's New**
+```
+Nama baru: Jarling: Peliharaan Virtual.
+- Lihat telur retak dan Jarling-mu melompat keluar
+- Bilah atas yang lebih jelas: hari sampai berubah, rentetan, dan kilau
+- Lemari dengan enam topi dan pita
+- 12 target yang memberi kilau
+- Gelembung: permainan kedua
+- Perabot lebih besar dan animasi lebih hidup
+- Minggu musim dingin 19 Des–6 Jan: salju, topi Natal, dan toples Bola salju
 ```

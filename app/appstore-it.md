@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (it)
+# Jarling: Virtual Pet Care – App Store texts (it)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Animale virtuale
 ```
 
 **Subtitle**
 ```
-Un cucciolo in un barattolo
+Fai schiudere una creatura
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Acquisti facoltativi: il Barattolo di luccichii, il Secondo uovo, la Lanterna de
 
 **Keywords**
 ```
-animale virtuale,creatura,schiudere,uovo,carino,curare,crescere,evolvere,forme,pixel,lucciola
+uovo,carino,curare,evolvere,forme,pixel,lucciola,giornaliero,barattolo,cappelli,bolle,inverno
+```
+
+**What's New**
+```
+Nuovo nome: Jarling: Animale virtuale.
+- Guarda l'uovo rompersi e il tuo Jarling saltare fuori
+- Una barra in alto più chiara: giorni alla trasformazione, serie e luccichii
+- Un guardaroba con sei cappelli e fiocchi
+- 12 obiettivi che danno luccichii
+- Bolle: un secondo gioco
+- Mobili più grandi e più animazioni
+- Settimana d'inverno 19 dic–6 gen: neve, berretto di Natale e il barattolo Palla di neve
 ```

@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (de)
+# Jarling: Virtual Pet Care – App Store texts (de)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtuelles Haustier
 ```
 
 **Subtitle**
 ```
-Gemütliches Haustier im Glas
+Brüte ein süßes Wesen aus
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Optionale Käufe: das Glimmerglas, das Zweite Ei, die Formlaterne und das Startg
 
 **Keywords**
 ```
-virtuelles haustier,wesen,ausbrüten,ei,süß,pflegen,großziehen,formen,pixel,glühwürmchen,täglich
+ei,pflegen,großziehen,formen,pixel,glühwürmchen,täglich,gemütlich,glas,sammeln,hüte,blasen,winter
+```
+
+**What's New**
+```
+Neuer Name: Jarling: Virtuelles Haustier.
+- Sieh zu, wie das Ei aufbricht und dein Jarling herausspringt
+- Eine klarere Leiste oben: Tage bis zur Verwandlung, Serie und Glimmer
+- Ein Kleiderschrank mit sechs Hüten und Schleifen
+- 12 Ziele, die Glimmer geben
+- Blasen: ein zweites Spiel
+- Größere Möbel und lebendigere Animationen
+- Winterwoche 19. Dez.–6. Jan.: Schnee, Weihnachtsmütze und das Glas Schneekugel
 ```

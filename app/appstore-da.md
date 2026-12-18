@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (da)
+# Jarling: Virtual Pet Care – App Store texts (da)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtuelt kæledyr
 ```
 
 **Subtitle**
 ```
-Hyggeligt kæledyr i en krukke
+Klæk og pas et sødt væsen
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Valgfrie køb: Glimmerkrukke, Det andet æg, Formlygten og Startkrukken.
 
 **Keywords**
 ```
-virtuelt kæledyr,væsen,klække,æg,sød,passe,vokse,former,pixel,ildflue,daglig,samle,rolig
+æg,vokse,former,pixel,ildflue,daglig,samle,rolig,krukke,hyggelig,hatte,bobler,vinter,dyr
+```
+
+**What's New**
+```
+Nyt navn: Jarling: Virtuelt kæledyr.
+- Se ægget revne og din Jarling hoppe ud
+- En tydeligere linje øverst: dage til forvandlingen, stime og glimmer
+- En garderobe med seks hatte og sløjfer
+- 12 mål, der giver glimmer
+- Bobler: en leg mere
+- Større møbler og mere liv i krukken
+- Vinterugen 19. dec.–6. jan.: sne, nissehue og krukken Snekugle
 ```

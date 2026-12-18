@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (es)
+# Jarling: Virtual Pet Care – App Store texts (es)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Mascota virtual
 ```
 
 **Subtitle**
 ```
-Mascota acogedora en un tarro
+Cría y evoluciona tu criatura
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Compras opcionales: el Tarro de destellos, el Segundo huevo, el Farol de formas 
 
 **Keywords**
 ```
-mascota virtual,criatura,eclosionar,huevo,tierno,cuidar,criar,evolucionar,formas,pixel,luciérnaga
+huevo,eclosionar,tierno,cuidar,formas,pixel,luciérnaga,diario,tarro,sombreros,burbujas,invierno
+```
+
+**What's New**
+```
+Nuevo nombre: Jarling: Mascota virtual.
+- Mira cómo se rompe el huevo y sale tu Jarling
+- Una barra superior más clara: días hasta la transformación, racha y destellos
+- Un armario con seis sombreros y lazos
+- 12 metas que dan destellos
+- Burbujas: un segundo juego
+- Muebles más grandes y más animaciones
+- Semana de invierno del 19 dic. al 6 ene.: nieve, gorro navideño y el tarro Bola de nieve
 ```

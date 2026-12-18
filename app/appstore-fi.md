@@ -1,13 +1,13 @@
-# Jarling: Pocket Critter – App Store texts (fi)
+# Jarling: Virtual Pet Care – App Store texts (fi)
 
 **Name**
 ```
-Jarling: Pocket Critter
+Jarling: Virtuaalilemmikki
 ```
 
 **Subtitle**
 ```
-Suloinen lemmikki lasipurkissa
+Kuoriuta ja kasvata otus
 ```
 
 **Promotional Text**
@@ -45,5 +45,17 @@ Valinnaiset ostot: Kimallepurkki, Toinen muna, Muotolyhty ja Aloituspurkki.
 
 **Keywords**
 ```
-virtuaalilemmikki,otus,kuoriutua,muna,söpö,hoitaa,kasvattaa,muodot,pikseli,tulikärpänen,päivittäin
+muna,söpö,hoitaa,muodot,pikseli,tulikärpänen,päivittäin,purkki,kerätä,hatut,kuplat,talvi,eläin
+```
+
+**What's New**
+```
+Uusi nimi: Jarling: Virtuaalilemmikki.
+- Katso, kun muna halkeaa ja Jarling hyppää esiin
+- Selkeämpi yläpalkki: päivät muodonmuutokseen, putki ja kimallus
+- Vaatekaappi, jossa on kuusi hattua ja rusettia
+- 12 tavoitetta, jotka antavat kimallusta
+- Kuplat: toinen leikki
+- Isommat huonekalut ja eloisampi purkki
+- Talviviikko 19.12.–6.1.: lunta, tonttulakki ja Lumipallo-purkki
 ```
