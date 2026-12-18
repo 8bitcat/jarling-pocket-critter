@@ -1,4 +1,6 @@
-# Blockerat: inskicket av Jarling 1.1 (18 dec 2026)
+# Blockerat: inskicket av Jarling 1.1 (18 dec 2026) – LÖST samma kväll
+
+**Löst 18 dec:** motorn är omskriven (`46bdfeb`) och likhetskollen ger 19 % mot Kitebell Tower och ≤ 14 % mot de andra 72 spelen. Bygge 3 och inskick följer (se BESLUT.md).
 
 ## Vad jag försökte
 - Version 1.1 är klar i App Store Connect: nytt namn, texter och nya bilder på 15 språk. Bygget 1.1.0 (2) är VALID och kopplat. Carl har det i TestFlight.
