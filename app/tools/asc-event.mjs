@@ -2,9 +2,9 @@
 // «Expandera Kitebell Tower»). Händelsen syns på produktsidan och i sökresultaten på engelska och svenska.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
 //   node app/tools/asc-event.mjs lage                                   händelserna och deras läge
-//   node app/tools/asc-event.mjs skapa lyktloftet --start <ISO-tid>     skapa/uppdatera händelsen (start = dagen 1.1 är ute; slut = start + 14 dagar)
-//   node app/tools/asc-event.mjs bilder lyktloftet app/store/event/lyktloftet   kort.jpg (1920×1080) och sida.jpg (1080×1920)
-//   node app/tools/asc-event.mjs skicka lyktloftet                      skicka händelsen till App Review (efter att 1.1 är godkänd)
+//   node app/tools/asc-event.mjs skapa vinterveckan --start <ISO-tid>   skapa/uppdatera händelsen (slut 6 jan 2027, som vinterveckan i spelet)
+//   node app/tools/asc-event.mjs bilder vinterveckan app/store/event/vinterveckan   kort.jpg (1920×1080) och sida.jpg (1080×1920)
+//   node app/tools/asc-event.mjs skicka vinterveckan                    skicka händelsen till App Review (efter att 1.1 är godkänd)
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
@@ -36,20 +36,28 @@ const START = opt('start');
 const plus = (iso, d) => new Date(new Date(iso).getTime() + d * 864e5).toISOString().replace('.000', '');
 // text per språk: [namn ≤30, kort ≤50, lång ≤120] – Apple tillåter inga emojier. Namnet = spelets egen text (t('Fjorden öppnar')).
 export const EVENTS = {
-  lyktloftet: {
-    ref: 'Lyktloftet öppnar (1.1)', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
-    publish: START, start: START, slut: START ? plus(START, 14) : null,
+  vinterveckan: {
+    ref: 'Vinterveckan (1.1)', lank: 'jarling://vinterveckan', badge: 'SPECIAL_EVENT', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: START, start: START, slut: '2027-01-06T22:59:00Z',
     text: {
-      sv: ['Lyktloftet öppnar', 'Ny värld: tio lyktor att hitta i mörkret', 'Klättra genom Lyktloftet, undvik fladdermössen och hitta alla tio lyktor för Lyktdraken och en liten mal.'],
-      en: ['The Lantern Loft Opens', 'A new world: ten lanterns to find in the dark', 'Climb the Lantern Loft, dodge the bats and find all ten lanterns to earn the Lantern kite and a little moth.'],
+      en: ['Winter Week', 'Snow in the jar, a Santa hat and a gift', 'Until 6 Jan: snow falls outside the jar, your Jarling wears a Santa hat and the daily gift brings the Snow globe jar.'],
+      sv: ['Vinterveckan', 'Snö i burken, julmössa och en gåva', 'Till 6 jan: snön faller utanför burken, din Jarling bär julmössa och dagens gåva ger burktemat Snöglas.'],
+      de: ['Winterwoche', 'Schnee im Glas, Mütze und ein Geschenk', 'Bis 6. Jan.: Schnee fällt vor dem Glas, dein Jarling trägt eine Weihnachtsmütze und es gibt das Glas Schneekugel.'],
+      fr: ['Semaine d’hiver', 'Neige, bonnet de Noël et un cadeau', 'Jusqu’au 6 janv. : la neige tombe, ton Jarling porte un bonnet de Noël et le cadeau offre le bocal Boule à neige.'],
+      es: ['Semana de invierno', 'Nieve, gorro navideño y un regalo', 'Hasta el 6 ene.: nieva fuera del tarro, tu Jarling lleva gorro navideño y el regalo trae el tarro Bola de nieve.'],
+      it: ['Settimana d’inverno', 'Neve, berretto di Natale e un regalo', 'Fino al 6 gen: nevica fuori dal barattolo, il tuo Jarling porta il berretto e il regalo dà il barattolo Palla di neve.'],
+      pt: ['Semana de inverno', 'Neve, gorro de Natal e um presente', 'Até 6 jan: neva fora do pote, seu Jarling usa gorro de Natal e o presente diário traz o pote Globo de neve.'],
+      nl: ['Winterweek', 'Sneeuw, een kerstmuts en een cadeau', 'Tot 6 jan: sneeuw valt buiten de pot, je Jarling draagt een kerstmuts en het dagcadeau geeft de pot Sneeuwbol.'],
+      nb: ['Vinteruka', 'Snø i krukka, nisselue og en gave', 'Til 6. jan.: snøen faller utenfor krukka, din Jarling har nisselue og dagens gave gir krukka Snøkule.'],
+      da: ['Vinterugen', 'Sne i krukken, nissehue og en gave', 'Til 6. jan.: sneen falder uden for krukken, din Jarling har nissehue og dagens gave giver krukken Snekugle.'],
+      fi: ['Talviviikko', 'Lunta, tonttulakki ja lahja', '6.1. asti: lunta sataa purkin ulkopuolella, Jarlingilla on tonttulakki ja päivän lahja tuo Lumipallo-purkin.'],
+      pl: ['Zimowy tydzień', 'Śnieg, czapka Mikołaja i prezent', 'Do 6 sty: za słoikiem pada śnieg, twój Jarling nosi czapkę Mikołaja, a prezent daje słoik Śnieżna kula.'],
+      tr: ['Kış Haftası', 'Kar, Noel şapkası ve bir hediye', '6 Ocak’a kadar: kavanozun dışında kar yağar, Jarling’in Noel şapkası takar ve hediye Kar küresi kavanozunu verir.'],
+      id: ['Minggu Musim Dingin', 'Salju, topi Natal, dan hadiah', 'Sampai 6 Jan: salju turun di luar toples, Jarling-mu memakai topi Natal dan hadiah harian memberi toples Bola salju.'],
+      cs: ['Zimní týden', 'Sníh, vánoční čepice a dárek', 'Do 6. 1.: za sklenicí padá sníh, tvůj Jarling nosí vánoční čepici a denní dárek přinese sklenici Sněžítko.'],
     },
   },
 };
-// de 13 övriga språken ur app/store/sprak/<id>.json (event: [namn, kort, lång])
-for (const id of Object.keys(LOC).filter((l) => l !== 'sv' && l !== 'en')) {
-  const f = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', 'store', 'sprak', id + '.json');
-  if (fs.existsSync(f)) { const S = JSON.parse(fs.readFileSync(f, 'utf8')); if (S.event) EVENTS.lyktloftet.text[id] = S.event; }
-}
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [a, b, c]] of Object.entries(E.text)) {
   if ([...a].length > 30 || [...b].length > 50 || [...c].length > 120) throw new Error(`${id} ${l}: för lång text (${[...a].length}/${[...b].length}/${[...c].length})`);
 }
@@ -90,7 +98,7 @@ if (cmd === 'skapa') {
   if (!START) throw new Error('ange --start <ISO-tid>, t.ex. --start 2027-01-12T08:00:00Z (dagen 1.1 är ute)');
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
     let ev = har.find((x) => x.attributes.referenceName === E.ref);
-    const attrs = { referenceName: E.ref, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
+    const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
       if (ev) { await call('PATCH', `/v1/appEvents/${ev.id}`, { data: { type: 'appEvents', id: ev.id, attributes: attrs } }); return `uppdaterad ${ev.id}`; }
@@ -139,7 +147,9 @@ if (cmd === 'skicka') {
   const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → App Review`, async () => {
-    const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+    // ett öppet inskick återanvänds (tomma inskick går inte att avbryta, och Apple tillåter bara ett öppet åt gången)
+    const oppet = (await get(`/v1/reviewSubmissions?filter[app]=${APP}&filter[state]=READY_FOR_REVIEW&limit=5`)).data[0];
+    const sub = oppet ? { data: oppet } : await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;
