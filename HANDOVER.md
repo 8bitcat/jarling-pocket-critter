@@ -1,15 +1,14 @@
 # Jarling – överlämning (18 dec 2026, kväll)
 
 ## Läge nu
-- **Ute:** 1.0 (bygge 1) i App Store och självuppdateringen **1.0.2** med 19 av apprapportens 22 förslag: kläckningen, menyraden, hattar, mål, bubbelleken och vinterveckan.
-- **1.1 i App Store Connect** (PREPARE_FOR_SUBMISSION):
-  - Nytt namn «Jarling: Virtual Pet Care» på 15 språk.
-  - Nya sökord, What's New och nya bilder (7 × 15 språk × 2 storlekar).
-  - Bygget 1.1.0 (2) är VALID och kopplat. Carl har det i TestFlight (INSTALLED).
-- **1.1 är INTE inskickad.** Likhetskollen ger 34 % mot Kitebell Tower (gränsen är 30 %). Planen står i **BLOCKERAT.md**: skriv om gfx.js, ui.js, sound.js och i18n.js, gör om proven och likhetskollen, sedan bygge 3 och inskick.
-- **Händelsen Winter Week** (ASC 6849226228) väntar på granskning i inskick `7b89807d-…`. Den är skickad för sig och gäller 19 dec–6 jan.
-- Ett tomt inskick `4ab67744-…` (READY_FOR_REVIEW) går inte att avbryta. Använd det när 1.1 skickas in.
-- Apprapporten: 21/22 förslag klara (framsteg.mjs). p1, p2 och p4 är klara i ASC. Namnbytet når spelarna först när 1.1 är ute.
+- **Ute:** 1.0 (bygge 1) i App Store och självuppdateringen 1.0.2 med 19 av apprapportens 22 förslag.
+- **1.1 ligger hos App Review** (WAITING_FOR_REVIEW, AFTER_APPROVAL) med bygge 1.1.0 (3), i inskicket `4ab67744-a5cd-452e-9202-963f8e92b0d0`, inskickat 18 dec 18:09. Den har:
+  - nytt namn «Jarling: Virtual Pet Care» på 15 språk
+  - nya sökord, What's New och 210 nya bilder
+  - Jarlings egen motor (gfx, ui, sound, i18n omskrivna, `46bdfeb`). Likhetskollen ger högst 19 % mot alla 73 spel.
+- **Händelsen Winter Week** (ASC 6849226228) granskas i inskicket `7b89807d-…` och gäller 19 dec–6 jan.
+- TestFlight: bygge 3 står som IN_BETA_TESTING och Carl som INSTALLED.
+- Nästa: när 1.1 är godkänd går den ut själv. Säg till Carl och kolla att namnet syns i App Store.
 
 ## Verktyg som tillkommit 18 dec
 - `node tools/storebilder.mjs [språk] [iphone69|iphone65]` gör App Store-bilderna med rubrik och stor Jarling. Ladda upp med `node app/tools/asc-app.mjs bilder --om`.
