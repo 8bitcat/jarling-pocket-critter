@@ -4,7 +4,7 @@ import { L } from './i18n.js';
 import { APP_STORE_ID } from './config.js';
 
 export const APP_LINK = `https://apps.apple.com/app/id${APP_STORE_ID}`;
-const dela = (text) => window.flerspel8?.dela({ id: APP_STORE_ID, text, titel: 'Jarling: Pocket Critter' });
+const dela = (text) => window.flerspel8?.dela({ id: APP_STORE_ID, text, titel: 'Jarling: Virtual Pet Care' });
 // en ny form att visa upp: «Min Jarling Lumi blev en Månhare!»
 export async function shareForm(namn, formName, n) {
   const msg = L(['My Jarling {0} just became a {1}! {2} of 24 forms found. Can you find them all?', 'Min Jarling {0} blev precis en {1}! {2} av 24 former hittade. Hittar du alla?'], namn, formName, n);
