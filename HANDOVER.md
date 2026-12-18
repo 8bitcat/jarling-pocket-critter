@@ -1,92 +1,44 @@
-# Jarling – överlämning (18 dec 2026, kväll)
+# Jarling: Virtual Pet Care – överlämning (18 dec 2026, 18:20)
 
 ## Läge nu
-- **Ute:** 1.0 (bygge 1) i App Store och självuppdateringen 1.0.2 med 19 av apprapportens 22 förslag.
-- **1.1 ligger hos App Review** (WAITING_FOR_REVIEW, AFTER_APPROVAL) med bygge 1.1.0 (3), i inskicket `4ab67744-a5cd-452e-9202-963f8e92b0d0`, inskickat 18 dec 18:09. Den har:
-  - nytt namn «Jarling: Virtual Pet Care» på 15 språk
-  - nya sökord, What's New och 210 nya bilder
-  - Jarlings egen motor (gfx, ui, sound, i18n omskrivna, `46bdfeb`). Likhetskollen ger högst 19 % mot alla 73 spel.
-- **Händelsen Winter Week** (ASC 6849226228) granskas i inskicket `7b89807d-…` och gäller 19 dec–6 jan.
-- TestFlight: bygge 3 står som IN_BETA_TESTING och Carl som INSTALLED.
-- Nästa: när 1.1 är godkänd går den ut själv. Säg till Carl och kolla att namnet syns i App Store.
+- **Ute i App Store:**
+  - 1.0 (bygge 1), med namnet «Jarling: Pocket Critter» tills 1.1 är ute.
+  - Självuppdateringen **1.0.2** med 19 av apprapportens 22 förslag: kläckningen, menyraden, hattar, mål, bubbelleken och vinterveckan 19 dec–6 jan.
+- **1.1 ligger hos App Review:** WAITING_FOR_REVIEW, AFTER_APPROVAL.
+  - Bygge 1.1.0 (3), inskicket `4ab67744-a5cd-452e-9202-963f8e92b0d0`, inskickat 18 dec 18:09.
+  - Läget syns med `node app/tools/asc-app.mjs koll`.
+  - 1.1 innehåller:
+    - Nytt namn och ny undertitel på 15 språk (en: «Jarling: Virtual Pet Care» / «Hatch & evolve a cute creature»), enligt NAMNVAL.
+    - Nya sökord och What's New.
+    - 210 nya App Store-bilder: 7 × 15 språk × 2 storlekar, med rubrik och en stor Jarling.
+    - Jarlings egen motor: gfx.js, ui.js, sound.js och i18n.js är omskrivna (`46bdfeb`).
+- **Händelsen Winter Week** (ASC 6849226228, SPECIAL_EVENT) väntar på granskning i inskicket `7b89807d-83e8-4fa1-b8c7-4623cb7cd9c6`.
+  - Den gäller 19 dec 08:00 UTC till 6 jan 22:59 UTC och öppnar appen via jarling://vinterveckan.
+  - Läget syns med `node app/tools/asc-event.mjs lage`.
+- **TestFlight:** bygge 3 står som IN_BETA_TESTING och Carl som INSTALLED.
+- **Apprapporten:** 22/22 förslag är klara (framsteg.mjs).
 
-## Verktyg som tillkommit 18 dec
-- `node tools/storebilder.mjs [språk] [iphone69|iphone65]` gör App Store-bilderna med rubrik och stor Jarling. Ladda upp med `node app/tools/asc-app.mjs bilder --om`.
-- `node tools/eventbilder.mjs` gör händelsebilderna. `node app/tools/asc-event.mjs skapa|bilder|skicka vinterveckan` sköter händelsen i ASC.
-
----
-
-# Jarling: Pocket Critter – överlämning (15 dec 2026, 09:20)
-
-## Läge nu
-- **1.0.0 bygge 1 ligger hos App Review** (WAITING_FOR_REVIEW), inskickad 15 dec 09:11 med AFTER_APPROVAL.
-  Inskicks-id `14e0c1f9-3691-41c2-a851-3eb0fdf6e567`. Se läget med `node app/tools/asc-app.mjs inskick`.
-- I samma inskick finns 5 köp:
-  - Hela burken (`helaburken`, 249 kr / $19.99, ASC 6847491306)
-  - Startburken (`startpaket`)
-  - Glimmerburken (`glimmerburk`)
-  - Formlyktan (`formlyktan`)
-  - Andra ägget (`andraagget`)
-- **TestFlight:** bygge 1 står som IN_BETA_TESTING i gruppen Intern. Carl stod som INVITED, så inbjudan skickades
-  igen 15 dec, och Carl har fått veta att han ska öppna mejlet.
-- Appen:
-  - Apple ID 6847475800, bundle-id io.eightbitcat.jarling, App ID VKQ6GV6ACC.
-  - Kompisservern: jarling.8bitcat.io (Cloudflare Worker).
-  - GitHub Pages: 8bitcat/jarling-pocket-critter, grenen master (privacy, support och version.json svarar 200).
-- fas = `inskickad` (`python fas.py`). Sessionen appstore-oversikt-4e har fått inskicks-id:t.
-
-## Klart
-- Spelet:
-  - En burk med 24+8 former, mata, leka, städa och sova.
-  - Formbok, möbler och teman, butik med 5 köp, kompisar med besök och presenter.
-  - Guiden, «Fler spel», notiser och 15 språk.
-- Bygget gjordes hemma (job bygg:87) och inskickskoll gav 0 fel och 0 varningar.
-- APPLE-FEL.md och grundreglerna är avbockade.
-- App Store-texter och 7+7 skärmbilder på alla 15 språk. App Privacy, åldersgräns och pris (gratis) är satta. 174 länder, utan Kina.
-- **Inte släppt ännu: guiden enligt grundregel 1c** (commit 5916a4d). Ett tryck på den lysande knappen tar nästa steg,
-  resten av skärmen tonas ned, och «Nästa» finns bara på steg som enbart förklarar. Det står i BESLUT.md.
+## Klart 18 dec (bevis)
+- Rapporten finns på https://kingensdator.taildec823.ts.net/rapport/jarling-pocket-critter/ (BESLUT `92c29e2`).
+- 1.0.2: `d5edb48` och släppet `c54f41a`.
+- App Store-texterna för 1.1: `c886094`.
+- Bilderna och händelsen: `421dc75`.
+  - Verktygen är `tools/storebilder.mjs`, `tools/eventbilder.mjs` och `app/tools/asc-event.mjs` (som nu återanvänder ett öppet inskick).
+- Motorn och likhetskollen: `46bdfeb` och `8aeaea5`.
+  - Likhetskollen mot alla 73 spel i D:\GamesProjects ger högst 19 % (Kitebell Tower), och därefter Dustmote Attic 14 %. Gränsen är 30 %.
+  - Proven går igenom: rok, guideprov, utan-nät, progprov, köpprov, ljudprov (24/24) och i18n-koll (0 fel).
+- Bygge 3: job-000253 och loggen `bygg-1.1.0-b3.log` (git ignorerar den). Inskickskollen gav 0 fel och 0 varningar, och bygget är VALID.
+- En rad per del står i BESLUT.md (avsnittet «18 dec: 1.1»).
 
 ## Väntar
-1. **Apple:** granskningen av 1.0.0 (1). Tornet väcker sessionen när läget ändras.
-2. **Grafikkortet:** AI-ljudjobbet job-000120 (gpu:46) körs fristående sedan 09:14, i node-processen med **PID 113188**.
-   - Det startades med PowerShell Start-Process och har inget fönster.
-   - Kommandot: `jobb.mjs kor job-000120 --utan-heavy --vakta ai-ljud/ut-jl --vakta ai-ljud/ut-jl-kedja.log -- "C:\Program Files\Git\bin\bash.exe" D:/GamesProjects/ai-ljud/jl_fristaende.sh`.
-   - Skriptet kör `jl_kedja.sh` (3 låtar × 2 med ACE-Step, 24 ljud × 3 med Stable Audio) och sedan `jl_valj.py auto`.
-   - Loggarna ligger i D:/GamesProjects/ai-ljud: `ut-jl-jobb.log` (köläget), `ut-jl-kedja.log` och `ut-jl-valj.log`.
-   - Jobbet blir klart eller fel av sig självt, och tornet väcker sessionen.
+- **Apple:** granskningen av 1.1 (bygge 3) och av händelsen Winter Week. Tornet väcker sessionen när läget ändras.
+- Inget ligger i byggkön eller i grafikkortets kö, och inga bakgrundsskal körs.
 
 ## Nästa steg när du väcks
-- **1.0.1 (ljudfix + guide 1c) är SLÄPPT som självuppdatering 16 dec (063fe31).** När Apple godkänner 1.0 är nästa släpp 1.0.2 med AI-ljuden. Den gamla planen nedan gäller för 1.0.2: 
-  och de nya ljuden, om ljudjobbet är klart.
-  1. Ljuden: lägg de valda filerna från `jl_valj.py` i spelets `audio/` och uppdatera `audio/KALLOR.md`.
-     Är ljudjobbet inte klart, släpp 1.0.1 med bara guiden och ljuden i 1.0.2.
-  2. Provkör `node tools/ljudprov.mjs` (status 0 som på iPhone), `node tools/rok.mjs sv`, `node tools/guideprov.mjs sv`, `node tools/utan-nat.mjs` och `node tools/kopprov.mjs`.
-  3. Släpp: `node tools/slapp.mjs 1.0.1 "Ny guide och nya ljud"`. Det gör commit, tagg och push till Pages.
-  4. Säg till appstore-oversikt-4e, skriv in släppet i BESLUT.md, lyssna på musik och effekter på telefonen och skicka klart-notisen (typ fix, ljudet).
-- **Apple avslår:** läs mejlet eller ASC, rätta, lägg till en rad i D:/GamesProjects/APPLE-FEL.md, bygg om via byggkön
-  (`ios-linux/bygg.sh jarling 1.0.0` med nytt byggnummer), kör `asc-app.mjs bygge` och sedan `skicka`.
-- **Ljudjobbet slutar med fel:** läs `ut-jl-kedja.log` och starta om fristående på samma sätt (se ovan).
+1. **1.1 godkänd:** den går ut av sig själv. Kolla att det nya namnet syns i App Store (`asc-app.mjs koll`) och säg till Carl. Skicka en klart-notis.
+2. **1.1 avvisad:** läs Resolution Center och rätta enligt APPLE-FEL.md med de rekommenderade valen. Bygg ett nytt bygge om det behövs, via byggkön (`jobb.mjs ny --ko bygg`, sedan `kor`), och skicka in igen med `asc-app.mjs skicka`. Gäller avslaget 4.3(a): skicka inte in igen förrän Carl har sett en plan (APPLE-FEL.md).
+3. **Händelsen avvisad:** rätta texten eller bilderna (`tools/eventbilder.mjs`), kör `asc-event.mjs skapa vinterveckan --start <framtida ISO-tid>` och `bilder`, och sedan `skicka`. Den får gälla högst till 6 jan.
 
 ## Öppna frågor
-- Inga som behöver Carl. Alla rekommenderade val står i BESLUT.md:
-  - sällsynta former
-  - Hela burken för 249 kr
-  - Startburken under 72 timmar
-  - bara iPhone
-  - inget Game Center i 1.0
-  - reservljuden i 1.0
-  - guiden 1c i 1.0.1
-- Städning som kan vänta: rotmappen `asc/` har kvar Pebblepond Curls verktyg. Kör dem inte. De kan tas bort.
-
-## Bevis
-- Bygget: `bygg-1.0.0.log` («KLART: Jarling 1.0.0 (1) är VALID i TestFlight», inskickskoll 0 fel).
-- Prov, alla OK 15 dec:
-  - `rok.mjs` (inga konsolfel)
-  - `progprov.mjs` (9/9)
-  - `kopprov.mjs` (5/5)
-  - `guideprov.mjs` (14/14, sv och en)
-  - `utan-nat.mjs` (start utan nät, 189 ms)
-  - `prov-dela.mjs`
-  - `i18n-koll.mjs` (0 fel, 15 språk)
-- Skärmbilderna: `app/store/skarmbilder/<språk>/` (commit 734d798). Uppladdningen gav COMPLETE för alla.
-- Commits: 734d798 (bilder), 5916a4d (guide 1c), 270a240 (överlämning) och fd35923.
+- Inga.
+- 1.0.2 kom ut som självuppdatering före bygge 3, så den riktiga appen 1.0 kör fortfarande den gamla motorn. 1.1 har den nya. Ingen självuppdatering behövs för motorn.
