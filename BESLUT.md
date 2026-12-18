@@ -73,3 +73,24 @@
 
 ## 18 dec: apprapporten
 - 2026-12-18 Apprapporten (fem flikar, rules/rapport.md) ligger i tornet: https://kingensdator.taildec823.ts.net/rapport/jarling-pocket-critter/ (källa kontrolltorn/app/rapporter/jarling-pocket-critter, verktygen i rapporter/_verktyg/jarling). Viktigast: 0 nedladdningar och 0 av 28 visningar öppnade sidan → nytt namn (NAMNVAL) och nya bilder först; kläckningen döljs av namnrutan; nya ägget göms i Formboken (27 pt-knapp); möblerna syns knappt; glimret har inget att köpas för efter ~2 veckor. 22 förslag (u1–u5, m1–m4, a2–a6, s1–s3, p1–p5), alla byggs enligt Carl 17 dec («genomför allt den kommer fram till»).
+- 2026-12-18 **1.0.2 självuppdatering ute** (`d5edb48`, släpp `c54f41a`) med 19 av rapportens förslag. Rok, guideprov, utan-nät, progprov, köpprov, ljudprov och i18n-koll (0 fel) går igenom. En rad per del:
+  - u1 Menyraden är 72 px hög. Glimret har «+» (butiken). Gåva och Meny har text under sig och 28 px stora tryckytor. Sviten står som «N dagar i rad». Växtmätaren säger «Förvandlas om N dagar» och har en tryckyta på 30 px.
+  - u2 När ett nytt ägg är klart lyser en knapp under burken som öppnar Formboken. Ägget lyser i burken, och knappen i Formboken är 23 px.
+  - u3 Möblerna ritas större i burken: ×2 för de små och ×1,5 för säng, bokhylla, tekopp och det som hänger. Ritningen förstoras innan den blir bildpunkter, så bildpunkterna har samma storlek som resten. Mossmattan har en kant och smutsen är större. Möbelrutan ritar fortfarande 1:1.
+  - u4 Flikar, språkrader och knapparna Besök och Väck det är 24 px. Krysset är 22 px, och reglagen har en tryckyta på 26 px. 26 px motsvarar 44 pt på en 390-telefon (S=5).
+  - u5 Leken: eldflugorna är större, Jarlingen hoppar mot fångsten, burken har en hals, tiden visas i sekunder och krysset är 22 px.
+  - m1 Kläckningen tar 2,3 s: ägget skakar och spricker, ljuset slår ut, Jarlingen hoppar ur skalet och namnrutan kommer sist. Proven väntar nu 2,6 s.
+  - m2 Första dagen visar skylten «I dag: mata och leka med X» med bockar, tills den första omsorgsdagen.
+  - m3 På en omsorgsdag lyser mätaren, hjärtan stiger och rutan «N dagar kvar till förvandlingen. Kom tillbaka i morgen!» visas.
+  - m4 Tupplursönskan visas först efter kl. 18 och aldrig kläckningsdagen. Sömnskylten säger «Sover upp till 9 h: väck när du vill».
+  - a2 Rutorna poppar upp från 85 till 100 % på 0,15 s. Guiden poppar inte, eftersom den pekar på riktiga knappar.
+  - a3 Städningen ger gnistor och «+3» per fläck, och en glansstrimma när burken är ren.
+  - a4 En ny möbel faller ned och studsar när rutan stängs, och Jarlingen hoppar.
+  - a5 Jarlingen gäspar när den somnar och sträcker på sig när den vaknar. God morgon-rutan kommer efter 1,2 s.
+  - a6 Gången går fram och tillbaka med 7 px/s. Var 6–10:e sekund hoppar Jarlingen, tittar sig om, sätter sig eller vinkar med ett hjärta.
+  - s1 Vinterveckan 19 dec–6 jan: snö i fönstret, julmössa om ingen annan hatt är vald, burktemat Snöglas i dagens gåva och önskan «en snöflinga» (snöflingor i eldflugeleken).
+  - s2 Bubbelleken: från den andra leken väljer man lek. Man spräcker bubblorna i hjärtats färg, och det räknas som leka.
+  - s3 Tolv mål med glimmer, under trofén i Formboken. En prick syns när ett mål går att ta.
+  - p3 Butik-knappen visar «N h» så länge Startburken erbjuds.
+  - p5 Garderoben är fliken Hattar under Möbler: sex hattar för 150–600 glimmer. Hatten skickas till vännerna som möbel-id `hatt_<id>`, så servern behövde inte ändras.
+- Kvar: p1 (namnbyte + sökord, nytt bygge), p2 (nya App Store-bilder), p4 (In-App Event Winter Week).
