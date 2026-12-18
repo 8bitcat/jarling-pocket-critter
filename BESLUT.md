@@ -93,4 +93,13 @@
   - s3 Tolv mål med glimmer, under trofén i Formboken. En prick syns när ett mål går att ta.
   - p3 Butik-knappen visar «N h» så länge Startburken erbjuds.
   - p5 Garderoben är fliken Hattar under Möbler: sex hattar för 150–600 glimmer. Hatten skickas till vännerna som möbel-id `hatt_<id>`, så servern behövde inte ändras.
-- Kvar: p1 (namnbyte + sökord, nytt bygge), p2 (nya App Store-bilder), p4 (In-App Event Winter Week).
+- Kvar: p1 (namnbyte + sökord, nytt bygge), p2 (nya App Store-bilder), p4 (In-App Event Winter Week). Gjorda 18 dec, se nästa avsnitt.
+
+## 18 dec: 1.1 (namnbytet, bilderna och händelsen)
+- 2026-12-18 p1 Namnbytet enligt NAMNVAL: «Jarling: Virtual Pet Care» / «Hatch & evolve a cute creature» och motsvarande på alla 15 språk (`c886094`). Sökorden har inte längre orden som står i namnet och undertiteln och är högst 100 tecken. Nyheterna i «What's New» finns på alla språk. ASC-versionen 1.1 är skapad, och `info` och `version` är uppe.
+- 2026-12-18 Bygget 1.1.0 (2) gjordes hemma (job-000252, bygg:187), gav 0 fel i inskickskollen och är VALID. Det är kopplat till 1.1. I TestFlight står det IN_BETA_TESTING och Carl som INSTALLED.
+- 2026-12-18 **Likhetskollen stoppar inskicket av 1.1:** 34 % mot Kitebell Tower (gränsen 30 %), och 42 % med hjälpfilerna. Det är motorfilerna från förlagan som nästan är lika: gfx.js 96 %, i18n.js 96 %, ui.js 89 % och sound.js 88 %. Mot alla andra spel ligger Jarling på 0–22 %. 1.1 skickas inte in (APPLE-FEL 4.3(a); Burger Tycoon 1.1 avvisades 18 dec trots att 1.0 var godkänd). Planen står i BLOCKERAT.md.
+- 2026-12-18 p4 Händelsen «Winter Week» (ASC 6849226228, SPECIAL_EVENT) är skickad till App Review för sig, i inskick `7b89807d-83e8-4fa1-b8c7-4623cb7cd9c6`. Vinterinnehållet är redan ute i självuppdateringen 1.0.2, så händelsen behöver inte vänta på 1.1. Den gäller 19 dec 08:00 UTC till 6 jan 22:59 UTC i 174 länder (utan Kina), med texter på 15 språk och djuplänken jarling://vinterveckan. Bilderna är ritade med spelets egen vintergrafik och har ingen text (`tools/eventbilder.mjs`).
+- 2026-12-18 Två tomma inskick blev kvar efter två försök som Apple nekade (djuplänk saknades). De går inte att avbryta (409), så `asc-event.mjs skicka` återanvänder nu ett öppet inskick. Ett tomt inskick (`4ab67744…`, READY_FOR_REVIEW) står kvar. `asc-app.mjs skicka` för 1.1 bör använda det.
+- 2026-12-18 p2 Nya App Store-bilder: 7 bilder × 15 språk × 2 storlekar (`tools/storebilder.mjs`, `421dc75`). Varje bild har en rubrik i spelets typsnitt, en riktig skärmbild i ram och en stor Jarling på ramen. Bilderna är burken, kläckningen, förvandlingen, formboken, hattarna, bubbelleken och besöket. Allt är i heltalsskala (1 bildpunkt = 3 skärmpixlar, som i spelet), och datumet ligger utanför vinterveckan så att bilderna håller hela året. Bilderna är uppladdade till 1.1 och syns när 1.1 är ute.
+
