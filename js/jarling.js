@@ -5,7 +5,7 @@
 // Humöret = hjärtan 0–5 av de tre. Jarlingen kan aldrig dö eller rymma: med tomma behov blir den bara ledsen.
 // En omsorgsdag = en dag med minst två olika sorters omsorg (mata, leka, städa, sova, hälsa på).
 import { FORMS, formOf, GROW, GROW_LATER, ADULT_REST, MAX_STAGE, WISHES, WISH_GLIMMER, FOOD } from './data.js';
-import { S, persist, now, today, jar, bumpStreak, ownsFurn, isNight, randomName, owns, streakNow } from './state.js';
+import { S, persist, now, today, jar, bumpStreak, ownsFurn, isNight, randomName, owns, streakNow, winter, hour, dateStr } from './state.js';
 
 const DECAY = { mat: 5.5, lek: 4.5, ren: 3 };   // per timme vaken
 const SLEEP_MAX_H = 9;
@@ -120,10 +120,11 @@ export function feed(food, J = jar()) {
   const r = care('mata', J);
   return { ...r, wish: wishCheck(food === 'bar' ? 'bar' : 'mossa', J) };
 }
-export function played(fireflies, J = jar()) {
+// snow = snöflingor som fångades (vinterveckan)
+export function played(fireflies, J = jar(), snow = 0) {
   J.lek = clamp(J.lek + 55); J.cnt.lek++; S.tot.lek++; S.tot.flugor += fireflies;
   const r = care('leka', J);
-  return { ...r, wish: wishCheck('leka', J) };
+  return { ...r, wish: wishCheck('leka', J) || (snow > 0 ? wishCheck('snoflinga', J) : null) };
 }
 export function cleaned(J = jar()) {
   J.ren = 100; J.cnt.stad++; S.tot.stad++;
@@ -158,7 +159,10 @@ const hashStr = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) 
 export function wishToday(J = jar()) {
   const t = today();
   if (J.wish.d !== t) {
-    const keys = Object.keys(WISHES).filter((k) => k !== 'sova' || true);
+    // tupplursönskan aldrig samma dag som den kläcktes; snöflingan bara i vinterveckan (då dubbelt så ofta)
+    const born = J.born ? dateStr(new Date(J.born)) : '';
+    let keys = Object.keys(WISHES).filter((k) => (k !== 'sova' || born !== t) && (!WISHES[k].vinter || winter(t)));
+    if (winter(t)) keys = [...keys, 'snoflinga'];
     J.wish = { d: t, done: false, k: keys[hashStr(t + ':' + J.seed + ':' + J.cycle) % keys.length] };
   }
   return J.wish;
@@ -179,7 +183,7 @@ export function wantNow(J = jar()) {
   if (J.ren < 25) return 'stada';
   if (J.lek < 30) return 'leka';
   const w = wishToday(J);
-  if (!w.done) return w.k;
+  if (!w.done && (w.k !== 'sova' || hour() >= 18)) return w.k;   // tupplursönskan syns först på kvällen
   if (isNight()) return 'sova';
   return 'nojd';
 }

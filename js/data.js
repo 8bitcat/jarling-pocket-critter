@@ -120,8 +120,10 @@ export const THEMES = {
   stjarnnatt: { name: ['Starry night', 'Stjärnnatt'], rare: true, glas: '#c8c4f0', kant: '#8c88d0', lock: '#52307c', moss: 'mynta', stjarnor: true },
   korall: { name: ['Coral', 'Korall'], rare: true, glas: '#ffd8cc', kant: '#ff9a84', lock: '#a8403a', moss: 'moss' },
   guldglas: { name: ['Gold glass', 'Guldglas'], rare: true, glas: '#fff4c0', kant: '#e8c050', lock: '#a87020', moss: 'moss' },
+  // vinterveckans tema: kommer med dagens gåva 19 dec–6 jan och finns kvar sedan
+  snoglas: { name: ['Snow globe', 'Snöglas'], vinter: true, glas: '#f0f8ff', kant: '#c8dcf0', lock: '#c23e3a', moss: 'mynta', stjarnor: true },
 };
-export const THEME_ORDER = ['glas', 'barnsten', 'frost', 'rosa', 'stjarnnatt', 'korall', 'guldglas'];
+export const THEME_ORDER = ['glas', 'barnsten', 'frost', 'rosa', 'stjarnnatt', 'korall', 'guldglas', 'snoglas'];
 
 // ---------- dagens önskemål (ett nytt varje morgon; blir det tomt i magen går maten före) ----------
 export const WISHES = {
@@ -132,6 +134,8 @@ export const WISHES = {
   mobel: { t: ['something new in the jar', 'något nytt i burken'], kort: ['NEW THING', 'NÅGOT NYTT'], icon: 'chair' },
   besok: { t: ['a visit to a friend', 'ett besök hos en vän'], kort: ['A VISIT', 'BESÖK'], icon: 'friends' },
   sova: { t: ['a nap', 'en tupplur'], kort: ['SLEEP', 'SOVA'], icon: 'moon' },
+  // bara i vinterveckan: fånga en snöflinga i leken
+  snoflinga: { t: ['a snowflake', 'en snöflinga'], kort: ['SNOW', 'SNÖ'], icon: 'star', vinter: true },
 };
 export const WISH_GLIMMER = 25;
 
@@ -164,4 +168,31 @@ export const MORE = [
   { id: '6839119728', sv: 'Mobilfabriken: Tycoon', en: 'Smartphone Empire: Tycoon' },
   { id: '6840295031', sv: 'Imperium: Lagar & Nationer', en: 'Imperium: Laws & Nations' },
   { id: '6846888788', sv: 'Kitebell Tower', en: 'Kitebell Tower' },
+];
+
+// ---------- garderoben: mössor och hattar som Jarlingen bär i burken och när vänner hälsar på ----------
+export const HATTAR = [
+  { id: 'julmossa', cost: 150, name: ['Santa hat', 'Julmössa'] },
+  { id: 'blomkrans', cost: 200, name: ['Flower crown', 'Blomkrans'] },
+  { id: 'rosett', cost: 250, name: ['Bow', 'Rosett'] },
+  { id: 'lovhatt', cost: 300, name: ['Leaf hat', 'Lövhatt'] },
+  { id: 'stjarna', cost: 400, name: ['Star clip', 'Stjärnspänne'] },
+  { id: 'krona', cost: 600, name: ['Crown', 'Krona'] },
+];
+
+// ---------- milstolpar: tolv mål med glimmer (Formboken → Mål) ----------
+// v = vilket tal som räknas (screens.js malVarde), n = målet, g = glimmer
+export const MAL = [
+  { id: 'f3', v: 'former', n: 3, g: 30, t: ['Find {0} forms', 'Hitta {0} former'] },
+  { id: 'f5', v: 'former', n: 5, g: 60, t: ['Find {0} forms', 'Hitta {0} former'] },
+  { id: 'f10', v: 'former', n: 10, g: 150, t: ['Find {0} forms', 'Hitta {0} former'] },
+  { id: 's3', v: 'svit', n: 3, g: 30, t: ['Care {0} days in a row', 'Sköt den {0} dagar i rad'] },
+  { id: 's7', v: 'svit', n: 7, g: 80, t: ['Care {0} days in a row', 'Sköt den {0} dagar i rad'] },
+  { id: 's14', v: 'svit', n: 14, g: 150, t: ['Care {0} days in a row', 'Sköt den {0} dagar i rad'] },
+  { id: 'm3', v: 'mobler', n: 3, g: 40, t: ['Own {0} pieces of furniture', 'Ha {0} möbler'] },
+  { id: 'm6', v: 'mobler', n: 6, g: 80, t: ['Own {0} pieces of furniture', 'Ha {0} möbler'] },
+  { id: 'v1', v: 'vanner', n: 1, g: 40, t: ['Add {0} friend', 'Lägg till {0} vän'] },
+  { id: 'v3', v: 'vanner', n: 3, g: 80, t: ['Add {0} friends', 'Lägg till {0} vänner'] },
+  { id: 'e50', v: 'flugor', n: 50, g: 50, t: ['Catch {0} fireflies', 'Fånga {0} eldflugor'] },
+  { id: 'agg', v: 'hylla', n: 1, g: 100, t: ['Wake a new egg', 'Väck ett nytt ägg'] },
 ];

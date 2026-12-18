@@ -61,7 +61,8 @@ async function schedule() {
 // en bild av burken till vännernas besök (form, tema, möbler, namn, ålder, humör)
 export function burkSnap() {
   const J = S.jars[0];
-  return { form: J.form || 'agg', tema: J.tema || 'glas', mobler: Object.values(J.place || {}).slice(0, 12), namn: J.namn || '', dag: Math.max(0, Math.floor((Date.now() - (J.born || Date.now())) / DAY)), humor: Math.round((J.mat + J.lek + J.ren) / 60) };
+  const hatt = J.hatt && S.hattar?.[J.hatt] ? ['hatt_' + J.hatt] : [];   // hatten åker med som ett möbel-id
+  return { form: J.form || 'agg', tema: J.tema || 'glas', mobler: [...Object.values(J.place || {}).slice(0, 11), ...hatt], namn: J.namn || '', dag: Math.max(0, Math.floor((Date.now() - (J.born || Date.now())) / DAY)), humor: Math.round((J.mat + J.lek + J.ren) / 60) };
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {

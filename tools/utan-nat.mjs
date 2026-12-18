@@ -15,6 +15,7 @@ const ms = Date.now() - t0;
 // kläck ägget med tre tryck, mata, öppna rutorna som annars hämtar från nätet, och starta leken
 const tapR = async (k) => { const p = await pg.evaluate((k) => { const R = window.__jl.G.rects[k], v = window.__jl.V, r = document.getElementById('game').getBoundingClientRect(); return [(R.x + R.w / 2) * r.width / v.W, (R.y + R.h / 2) * r.height / v.H]; }, k); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(200); };
 for (let i = 0; i < 3; i++) await tapR('burk');
+await pg.waitForTimeout(2600);   // kläckningen tar 2,3 s innan namnrutan kommer
 await pg.evaluate(() => { const G = window.__jl.G; G.modal = null; G.queue = []; });
 for (const m of ['friends', 'shop', 'more', 'gift', 'mata']) { await pg.evaluate((k) => { const G = window.__jl.G; G.queue = []; G.modal = k; G.mdata = {}; }, m); await pg.waitForTimeout(1200); }
 await pg.evaluate(() => { const G = window.__jl.G; G.modal = null; G.queue = []; });

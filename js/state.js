@@ -16,13 +16,13 @@ const fresh = () => ({
   gift: { i: 0, last: '' }, streak: { n: 0, last: '', best: 0, freeze: '' },
   days: [], nick: '', seen: {}, sessions: 0, forms: {}, shelf: [],
   tot: { flugor: 0, mat: 0, lek: 0, stad: 0, sov: 0, besok: 0, presenter: 0, forv: 0 },
-  gav: {}, granne: '', t0: Date.now(),
+  gav: {}, granne: '', t0: Date.now(), hattar: {}, mal: {},
 });
 function read() {
   try {
     const f = fresh(), s = { ...f, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
     s.tot = { ...f.tot, ...s.tot };
-    for (const k of ['furn', 'themes', 'seen', 'forms', 'gav', 'food']) s[k] = s[k] || {};
+    for (const k of ['furn', 'themes', 'seen', 'forms', 'gav', 'food', 'hattar', 'mal']) s[k] = s[k] || {};
     if (!Array.isArray(s.jars) || !s.jars.length) s.jars = [freshJar('j')];
     s.jars = s.jars.map((j) => ({ ...freshJar(j.fam || 'j'), ...j, cnt: { ...freshJar().cnt, ...(j.cnt || {}) }, today: j.today || { d: '', did: {} }, place: j.place || {}, wish: j.wish || { d: '', done: false } }));
     if (s.cur >= s.jars.length) s.cur = 0;
@@ -49,6 +49,8 @@ export function markDay() { const t = today(); if (!S.days.includes(t)) { S.days
 export const dayCount = () => S.days.length;
 export const hour = () => new Date(now()).getHours();
 export const isNight = () => { const h = hour(); return h >= 21 || h < 7; };
+// vinterveckan: 19 december–6 januari (snö i fönstret, julmössan, Snöglaset i dagens gåva, snöflingeönskan)
+export const winter = (d = today()) => { const md = d.slice(5); return md >= '12-19' || md <= '01-06'; };
 
 // ---------- burkarna ----------
 export const jar = () => S.jars[S.cur] || S.jars[0];
@@ -95,6 +97,7 @@ export function takeGift() {
   if (g.g) out.g += Math.round(g.g * mul);
   if (g.box) { const id = cheapestFurn(); if (id && Math.random() < 0.4) { S.furn[id] = 1; out.mobel = id; } else out.g += 50 + Math.round(Math.random() * 60); }
   if (g.mobel) { const id = !ownsFurn('stjarnmobil') ? 'stjarnmobil' : cheapestFurn(); if (id) { S.furn[id] = 1; out.mobel = id; } else out.g += 150; }
+  if (winter() && !S.themes.snoglas) { S.themes.snoglas = 1; out.tema = 'snoglas'; }   // vinterveckan: Snöglaset
   S.glimmer += out.g; S.gift.i++; S.gift.last = today();
   persist();
   return out;

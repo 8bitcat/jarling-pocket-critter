@@ -24,7 +24,7 @@ const tap = async (key) => {
   await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(150);
 };
 for (let i = 0; i < 3; i++) await tap('burk');
-await pg.waitForTimeout(600);
+await pg.waitForTimeout(2600);
 await ev(() => { const { G, S } = window.__jl; G.modal = null; G.queue.length = 0; S.seen.startOffer = Date.now(); G.modal = 'shop'; G.mdata = {}; });
 await pg.waitForTimeout(800);
 mkdirSync('app/store/iap', { recursive: true });

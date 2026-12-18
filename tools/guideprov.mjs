@@ -18,7 +18,7 @@ const tap = async (lx, ly) => { const p = await ev(([x, y]) => { const v = windo
 const tapR = async (k) => { const R = await ev((k) => window.__jl.G.rects[k], k); await tap(R.x + R.w / 2, R.y + R.h / 2); };
 let fel = 0; const ok = (b, s) => { console.log((b ? 'OK  ' : 'FEL ') + s); if (!b) fel++; };
 for (let i = 0; i < 3; i++) await tapR('burk');
-await pg.waitForTimeout(600);
+await pg.waitForTimeout(2600);
 await ev(() => { const G = window.__jl.G; G.modal = null; G.queue.length = 0; G.modal = 'guide'; G.guideStep = 0; });
 const mal = ['burk', 'mata', 'leka', 'vaxt', 'formbok', 'sov'];
 for (let i = 0; i < mal.length; i++) {

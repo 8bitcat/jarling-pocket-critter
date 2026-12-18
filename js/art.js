@@ -95,7 +95,7 @@ function drawCreature(id, pose, frame) {
 }
 function face(P, pose, frame, cx, ey, ex, R) {
   const eye = '#2a1c1e', glint = '#fff8ec', cheek = '#ff9ec4';
-  const shut = pose === 'sover' || (pose === 'blink') || (pose === 'idle' && frame === 3);
+  const shut = pose === 'sover' || pose === 'gaspar' || (pose === 'blink') || (pose === 'idle' && frame === 3);
   for (const s of [-1, 1]) {
     const x = cx + s * ex - (s < 0 ? 2 : 0);
     if (shut) { P.rect(x, ey + 2, 3, 1, eye); if (pose === 'sover') P.px(x + 1, ey + 3, eye); }
@@ -106,7 +106,8 @@ function face(P, pose, frame, cx, ey, ex, R) {
   }
   // munnen
   const my = ey + 5;
-  if (pose === 'ata' && frame % 2 === 0) { P.rect(cx - 1, my, 3, 2, '#8c2636'); P.px(cx, my + 1, '#e8604c'); }
+  if (pose === 'gaspar') { P.rect(cx - 1, my - 1, 3, 3, '#8c2636'); P.px(cx, my + 1, '#e8604c'); P.px(cx - 2, my, eye); P.px(cx + 2, my, eye); }
+  else if (pose === 'ata' && frame % 2 === 0) { P.rect(cx - 1, my, 3, 2, '#8c2636'); P.px(cx, my + 1, '#e8604c'); }
   else if (pose === 'glad' || pose === 'ata') { P.px(cx - 1, my, eye); P.px(cx, my + 1, eye); P.px(cx + 1, my, eye); }
   else if (pose === 'ledsen') { P.px(cx - 1, my + 1, eye); P.px(cx, my, eye); P.px(cx + 1, my + 1, eye); }
   else if (pose === 'sover') P.px(cx, my, mix(eye, R[1], 0.5));
@@ -172,10 +173,12 @@ export function creature(c, id, x, y, o = {}) {
   else if (pose === 'glad') frame = Math.floor(t * 6) % 2 ? 2 : 0;
   else frame = Math.floor(t * 1.5) % 2;
   const s = creatureSprite(id, pose, frame), sc = o.scale || 1;
-  const hop = pose === 'glad' ? -Math.abs(Math.round(Math.sin(t * 9) * 3)) : 0;
+  const hop = (pose === 'glad' ? -Math.abs(Math.round(Math.sin(t * 9) * 3)) : 0) - Math.round(o.lift || 0);
   if (!o.noShadow) shadow(c, x, y + 1, Math.round(s.rx * 2 * sc * 0.9), Math.max(2, Math.round(3 * sc)));
   if (o.flip) { c.save(); c.translate(Math.round(x), 0); c.scale(-1, 1); c.drawImage(s.k, -s.ox * sc, Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc); c.restore(); }
   else c.drawImage(s.k, Math.round(x - s.ox * sc), Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc);
+  // en mössa eller hatt från garderoben vilar på huvudet
+  if (o.hatt && sc === 1) { const hk = hatSprite(o.hatt); c.drawImage(hk, Math.round(x - 9), Math.round(y - s.oy + s.top + hop - hk.height + 4)); }
   // hjärtat lyser
   if (!o.noGlow) glow(c, x + (s.heart.x - s.ox) * sc, y - (s.oy - s.heart.y) * sc + hop, 7 * sc, formOf(id).hjarta, pose === 'sover' ? 0.6 : 1);
   if (formOf(id).glans && pose !== 'sover') for (let i = 0; i < 3; i++) { const a = t * 1.3 + i * 2.1, gx = x + Math.cos(a) * (s.rx + 6) * sc, gy = y - s.h * 0.5 * sc + Math.sin(a * 1.3) * s.h * 0.4 * sc; if (Math.floor(t * 4 + i) % 3) { rect(c, gx, gy - 1, 1, 3, '#fff8ec'); rect(c, gx - 1, gy, 3, 1, '#fff8ec'); } }
@@ -195,7 +198,7 @@ export function silhouette(c, id, x, y, col = '#8a8278') {
 
 // ---------- ägget ----------
 export function egg(c, x, y, o = {}) {
-  const t = o.t || 0, crack = o.crack | 0, wob = crack ? Math.round(Math.sin(t * 30) * crack * 0.6) : Math.round(Math.sin(t * 2) * 0.6);
+  const t = o.t || 0, crack = Math.min(5, o.crack | 0), wob = crack ? Math.round(Math.sin(t * 30) * crack * 0.6) : Math.round(Math.sin(t * 2) * 0.6);
   const key = 'egg' + (o.fam || 'j') + crack;
   let k = cache.get(key);
   if (!k) {
@@ -208,6 +211,8 @@ export function egg(c, x, y, o = {}) {
     // prickar som lyser
     for (const [px, py] of [[7, 9], [14, 12], [9, 18], [15, 19], [11, 6]]) { P.px(px, py, o.fam === 's' ? '#fff0a0' : '#ff9ec4'); P.px(px + 1, py, o.fam === 's' ? '#f6d050' : '#ffd0e0'); }
     if (crack) { const zz = [[11, 4], [10, 5], [11, 6], [12, 7], [11, 8], [10, 9], [11, 10]]; zz.slice(0, 2 + crack * 2).forEach(([a, b]) => P.px(a, b, '#74482c')); }
+    if (crack >= 4) for (const [a, b] of [[12, 10], [13, 11], [14, 12], [15, 13], [9, 10], [8, 11], [7, 12], [6, 13]]) P.px(a, b, '#74482c');
+    if (crack >= 5) for (const [a, b] of [[9, 7], [8, 8], [7, 8], [13, 5], [14, 6], [15, 6]]) P.px(a, b, '#74482c');
     P.kontur(); k = P.canvas(); cache.set(key, k);
   }
   shadow(c, x, y + 1, 18, 4);
@@ -217,11 +222,23 @@ export function egg(c, x, y, o = {}) {
 
 // ---------- möblerna ----------
 const fcache = new Map();
-function furnPix(id) {
-  const P = new Pix(30, 34), T = ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'];
+// k = skalan i burken (u3): samma ritning, men koordinaterna förstoras innan de blir bildpunkter, så att varje
+// bildpunkt är lika stor som allt annat (inga uppförstorade block). k = 1 i möbelrutan.
+export const FURN_K = { matta: 2, boll: 2, sten: 2, blomma: 2, svampbord: 2, teleskop: 2, svampsang: 1.5, bokhylla: 1.5, tekopp: 1.5, lykta: 1.5, guldlykta: 1.5, gunga: 1.5, stjarnmobil: 1.5 };
+function scaled(P, k, X, Y) {
+  const d = Math.max(1, Math.floor(k));
+  return {
+    px: (x, y, c) => P.rect(Math.round(X(x)), Math.round(Y(y)), d, d, c),
+    rect: (x, y, w, h, c) => { const x0 = Math.round(X(x)), y0 = Math.round(Y(y)); P.rect(x0, y0, Math.max(1, Math.round(X(x + w)) - x0), Math.max(1, Math.round(Y(y + h)) - y0), c); },
+    ell: (cx, cy, rx, ry, c) => P.ell(X(cx), Y(cy), rx * k, ry * k, c),
+  };
+}
+function furnPix(id, k = 1) {
+  const W = Math.ceil(30 * k), H = Math.ceil(34 * k), R = new Pix(W, H), T = ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'];
+  const P = scaled(R, k, (x) => W / 2 + (x - 15) * k, (y) => H + (y - 34) * k);
   const bx = 15, by = 33;   // fötternas mitt
   switch (id) {
-    case 'matta': P.ell(bx, by - 2, 13, 2.6, '#a8d65a'); P.ell(bx, by - 2, 10, 1.6, '#76ae44'); P.px(bx - 5, by - 3, '#fff0a0'); P.px(bx + 6, by - 2, '#ff9ec4'); break;
+    case 'matta': P.ell(bx, by - 2, 13, 2.6, '#c98e52'); P.ell(bx, by - 2, 12, 2.1, '#e8b878'); P.ell(bx, by - 2, 10.5, 1.7, '#ffd0e0'); P.ell(bx, by - 2, 8, 1.2, '#ff9ec4'); P.px(bx - 5, by - 3, '#fff0a0'); P.px(bx + 6, by - 2, '#ff9ec4'); break;
     case 'boll': P.ell(bx, by - 5, 5, 5, '#76ae44'); P.ell(bx - 1, by - 6, 3, 3, '#a8d65a'); P.px(bx - 2, by - 8, '#d8f0a0'); P.px(bx + 2, by - 3, '#4c8a36'); break;
     case 'sten': P.ell(bx, by - 4, 6, 4, '#b0a898'); P.ell(bx - 1, by - 5, 4, 2.4, '#d8d0c0'); P.px(bx - 2, by - 6, '#a8e4f0'); P.px(bx + 2, by - 4, '#ff9ec4'); P.px(bx, by - 3, '#fff0a0'); break;
     case 'blomma': P.rect(bx, by - 10, 1, 10, '#67a63e'); P.ell(bx - 2, by - 5, 2, 1, '#86c04a'); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.ell(bx + dx, by - 13 + dy, 1.8, 1.8, '#a8e4f0'); P.rect(bx - 1, by - 14, 2, 2, '#fff0a0'); break;
@@ -232,24 +249,26 @@ function furnPix(id) {
     case 'teleskop': P.rect(bx - 1, by - 9, 2, 9, T[2]); P.rect(bx - 4, by - 1, 8, 1, T[2]); for (let j = 0; j < 8; j++) P.rect(bx - 6 + j, by - 12 - Math.floor(j / 2), 3, 3, j < 5 ? '#d8a030' : '#f6d050'); P.px(bx + 3, by - 16, '#fff0a0'); break;
     default: break;
   }
-  return P.kontur().canvas();
+  return R.kontur().canvas();
 }
 // hängande saker ritas från taket (x, ytop)
-function hangPix(id) {
-  const P = new Pix(20, 30), x = 10;
+function hangPix(id, k = 1) {
+  const W = Math.ceil(20 * k), H = Math.ceil(30 * k), R = new Pix(W, H), x = 10;
+  const P = scaled(R, k, (xx) => W / 2 + (xx - 10) * k, (yy) => yy * k);
   if (id === 'lykta' || id === 'guldlykta') { const g = id === 'guldlykta'; P.rect(x, 0, 1, 12, '#7c4a2a'); P.rect(x - 4, 12, 9, 2, g ? '#d8a030' : '#a46a3a'); P.rect(x - 3, 14, 7, 8, g ? '#fff4b8' : '#fff0a0'); P.rect(x - 3, 14, 1, 8, '#fff8ec'); P.rect(x - 4, 22, 9, 2, g ? '#d8a030' : '#a46a3a'); P.px(x, 17, '#e8604c'); }
   if (id === 'gunga') { P.rect(x - 6, 0, 1, 20, '#7c4a2a'); P.rect(x + 6, 0, 1, 20, '#7c4a2a'); P.ell(x, 21, 8, 2.4, '#86c04a'); P.rect(x - 7, 21, 15, 1, '#4c8a36'); }
   if (id === 'stjarnmobil') { P.rect(x, 0, 1, 8, '#7c4a2a'); P.rect(x - 8, 8, 17, 1, '#a46a3a'); for (const [dx, l] of [[-8, 6], [0, 10], [8, 4]]) { P.rect(x + dx, 9, 1, l, '#c8a468'); const sy = 9 + l; P.rect(x + dx - 1, sy, 3, 3, '#f6d050'); P.px(x + dx, sy - 1, '#f6d050'); P.px(x + dx, sy + 3, '#f6d050'); P.px(x + dx - 1, sy, '#fff4b8'); } }
-  return P.kontur().canvas();
+  return R.kontur().canvas();
 }
+// o: { t, big } – big = burkens skala (FURN_K), annars 1:1 (möbelrutan)
 export function furn(c, id, x, y, o = {}) {
-  const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id);
-  let k = fcache.get(id);
-  if (!k) { k = hangs ? hangPix(id) : furnPix(id); fcache.set(id, k); }
+  const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id), sc = o.big ? FURN_K[id] || 1 : 1;
+  let k = fcache.get(id + sc);
+  if (!k) { k = hangs ? hangPix(id, sc) : furnPix(id, sc); fcache.set(id + sc, k); }
   const sw = hangs ? Math.round(Math.sin((o.t || 0) * 1.4) * 1) : 0;
-  if (hangs) { c.drawImage(k, Math.round(x - 10 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18, 16, '#fff0a0', 0.9); return; }
-  if (id !== 'matta') shadow(c, x, y, id === 'bokhylla' ? 18 : 14, 3);
-  c.drawImage(k, Math.round(x - 15), Math.round(y - 33));
+  if (hangs) { c.drawImage(k, Math.round(x - k.width / 2 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18 * sc, 16 * sc, '#fff0a0', 0.9); return; }
+  if (id !== 'matta') shadow(c, x, y, Math.round((id === 'bokhylla' ? 18 : 14) * sc), 3);
+  c.drawImage(k, Math.round(x - k.width / 2), Math.round(y - k.height + 1));
 }
 // en möbel som ikon (butiken): mitten vid (x, y)
 export function furnIcon(c, id, x, y) {
@@ -276,11 +295,14 @@ export function room(c, V, o) {
   for (let y = 0; y < wh; y++) { const u = y / wh; rect(c, wx, wy + y, ww, 1, u < 0.45 ? S2[0] : u < 0.8 ? S2[1] : S2[2]); }
   if (night) { for (let i = 0; i < 9; i++) { const sx = wx + 3 + Math.floor(rnd(i * 5 + 1) * (ww - 6)), sy = wy + 3 + Math.floor(rnd(i * 7 + 2) * (wh - 14)); if ((Math.floor(t * 1.5 + i) % 5)) rect(c, sx, sy, 1, 1, '#fff8ec'); } disc(c, wx + ww - 16, wy + 13, 6, '#fff4dc'); disc(c, wx + ww - 13, wy + 11, 5, S2[0]); }
   else { disc(c, wx + 14, wy + 12, ph === 'kvall' ? 7 : 5, ph === 'kvall' ? '#ffd8b0' : '#fff8ec'); for (const [ox, oy] of [[30, 20], [8, 32]]) { const cx = wx + ((ox + t * 2) % (ww + 10)) - 5; disc(c, cx, wy + oy, 4, '#fff8ec'); disc(c, cx + 5, wy + oy - 1, 5, '#fff8ec'); } }
-  // kullar i fönstret
-  for (let x = 0; x < ww; x++) { const hh = 6 + Math.round(Math.sin(x * 0.12) * 3 + Math.sin(x * 0.31) * 1.5); rect(c, wx + x, wy + wh - hh, 1, hh, night ? '#3e3a56' : '#86c04a'); rect(c, wx + x, wy + wh - hh, 1, 1, night ? '#56507a' : '#a8d65a'); }
+  // kullar i fönstret (snötäckta i vinterveckan)
+  const sn = o.winter;
+  for (let x = 0; x < ww; x++) { const hh = 6 + Math.round(Math.sin(x * 0.12) * 3 + Math.sin(x * 0.31) * 1.5); rect(c, wx + x, wy + wh - hh, 1, hh, sn ? (night ? '#8c8aa8' : '#e8f4ff') : night ? '#3e3a56' : '#86c04a'); rect(c, wx + x, wy + wh - hh, 1, 1, sn ? '#fff8ec' : night ? '#56507a' : '#a8d65a'); }
+  if (sn) for (let i = 0; i < 12; i++) { const fx = wx + 2 + ((i * 23 + Math.round(Math.sin(t * 0.8 + i) * 3)) % (ww - 4) + ww - 4) % (ww - 4), fy = wy + ((t * (6 + (i % 3) * 2) + i * 17) % wh); rect(c, fx, fy, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#fff8ec'); }
   // spröjs och fönsterbräda
   rect(c, wx + ww / 2 - 1, wy, 2, wh, night ? '#7c4a2a' : '#c98e52'); rect(c, wx, wy + wh / 2 - 1, ww, 2, night ? '#7c4a2a' : '#c98e52');
   rect(c, wx - 6, wy + wh + 3, ww + 12, 3, night ? '#a46a3a' : '#e8b878'); rect(c, wx - 6, wy + wh + 6, ww + 12, 1, SHADE_);
+  if (sn) { rect(c, wx - 6, wy + wh + 2, ww + 12, 2, '#fff8ec'); for (let x = wx - 4; x < wx + ww + 4; x += 7) rect(c, x, wy + wh + 1, 3, 1, '#fff8ec'); }
   if (!night) glow(c, wx + ww / 2, wy + wh / 2, 40, '#fff4dc', 0.5);
   // bordet som burken står på (en tjock planka med framkant)
   if (o.tableY != null) {
@@ -350,26 +372,31 @@ export function jarArt(c, x, y, w, h, o) {
   if (T.stjarnor || o.night) for (let i = 0; i < 12; i++) { const sx = x + 6 + Math.floor(rnd(i * 3 + 9) * (w - 12)), sy = y + 10 + Math.floor(rnd(i * 11 + 4) * (h - 40)); if (Math.floor(t + i) % 4) rect(c, sx, sy, 1, 1, '#fff4dc'); }
   // möbler längst bak och hängande
   const P = o.place || {}, cxj = x + w / 2;
-  if (P.bak) furn(c, P.bak, cxj + 30, floorY + 2, { t });
-  if (P.hang) furn(c, P.hang, x + 26, y + 6, { t });
+  // en ny möbel faller ned, studsar och gnistrar (o.drop = { slot, age })
+  const dr = o.drop && o.drop.age < 0.9 ? o.drop : null;
+  const fall = (slot) => { if (!dr || dr.slot !== slot) return 0; const a = dr.age; if (a < 0.35) return -Math.round((1 - a / 0.35) ** 2 * 60); return -Math.round(Math.abs(Math.sin((a - 0.35) * 11)) * 6 * Math.max(0, 1 - (a - 0.35) / 0.55)); };
+  const F = (slot, fx, fy) => { if (P[slot]) furn(c, P[slot], fx, fy + fall(slot), { t, big: true }); };
+  F('bak', cxj + 30, floorY + 2);
+  F('hang', x + 26, y + 6);
   // mossgolvet med tuvor
   rect(c, x + 3, floorY, w - 6, h - (floorY - y) - 4, M[2]);
   rect(c, x + 3, floorY, w - 6, 2, M[1]);
   for (let i = 0; i < w - 6; i += 3) { const hh = 1 + ((i * 7) % 3); rect(c, x + 3 + i, floorY - hh, 2, hh, i % 2 ? M[1] : M[0]); }
   for (let i = 0; i < 6; i++) { rect(c, x + 8 + Math.floor(rnd(i * 13 + 5) * (w - 20)), floorY + 4 + (i % 3) * 3, 2, 1, i % 2 ? '#fff0a0' : '#ff9ec4'); }
   // golvmöbler
-  if (P.golvM) furn(c, P.golvM, cxj, floorY + 4, { t });
-  if (P.sang) furn(c, P.sang, cxj - 28, floorY + 4, { t });
-  if (P.golvV) furn(c, P.golvV, x + 18, floorY + 6, { t });
-  if (P.golvH) furn(c, P.golvH, x + w - 22, floorY + 6, { t });
+  F('golvM', cxj, floorY + 4);
+  F('sang', cxj - 28, floorY + 4);
+  F('golvV', x + 18, floorY + 6);
+  F('golvH', x + w - 22, floorY + 6);
+  if (dr) { const pos = { bak: [cxj + 30, floorY - 10], hang: [x + 26, y + 30], golvM: [cxj, floorY], sang: [cxj - 28, floorY - 6], golvV: [x + 18, floorY], golvH: [x + w - 22, floorY] }[dr.slot]; if (pos && dr.age > 0.3) sparkle(c, pos[0], pos[1] - 8, dr.age - 0.3, 22); }
   // figuren (eller ägget)
   o.inner?.(c, floorY + 3);
-  // smutsen: löv och mossklumpar som går att torka bort
+  // smutsen: löv och mossklumpar som går att torka bort (DIRT_HIT = mitten för trycket)
   for (const d of o.dirt || []) {
     const dx = Math.round(x + 10 + d.u * (w - 20)), dy = Math.round(y + 14 + d.v * (h - 40));
-    if (d.k === 0) { rect(c, dx, dy, 5, 3, '#a07c48'); rect(c, dx + 1, dy, 3, 1, '#c8a062'); rect(c, dx + 2, dy + 3, 1, 1, '#74482c'); }
-    else if (d.k === 1) { rect(c, dx, dy, 4, 4, '#96643c'); rect(c, dx + 1, dy + 1, 2, 2, '#74482c'); rect(c, dx, dy, 1, 1, '#b98450'); }
-    else { rect(c, dx, dy + 1, 6, 2, 'rgba(160,124,72,0.7)'); rect(c, dx + 1, dy, 4, 1, 'rgba(200,160,98,0.6)'); }
+    if (d.k === 0) { rect(c, dx, dy + 1, 8, 4, selout('#a07c48')); rect(c, dx + 1, dy, 6, 5, selout('#a07c48')); rect(c, dx + 1, dy + 1, 6, 3, '#a07c48'); rect(c, dx + 2, dy + 1, 4, 1, '#c8a062'); rect(c, dx + 4, dy + 5, 1, 2, '#74482c'); }
+    else if (d.k === 1) { rect(c, dx, dy + 1, 7, 5, selout('#96643c')); rect(c, dx + 1, dy, 5, 7, selout('#96643c')); rect(c, dx + 1, dy + 1, 5, 5, '#96643c'); rect(c, dx + 2, dy + 2, 3, 3, '#74482c'); rect(c, dx + 1, dy + 1, 2, 1, '#b98450'); }
+    else { rect(c, dx, dy + 1, 9, 3, 'rgba(160,124,72,0.75)'); rect(c, dx + 1, dy, 7, 1, 'rgba(200,160,98,0.65)'); rect(c, dx + 2, dy + 4, 5, 1, 'rgba(160,124,72,0.5)'); }
   }
   // eldflugor i burken
   const nf = o.flies ?? 3;
@@ -400,5 +427,41 @@ export function jarArt(c, x, y, w, h, o) {
   rect(c, x + w / 2 - 4, ly - 3, 8, 3, M[1]); rect(c, x + w / 2 - 3, ly - 4, 6, 1, M[0]); rect(c, x + w / 2 - 1, ly - 5, 2, 1, '#ff9ec4');
   // natt: burken lyser varmt inifrån
   if (o.night) glow(c, x + w / 2, y + h / 2, w * 0.6, '#ffd0e0', 0.35);
+  // nyss städad: en glansstrimma sveper över glaset (o.gleam = sekunder sedan)
+  if (o.gleam != null && o.gleam < 1.1) {
+    const gx = x - 20 + (o.gleam / 1.1) * (w + 40);
+    c.save(); c.beginPath(); c.rect(x + 3, y + 6, w - 6, h - 10); c.clip(); c.globalAlpha = 0.7;
+    for (let j = 0; j < h; j += 2) { rect(c, gx + j * 0.35, y + 6 + j, 6, 2, '#fff8ec'); rect(c, gx + 10 + j * 0.35, y + 6 + j, 2, 2, '#fff8ec'); }
+    c.restore();
+    sparkle(c, x + w / 2, y + h / 2, o.gleam, w * 0.45);
+  }
+}
+// gnistor som sprids ut från (x, y): age i sekunder, r = hur långt de når
+export function sparkle(c, x, y, age, r = 20) {
+  if (age < 0 || age > 0.9) return;
+  const u = age / 0.9;
+  for (let i = 0; i < 10; i++) {
+    const a = i * 0.63 + 0.3, d = r * (0.3 + u * 0.7) * (0.7 + (i % 3) * 0.15), sx = Math.round(x + Math.cos(a) * d), sy = Math.round(y + Math.sin(a) * d * 0.8);
+    const col = ['#fff8ec', '#fff0a0', '#ff9ec4', '#a8e4f0'][i % 4];
+    if (u < 0.6 || i % 2) { rect(c, sx, sy - 1, 1, 3, col); rect(c, sx - 1, sy, 3, 1, col); }
+  }
+}
+
+// ---------- mössor och hattar (garderoben) ----------
+// ritas på huvudet: fötterna = (8, 11) i en 16×12-buffert
+export const HATS = ['julmossa', 'blomkrans', 'stjarna', 'rosett', 'lovhatt', 'krona'];
+const hcache = new Map();
+export function hatSprite(id) {
+  let k = hcache.get(id);
+  if (k) return k;
+  const P = new Pix(18, 14), x = 9, b = 12;
+  if (id === 'julmossa') { for (let j = 0; j < 8; j++) P.rect(x - 5 + Math.floor(j / 2), b - 3 - j, 11 - j - Math.floor(j / 2), 1, j < 2 ? '#c23e3a' : j % 3 ? '#e8604c' : '#c23e3a'); P.rect(x + 3, b - 11, 2, 2, '#e8604c'); P.ell(x + 6, b - 11, 2, 2, '#fff8ec'); P.rect(x - 6, b - 2, 13, 3, '#fff8ec'); P.rect(x - 6, b, 13, 1, '#f0e4cc'); }
+  if (id === 'blomkrans') { P.rect(x - 6, b - 2, 13, 2, '#76ae44'); P.rect(x - 6, b - 2, 13, 1, '#a8d65a'); [[-5, '#ff9ec4'], [-1, '#fff0a0'], [3, '#a8e4f0'], [6, '#ff9ec4']].forEach(([dx, col]) => { P.ell(x + dx, b - 3, 1.8, 1.8, col); P.px(x + dx, b - 3, '#f6d050'); }); }
+  if (id === 'stjarna') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 1, b - 9, 3, 7, g[1]); P.rect(x - 4, b - 7, 9, 3, g[1]); P.rect(x - 2, b - 4, 2, 2, g[2]); P.rect(x + 1, b - 4, 2, 2, g[2]); P.px(x, b - 10, g[0]); P.px(x - 1, b - 8, g[0]); P.px(x - 3, b - 7, g[0]); P.rect(x, b - 2, 1, 2, '#d8a030'); }
+  if (id === 'rosett') { P.ell(x - 3, b - 3, 3, 2.6, '#ff9ec4'); P.ell(x + 3, b - 3, 3, 2.6, '#ff9ec4'); P.px(x - 4, b - 4, '#ffd0e0'); P.px(x + 2, b - 4, '#ffd0e0'); P.rect(x - 1, b - 4, 2, 3, '#e070a0'); P.rect(x - 2, b - 1, 1, 2, '#e070a0'); P.rect(x + 1, b - 1, 1, 2, '#e070a0'); }
+  if (id === 'lovhatt') { P.ell(x, b - 2, 7, 2.2, '#4c8a36'); P.ell(x, b - 4, 5, 3.2, '#76ae44'); P.ell(x - 1, b - 5, 3, 1.8, '#a8d65a'); P.rect(x, b - 9, 1, 3, '#7c4a2a'); P.ell(x + 2, b - 9, 1.8, 1, '#86c04a'); }
+  if (id === 'krona') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 5, b - 4, 11, 4, g[1]); P.rect(x - 5, b - 1, 11, 1, g[2]); for (const dx of [-5, -1, 3]) { P.rect(x + dx, b - 7, 3, 3, g[1]); P.px(x + dx + 1, b - 8, g[0]); } P.rect(x - 5, b - 4, 11, 1, g[0]); P.px(x - 3, b - 2, '#e8604c'); P.px(x + 1, b - 2, '#5a90dc'); P.px(x + 4, b - 2, '#86c04a'); }
+  k = P.kontur().canvas(); hcache.set(id, k);
+  return k;
 }
 export { Pix };

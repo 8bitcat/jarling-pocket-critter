@@ -124,6 +124,6 @@ export function modal(c, w, h, title, onClose, kind = 'stone') {
   panel(c, x, y, w, h, kind);
   if (kind === 'stone') { rect(c, x + 5, y + 12, w - 10, h - 17, PAL.tra4); rect(c, x + 6, y + 13, w - 12, h - 19, PAL.cream); rect(c, x + 6, y + 13, w - 12, 1, PAL.cream2); rect(c, x + 6, y + 13, 1, h - 19, PAL.cream2); rect(c, x + 6, y + h - 7, w - 12, 1, PAL.cream0); }
   if (title) pennant(c, V.W / 2, y - 7, title);
-  if (onClose) iconButton(c, x + w - 16, y - 8, 'close', onClose, { size: 18, on: true });
+  if (onClose) iconButton(c, x + w - 19, y - 10, 'close', onClose, { size: 22, on: true });
   return kind === 'stone' ? { x: x + 9, y: y + 17, w: w - 18, h: h - 23 } : { x: x + 6, y: y + 12, w: w - 12, h: h - 18 };
 }

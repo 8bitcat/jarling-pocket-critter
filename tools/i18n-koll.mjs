@@ -31,7 +31,7 @@ globalThis.document ??= { createElement: () => ({ getContext: () => ({ fillRect(
 const { textW } = await import(pathToFileURL(path.join(ROOT, 'js/font.js')).href);
 const D = await import(pathToFileURL(path.join(ROOT, 'js/data.js')).href);
 // Jarling: knapparna i de två raderna (~55 px), flikarna, märket i butiken och formernas namn i formboken (4 per rad)
-const BREDD = { Feed: 54, Play: 54, Clean: 54, Sleep: 54, Wake: 54, Forms: 54, Furniture: 54, Friends: 54, Shop: 54, 'Best value': 90, Skip: 90, Back: 90, Next: 90, Done: 90, Visit: 48 };
+const BREDD = { Feed: 54, Play: 54, Clean: 54, Sleep: 54, Wake: 54, Forms: 54, Furniture: 54, Friends: 54, Shop: 54, 'Best value': 90, Skip: 90, Back: 90, Next: 90, Done: 90, Visit: 48, Gift: 30, Menu: 30, Hats: 72, Fireflies: 96, Bubbles: 96 };
 for (const f of D.FORMS) BREDD[f.name[0]] = 64;
 const PETORD = [];
 const MATT = (s) => textW(String(s).replace(/\{\d\}/g, '888'));

@@ -30,7 +30,7 @@ const modal = (m, d = null) => ev(([m, d]) => { const G = window.__jl.G; G.modal
 const close = () => ev(() => { const G = window.__jl.G; G.modal = null; G.queue.length = 0; });
 await shot('agg');
 await tapR('burk'); await tapR('burk'); await tapR('burk');
-await pg.waitForTimeout(500);
+await pg.waitForTimeout(2600);
 await shot('namn');
 await close();
 await modal('guide'); await ev(() => { window.__jl.G.guideStep = 0; });

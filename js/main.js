@@ -52,14 +52,15 @@ G.onForv = (f) => {
 };
 // efter första matningen: spelets egen ruta om påminnelser (sedan Apples)
 G.onFed = () => { if (canAsk() && !S.seen.notisFragad) { S.seen.notisFragad = 1; persist(); G.show('notis'); } };
-// leken är slut
+// leken är slut (eldflugorna eller bubblorna)
 G.onLekOver = (o) => {
   goHome();
   S.glimmer += o.glimmer; persist();
-  G.st8(o.avbruten ? 'lek_avbruten' : 'lek_klar');
+  G.st8((o.bubbel ? 'bubbel_' : 'lek_') + (o.avbruten ? 'avbruten' : 'klar'));
   if (o.caught > 0 || !o.avbruten) {
-    const r = played(o.caught);
-    G.show('reward', { form: jar().form, title: L(['{0} fireflies!', '{0} eldflugor!'], o.caught), body: L(['+{0} glimmer. {1} had so much fun.', '+{0} glimmer. {1} hade så roligt.'], o.glimmer, jar().namn) + (o.gold ? ' ' + L(['Golden fireflies: {0}', 'Guldflugor: {0}'], o.gold) : '') });
+    const r = played(o.bubbel ? 0 : o.caught, jar(), o.snow || 0);
+    const title = o.bubbel ? L(['{0} bubbles!', '{0} bubblor!'], o.caught) : L(['{0} fireflies!', '{0} eldflugor!'], o.caught);
+    G.show('reward', { form: jar().form, title, body: L(['+{0} glimmer. {1} had so much fun.', '+{0} glimmer. {1} hade så roligt.'], o.glimmer, jar().namn) + (o.gold ? ' ' + L(['Golden fireflies: {0}', 'Guldflugor: {0}'], o.gold) : '') + (o.snow ? ' ' + L(['Snowflakes: {0}', 'Snöflingor: {0}'], o.snow) : '') });
     after(r);
   }
 };
@@ -92,7 +93,7 @@ function boot() {
 }
 boot();
 
-let last = performance.now(), saveT = 0;
+let last = performance.now(), saveT = 0, lastModal = null, modalT0 = 0;
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(now) {
@@ -100,7 +101,13 @@ function frame(now) {
   ctx.imageSmoothingEnabled = false;
   begin();
   if (G.screen === 'lek') { updateLek(dt); drawLek(ctx); } else drawHome(ctx);
-  if (G.modal) drawModal(ctx);
+  // rutorna poppar upp: 85 % → 100 % på 0,15 s (guiden ritas direkt, den pekar på riktiga knappar)
+  if (G.modal !== lastModal) { lastModal = G.modal; modalT0 = G.t; }
+  if (G.modal) {
+    const a = (G.t - modalT0) / 0.15;
+    if (a < 1 && G.modal !== 'guide') { const k = 0.85 + 0.15 * (1 - (1 - a) * (1 - a)); ctx.save(); ctx.translate(V.W / 2, V.H / 2); ctx.scale(k, k); ctx.translate(-V.W / 2, -V.H / 2); drawModal(ctx); ctx.restore(); }
+    else drawModal(ctx);
+  }
   drawToast(ctx);
   end();
   if ((saveT += dt) > 20) { saveT = 0; persist(); }
