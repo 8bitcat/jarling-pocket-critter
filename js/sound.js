@@ -1,144 +1,126 @@
-// Ljudet. Filerna i audio/sfx och audio/music görs av vår lokala AI (ACE-Step + Stable Audio, ai-ljud/jl_kedja.sh;
-// tills den har gått ligger AI-ljud från våra andra spel som reserv, se audio/KALLOR.md).
-// Saknas en fil spelas en enkel syntton i stället, så att varje tryck alltid hörs. Musik och ljud slås av var för sig.
-const KEY = 'jarling.ljud';
-const S = (() => { try { return { music: true, sfx: true, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { music: true, sfx: true }; } })();
-const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* ok */ } };
-export const soundOn = () => S.sfx, musicOn = () => S.music;
+// Jarlings ljud (skrivet för Jarling 18 dec 2026). Tre bussar: effekter, musik och rummets bakgrundsljud.
+// Filerna ligger i audio/sfx/<namn>.m4a och audio/music/<namn>.m4a (lokal AI, se audio/KALLOR.md). Finns inte en fil
+// spelas speldosans syntljud i stället, så varje tryck hörs ändå. Musik och effekter slås av var för sig.
+const LAGRING = 'jarling.ljud';
+const val = { music: true, sfx: true };
+try { Object.assign(val, JSON.parse(localStorage.getItem(LAGRING) || '{}')); } catch { /* första starten */ }
+const spara = () => { try { localStorage.setItem(LAGRING, JSON.stringify(val)); } catch { /* ok */ } };
+export const soundOn = () => val.sfx;
+export const musicOn = () => val.music;
 
-let ac = null, master = null, musicGain = null, ambGain = null, glideGain = null;
-const bufs = new Map(), missing = new Set();
-const SFX = ['klick', 'oppna', 'stang', 'fel', 'kop', 'gava', 'streak', 'mumsa', 'pip', 'kurr', 'gaspa', 'snark', 'glas', 'fanga', 'guldfluga', 'stad', 'glitter', 'forvandling', 'klacka', 'mobel', 'present', 'vakna', 'amb_natt', 'amb_dag'];
-const MUSIC = ['meny', 'natt', 'lek'];
+const EFFEKTER = 'klick oppna stang fel kop gava streak mumsa pip kurr gaspa snark glas fanga guldfluga stad glitter forvandling klacka mobel present vakna amb_natt amb_dag'.split(' ');
+let ac = null;
+const buss = {};                       // effekter, musik, miljo: GainNode
+const ljud = new Map();                // sökväg → AudioBuffer, eller null om filen saknas
+const vantar = new Map();              // sökväg → Promise medan filen laddas
 
-function ctxOk() {
+function motor() {
   if (!ac) {
-    try {
-      ac = new (window.AudioContext || window.webkitAudioContext)();
-      master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination);
-      musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(ac.destination);
-      ambGain = ac.createGain(); ambGain.gain.value = 0; ambGain.connect(ac.destination);
-      glideGain = ac.createGain(); glideGain.gain.value = 0; glideGain.connect(ac.destination);
-    } catch { return false; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+    for (const [namn, start] of [['effekter', 0.9], ['musik', 0], ['miljo', 0]]) { buss[namn] = ac.createGain(); buss[namn].gain.value = start; buss[namn].connect(ac.destination); }
   }
   if (ac.state === 'suspended') ac.resume().catch(() => {});
-  return true;
+  return ac;
 }
-async function loadBuf(path) {
-  if (bufs.has(path)) return bufs.get(path);
-  if (missing.has(path)) return null;
-  try {
-    const r = await fetch(path);
-    // iPhone: Capacitors filserver svarar ljudfiler med status 0 (ok = false) fast filen kom (APPLE-FEL.md, Beacon Beat 5c97e93).
-    if ((!r.ok && r.status !== 0)) throw 0;
-    const b = await ac.decodeAudioData(await r.arrayBuffer());
-    bufs.set(path, b);
-    return b;
-  } catch { missing.add(path); return null; }
+function hamta(sokvag) {
+  if (ljud.has(sokvag)) return Promise.resolve(ljud.get(sokvag));
+  if (!vantar.has(sokvag)) {
+    vantar.set(sokvag, (async () => {
+      let b = null;
+      try {
+        const svar = await fetch(sokvag);
+        // Capacitor på iPhone svarar ljudfiler med status 0 fast filen kom (APPLE-FEL.md); bara riktiga fel räknas
+        if (svar.ok || svar.status === 0) b = await ac.decodeAudioData(await svar.arrayBuffer());
+      } catch { b = null; }
+      ljud.set(sokvag, b); vantar.delete(sokvag);
+      return b;
+    })());
+  }
+  return vantar.get(sokvag);
 }
-export function preload() { if (!ctxOk()) return; for (const n of SFX) loadBuf(`audio/sfx/${n}.m4a`); }
+const sfx = (n) => `audio/sfx/${n}.m4a`;
 
-// reservljud: korta synttoner. [vågform, frekvenser, längd per ton, styrka]
-const SYN = {
-  klick: ['square', [1200], 0.025, 0.04], oppna: ['triangle', [523, 659], 0.05, 0.08], stang: ['triangle', [659, 523], 0.05, 0.08], fel: ['square', [160], 0.12, 0.07],
-  kop: ['triangle', [1047, 1319, 1568], 0.08, 0.1], gava: ['triangle', [523, 784, 1047, 1568], 0.08, 0.11], streak: ['triangle', [784, 988, 1175], 0.09, 0.08],
-  mumsa: ['square', [220, 0, 240, 0, 210], 0.05, 0.05], pip: ['sine', [1319, 1760], 0.06, 0.09], kurr: ['sine', [330, 294, 330], 0.08, 0.08],
-  gaspa: ['sine', [659, 523, 392], 0.12, 0.07], snark: ['sine', [110, 98], 0.3, 0.05], glas: ['sine', [2637, 3136], 0.06, 0.06],
-  fanga: ['sine', [1568, 2093], 0.04, 0.08], guldfluga: ['sine', [1568, 2093, 2637, 3136], 0.05, 0.09], stad: ['triangle', [1760, 1975], 0.03, 0.05],
-  glitter: ['sine', [2093, 2637, 3136, 2637], 0.04, 0.06], forvandling: ['triangle', [523, 659, 784, 1047, 1319, 1568, 2093], 0.11, 0.12],
-  klacka: ['square', [300, 0, 260, 0, 420], 0.05, 0.07], mobel: ['triangle', [196, 262], 0.06, 0.1], present: ['triangle', [784, 1047, 1319], 0.08, 0.1],
-  vakna: ['triangle', [523, 659, 784, 1047], 0.1, 0.09],
+// ---------- speldosans reservljud ----------
+// «vågform styrka tonlängd: toner» (Hz, 0 = paus); s = sinus, t = triangel, q = fyrkant
+const SYNT = {
+  klick: 'q .04 .025: 1200', oppna: 't .08 .05: 523 659', stang: 't .08 .05: 659 523', fel: 'q .07 .12: 160',
+  kop: 't .1 .08: 1047 1319 1568', gava: 't .11 .08: 523 784 1047 1568', streak: 't .08 .09: 784 988 1175',
+  mumsa: 'q .05 .05: 220 0 240 0 210', pip: 's .09 .06: 1319 1760', kurr: 's .08 .08: 330 294 330',
+  gaspa: 's .07 .12: 659 523 392', snark: 's .05 .3: 110 98', glas: 's .06 .06: 2637 3136',
+  fanga: 's .08 .04: 1568 2093', guldfluga: 's .09 .05: 1568 2093 2637 3136', stad: 't .05 .03: 1760 1975',
+  glitter: 's .06 .04: 2093 2637 3136 2637', forvandling: 't .12 .11: 523 659 784 1047 1319 1568 2093',
+  klacka: 'q .07 .05: 300 0 260 0 420', mobel: 't .1 .06: 196 262', present: 't .1 .08: 784 1047 1319', vakna: 't .09 .1: 523 659 784 1047',
 };
-function synth(name, vol) {
-  const d = SYN[name]; if (!d) return;
-  const [type, freqs, len, gain] = d;
-  freqs.forEach((f, i) => {
-    if (!f) return;
-    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * len;
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(gain * vol, t0 + 0.005); g.gain.exponentialRampToValueAtTime(0.0008, t0 + len * 1.8);
-    o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + len * 2);
-  });
+const VAG = { s: 'sine', t: 'triangle', q: 'square' };
+function ton(hz, start, langd, vag, styrka, mal) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = vag; o.frequency.value = hz;
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(styrka, start + Math.min(0.01, langd / 4));
+  g.gain.exponentialRampToValueAtTime(0.0008, start + langd);
+  o.connect(g); g.connect(mal);   // två anrop: äldre Safari returnerar inte noden från connect
+  o.start(start); o.stop(start + langd + 0.05);
 }
-export function play(name, vol = 1, rate = 1) {
-  if (!S.sfx || !ctxOk()) return;
-  const b = bufs.get(`audio/sfx/${name}.m4a`);
-  if (!b) { loadBuf(`audio/sfx/${name}.m4a`); synth(name, vol); return; }
-  const src = ac.createBufferSource(), g = ac.createGain();
-  src.buffer = b; src.playbackRate.value = rate; g.gain.value = vol;
-  src.connect(g); g.connect(master); src.start();
+function synt(namn, vol) {
+  const rad = SYNT[namn]; if (!rad) return;
+  const [huvud, toner] = rad.split(':'), [v, styrka, langd] = huvud.split(' ');
+  toner.trim().split(' ').map(Number).forEach((hz, i) => { if (hz) ton(hz, ac.currentTime + i * +langd, 1.8 * +langd, VAG[v], +styrka * vol, buss.effekter); });
 }
-// figurens röst när texten skrivs fram: ett kort mummel i figurens tonläge
-let lastBlip = 0;
-export function blip(pitch = 'mellan') {
-  if (!S.sfx || !ctxOk()) return;
-  const now = performance.now();
-  if (now - lastBlip < 70) return;
-  lastBlip = now;
-  const f = ({ lag: 150, mellan: 250, hog: 380 })[pitch] || 250;
-  const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime;
-  o.type = 'square'; o.frequency.value = f * (0.9 + Math.random() * 0.25);
-  g.gain.setValueAtTime(0.028, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
-  o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 0.06);
+export function play(namn, vol = 1, rate = 1) {
+  if (!val.sfx || !motor()) return;
+  const b = ljud.get(sfx(namn));
+  if (!b) { if (!ljud.has(sfx(namn))) hamta(sfx(namn)); synt(namn, vol); return; }
+  const kalla = ac.createBufferSource(), g = ac.createGain();
+  kalla.buffer = b; kalla.playbackRate.value = rate; g.gain.value = vol;
+  kalla.connect(g); g.connect(buss.effekter); kalla.start();
 }
 
-// reservmusik: pentatoniska slingor (midinoter, 0 = paus), melodi i åttondelar och bas i fjärdedelar
-const PAT = {
-  meny: { bpm: 80, bas: [48, 55, 52, 55, 45, 52, 47, 55], mel: [76, 0, 79, 84, 0, 79, 76, 0, 74, 0, 72, 74, 0, 76, 79, 0] },
-  natt: { bpm: 60, bas: [45, 52, 48, 52, 43, 50, 47, 50], mel: [69, 0, 0, 72, 0, 0, 76, 0, 74, 0, 0, 72, 0, 0, 69, 0] },
-  lek: { bpm: 116, bas: [48, 55, 50, 57, 45, 52, 47, 55], mel: [72, 76, 79, 76, 81, 79, 76, 74, 72, 74, 76, 79, 84, 81, 79, 0] },
+// ---------- musik och rummets ljud ----------
+// reservmusik: speldosa i åttondelar över en bas i fjärdedelar (midinoter, 0 = paus)
+const SLINGOR = {
+  meny: [80, '48 55 52 55 45 52 47 55', '76 0 79 84 0 79 76 0 74 0 72 74 0 76 79 0'],
+  natt: [60, '45 52 48 52 43 50 47 50', '69 0 0 72 0 0 76 0 74 0 0 72 0 0 69 0'],
+  lek: [116, '48 55 50 57 45 52 47 55', '72 76 79 76 81 79 76 74 72 74 76 79 84 81 79 0'],
 };
-function synthMusic(name) {
-  const p = PAT[name], len = 60 / p.bpm / 2;
-  let i = 0, next = ac.currentTime + 0.5;
-  const note = (m, t, d, type, vol) => {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.value = 440 * 2 ** ((m - 69) / 12);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
-    o.connect(g); g.connect(musicGain); o.start(t); o.stop(t + d + 0.05);
-  };
-  const id = setInterval(() => {
-    while (next < ac.currentTime + 0.3) {
-      const m = p.mel[i % p.mel.length]; if (m) note(m, next, len * 1.6, 'triangle', 0.1);
-      if (i % 2 === 0) note(p.bas[(i >> 1) % p.bas.length], next, len * 1.9, 'sine', 0.16);
-      next += len; i++;
+function speldosa(namn) {
+  const [bpm, basRad, melRad] = SLINGOR[namn], bas = basRad.split(' ').map(Number), mel = melRad.split(' ').map(Number);
+  const atton = 30 / bpm, hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  let steg = 0, nasta = ac.currentTime + 0.5;
+  const klocka = setInterval(() => {
+    for (; nasta < ac.currentTime + 0.3; nasta += atton, steg++) {
+      const m = mel[steg % mel.length];
+      if (m) ton(hz(m), nasta, 1.6 * atton, 'triangle', 0.1, buss.musik);
+      if (!(steg & 1)) ton(hz(bas[(steg >> 1) % bas.length]), nasta, 1.9 * atton, 'sine', 0.16, buss.musik);
     }
   }, 100);
-  return { stop: () => clearInterval(id) };
+  return { stop: () => clearInterval(klocka) };
 }
-
-// musik och bakgrundsljud: en slinga i taget av varje, mjuk övergång
-const loops = { music: { name: null, src: null, gain: () => musicGain, vol: 0.34 }, amb: { name: null, src: null, gain: () => ambGain, vol: 0.3 }, glide: { name: null, src: null, gain: () => glideGain, vol: 0.5 } };
-async function setLoop(kind, name, path) {
-  const L = loops[kind];
-  if (L.name === name) return;
-  L.name = name;
-  if (!ctxOk()) return;
-  const g = L.gain(), t = ac.currentTime;
-  g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, 0.25);
-  const old = L.src; L.src = null;
-  if (old) setTimeout(() => { try { old.stop(); } catch { /* ok */ } }, 900);
-  if (!name) return;
-  const b = await loadBuf(path);
-  if (L.name !== name) return;
-  if (!b) {
-    // ingen musikfil (AI-musiken kommer med självuppdateringen): en enkel syntslinga, så att musiken ändå hörs
-    if (kind === 'music' && PAT[name]) { L.src = synthMusic(name); g.gain.setTargetAtTime(S.music ? L.vol : 0, ac.currentTime + 0.4, 0.5); }
-    return;
-  }
-  const src = ac.createBufferSource(); src.buffer = b; src.loop = true; src.connect(g);
-  src.start(ac.currentTime + (kind === 'glide' ? 0 : 0.6)); L.src = src;
-  const on = kind === 'music' ? S.music : S.sfx;
-  g.gain.setTargetAtTime(on ? L.vol : 0, ac.currentTime + (kind === 'glide' ? 0.02 : 0.6), kind === 'glide' ? 0.08 : 0.5);
+// en slinga per buss; byte tonar ut den gamla och in den nya
+const spar = { musik: { namn: null, kalla: null, niva: 0.34, pa: () => val.music }, miljo: { namn: null, kalla: null, niva: 0.3, pa: () => val.sfx } };
+async function slinga(bussNamn, namn, sokvag) {
+  const S = spar[bussNamn];
+  if (S.namn === namn) return;
+  S.namn = namn;
+  if (!motor()) return;
+  const g = buss[bussNamn].gain;
+  g.cancelScheduledValues(ac.currentTime); g.setTargetAtTime(0, ac.currentTime, 0.25);
+  const gammal = S.kalla; S.kalla = null;
+  if (gammal) setTimeout(() => { try { gammal.stop(); } catch { /* redan stoppad */ } }, 900);
+  if (!namn) return;
+  const b = await hamta(sokvag);
+  if (S.namn !== namn) return;            // hann bytas medan filen laddades
+  if (b) {
+    const k = ac.createBufferSource(); k.buffer = b; k.loop = true; k.connect(buss[bussNamn]);
+    k.start(ac.currentTime + 0.6); S.kalla = k;
+  } else if (bussNamn === 'musik' && SLINGOR[namn]) S.kalla = speldosa(namn);
+  else return;
+  g.setTargetAtTime(S.pa() ? S.niva : 0, ac.currentTime + 0.5, 0.5);
 }
-export const music = (name) => setLoop('music', name, `audio/music/${name}.m4a`);
-export const ambience = (name) => setLoop('amb', name, `audio/sfx/${name}.m4a`);
-// en extra slinga (t.ex. eldflugornas surr i leken)
-export function loopOn(name, vol = 0.5) { loops.glide.vol = vol; setLoop('glide', name, `audio/sfx/${name}.m4a`); }
-export function loopOff() { setLoop('glide', null, null); }
-export function setMusic(on) { S.music = !!on; persist(); if (ac) musicGain.gain.setTargetAtTime(on && loops.music.src ? loops.music.vol : 0, ac.currentTime, 0.2); }
-export function setSfx(on) { S.sfx = !!on; persist(); if (ac) { ambGain.gain.setTargetAtTime(on && loops.amb.src ? loops.amb.vol : 0, ac.currentTime, 0.2); glideGain.gain.setTargetAtTime(on && loops.glide.src ? loops.glide.vol : 0, ac.currentTime, 0.1); } }
-// iOS: ljudet får starta först efter ett tryck
-export function unlock() { if (ctxOk()) preload(); }
-document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend().catch(() => {}); else ac.resume().catch(() => {}); });
-export const _sound = { SFX, MUSIC };
+export const music = (namn) => slinga('musik', namn, `audio/music/${namn}.m4a`);
+export const ambience = (namn) => slinga('miljo', namn, sfx(namn));
+const vrid = (bussNamn) => { if (ac) buss[bussNamn].gain.setTargetAtTime(spar[bussNamn].kalla && spar[bussNamn].pa() ? spar[bussNamn].niva : 0, ac.currentTime, 0.2); };
+export function setMusic(pa) { val.music = !!pa; spara(); vrid('musik'); }
+export function setSfx(pa) { val.sfx = !!pa; spara(); vrid('miljo'); }
+// iOS släpper fram ljudet först efter ett tryck: då startar motorn och effekterna laddas
+export function unlock() { if (motor()) EFFEKTER.forEach((n) => hamta(sfx(n))); }
+document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
