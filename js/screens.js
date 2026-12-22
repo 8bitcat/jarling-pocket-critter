@@ -262,7 +262,8 @@ export function drawHome(c) {
   const by = V.H - V.bot - 46;
   const n24 = found(JARLING_FORMS) + found(SKYMNING_FORMS);
   const nTot = owns('andraagget') ? 32 : 24;
-  [['formbok', 'book', L(['Forms', 'Former']), () => G.show('formbok'), newEggReady(J) || malKlara() > 0],
+  const mk = malKlara();
+  [['formbok', 'book', L(['Forms', 'Former']), () => { if (mk > 0 && !newEggReady(J)) G.fbTab = 'mal'; G.show('formbok'); }, newEggReady(J) && !mk],
     ['mobler', 'chair', L(['Furniture', 'Möbler']), () => { G.show('mobler'); G.st8('mobler_oppnad'); }, false],
     ['vanner', 'friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
     ['butik', 'shop', L(['Shop', 'Butik']), () => { G.show('shop'); G.st8('butik_oppnad'); }, false],
@@ -270,6 +271,7 @@ export function drawHome(c) {
     const x = V.cx + 6 + i * (gw + 3);
     G.rects[id] = { x, y: by, w: gw, h: 40 };
     button(c, x, by, gw, 40, '', fn, { kind: 'cream', dot: d, noDeco: true, disabled: eggNow && id !== 'butik', onDisabled: () => say1(L(['Hatch the egg first: tap it three times.', 'Kläck ägget först: tryck tre gånger på det.'])) });
+    if (id === 'formbok' && mk > 0) numDot(c, x + gw - 7, by - 5, mk);
     if (id === 'formbok') { const cnt = `${n24}/${nTot}`, cw2 = 16 + 2 + textW(cnt), ix = Math.round(x + gw / 2 - cw2 / 2); icon(c, ic, ix, by + 4, { alpha: eggNow ? 0.5 : 1 }); text(c, cnt, ix + 18, by + 8, { color: PAL.red2 }); }
     else icon(c, ic, x + gw / 2 - 8, by + 4, { alpha: eggNow && id !== 'butik' ? 0.5 : 1 });
     text(c, fit(lab, gw - 4), x + gw / 2, by + 25, { align: 'c', color: PAL.ink1 });
@@ -455,13 +457,16 @@ M.namn = (c, d) => {
 
 // ---------- formboken ----------
 M.formbok = (c) => {
-  const J = jar(), tab = G.fbTab === 's' ? 's' : 'j', r = modal(c, 244, 392, L(['Form book', 'Formboken']), () => { G.fbSel = null; G.close(); });
+  const J = jar(), tab = ['s', 'mal'].includes(G.fbTab) ? G.fbTab : 'j', r = modal(c, 244, 392, L(['Form book', 'Formboken']), () => { G.fbSel = null; G.close(); });
   const list = tab === 's' ? SKYMNING_FORMS : JARLING_FORMS;
-  // flikarna (Jarling, Skymning) och målen (trofén)
-  const tw = (r.w - 4 - 30) / 2, nk = malKlara();
-  button(c, r.x, r.y, tw, 24, L(['Jarling {0}/24', 'Jarling {0}/24'], found(JARLING_FORMS)), () => { G.fbTab = 'j'; G.fbSel = null; }, { kind: tab === 'j' ? 'red' : 'cream', noDeco: true });
-  button(c, r.x + tw + 2, r.y, tw, 24, L(['Twilight {0}/8', 'Skymning {0}/8'], found(SKYMNING_FORMS)), () => { G.fbTab = 's'; G.fbSel = null; }, { kind: tab === 's' ? 'red' : 'cream', noDeco: true, icon: owns('andraagget') ? null : 'lock' });
-  button(c, r.x + r.w - 30, r.y, 28, 24, '', () => { G.modal = 'mal'; G.mdata = {}; G.st8('mal_oppnad'); }, { kind: 'brass', icon: 'trophy', dot: nk > 0, noDeco: true });
+  // flikarna: Jarling, Skymning och (u11) Mål med en siffra för mål som väntar på att hämtas
+  const tw = Math.floor((r.w - 6) / 3), nk = malKlara(), klara = MAL.filter((m) => S.mal[m.id]).length;
+  button(c, r.x, r.y, tw, 24, fit(L(['Jarling {0}/24', 'Jarling {0}/24'], found(JARLING_FORMS)), tw - 4), () => { G.fbTab = 'j'; G.fbSel = null; }, { kind: tab === 'j' ? 'red' : 'cream', noDeco: true });
+  const lock = !owns('andraagget');
+  button(c, r.x + tw + 3, r.y, tw, 24, fit(lock ? L(['Twilight', 'Skymning']) : L(['Twilight {0}/8', 'Skymning {0}/8'], found(SKYMNING_FORMS)), tw - (lock ? 22 : 4)), () => { G.fbTab = 's'; G.fbSel = null; }, { kind: tab === 's' ? 'red' : 'cream', noDeco: true, icon: lock ? 'lock' : null });
+  button(c, r.x + 2 * (tw + 3), r.y, tw, 24, fit(L(['Goals {0}/{1}', 'Mål {0}/{1}'], klara, MAL.length), tw - 22), () => { G.fbTab = 'mal'; G.fbSel = null; if (tab !== 'mal') G.st8('mal_oppnad'); }, { kind: tab === 'mal' ? 'red' : 'brass', noDeco: true, icon: 'trophy' });
+  if (nk > 0) numDot(c, r.x + 3 * tw + 6 - 7, r.y - 4, nk);
+  if (tab === 'mal') { malLista(c, r, r.y + 30); return; }
   let y = r.y + 30;
   // ett nytt ägg att väcka
   if (newEggReady(J)) {
@@ -611,11 +616,12 @@ function malVarde(v) {
   return 0;
 }
 export const malKlara = () => MAL.filter((m) => !S.mal[m.id] && malVarde(m.v) >= m.n).length;
-M.mal = (c) => {
-  const r = modal(c, 236, 372, L(['Goals', 'Mål']), () => { G.modal = 'formbok'; });
+// målen visas som fliken Mål i Formboken (u11); M.mal öppnar Formboken på den fliken
+M.mal = () => { G.modal = 'formbok'; G.fbTab = 'mal'; };
+function malLista(c, r, top) {
   const done = MAL.filter((m) => S.mal[m.id]).length;
-  text(c, L(['{0}/{1} goals reached', '{0}/{1} mål klara'], done, MAL.length), r.x + r.w / 2, r.y + 2, { align: 'c', color: PAL.red2 });
-  const y0 = r.y + 14, rowH = 30, off = scroll(c, 'mal', r.x, y0, r.w, r.y + r.h - y0, MAL.length * rowH);
+  text(c, L(['{0}/{1} goals reached', '{0}/{1} mål klara'], done, MAL.length), r.x + r.w / 2, top + 2, { align: 'c', color: PAL.red2 });
+  const y0 = top + 14, rowH = 30, off = scroll(c, 'mal', r.x, y0, r.w, r.y + r.h - y0, MAL.length * rowH);
   MAL.forEach((m, i) => {
     const yy = y0 + i * rowH - off, v = Math.min(m.n, malVarde(m.v)), took = !!S.mal[m.id], ready = !took && v >= m.n;
     panel(c, r.x, yy, r.w - 4, rowH - 3, took ? 'muted' : ready ? 'brass' : 'cream', false);
@@ -626,7 +632,14 @@ M.mal = (c) => {
     else if (!took) { icon(c, 'glimmer', r.x + r.w - 50, yy + 5, { alpha: 0.6 }); text(c, `+${m.g}`, r.x + r.w - 34, yy + 9, { color: PAL.st4 }); }
   });
   endScroll(c);
-};
+}
+// en röd bricka med en siffra (mål som väntar)
+function numDot(c, x, y, n) {
+  const t = String(n), w = Math.max(9, textW(t) + 5), k = selout(PAL.red2);
+  rect(c, x - w + 9, y + 1, w, 9, k); rect(c, x - w + 10, y, w - 2, 11, k);
+  rect(c, x - w + 10, y + 1, w - 2, 9, PAL.red1); rect(c, x - w + 10, y + 1, w - 2, 1, PAL.red0);
+  text(c, t, x - w + 9 + Math.round((w - textW(t)) / 2), y + 2, { color: PAL.cream0 });
+}
 
 // ---------- dagens gåva: sju kort ----------
 M.gift = (c) => {
