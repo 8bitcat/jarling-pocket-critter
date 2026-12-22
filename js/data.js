@@ -24,6 +24,7 @@ export const RAMP = {
   plommon: ['#e8b8e0', '#b878b8', '#8a4c8c', '#5c3060'],
   korall: ['#ffd0c0', '#ff9a84', '#e8604c', '#a8403a'],
   guld: ['#fff8c8', '#ffe070', '#e8b840', '#b08020'],
+  sno: ['#fff8ec', '#e4f0fa', '#b8d4ec', '#7c9cc8'],
 };
 // s = steg (1–4), fam = familj ('j' = Jarling, 's' = Skymning i Andra ägget), fran = formen den kommer ifrån,
 // gren = vad som krävs, rare = sällsynt, kropp: ramp, form ('rund' | 'hog' | 'bred' | 'droppe'), storlek (bildpunkter)
@@ -64,6 +65,11 @@ export const FORMS = [
   { id: 'lyktjarling', s: 4, fam: 'j', rare: 'lykta', name: ['Lanternling', 'Lyktjarling'], ramp: 'sol', form: 'rund', size: 21, topp: 'antenn', svans: 'lykta', vinge: 'mal', glans: 1, hjarta: '#ff9a84',
     hint: ['Rare. It is drawn to jars with many visitors.', 'Sällsynt. Den dras till burkar med många besökare.'],
     exakt: ['Receive at least 2 presents from friends during the third form.', 'Få minst 2 presenter från vänner under den tredje formen.'] },
+  // s7: vinterformen – bara ur ett ägg som kläcktes i vinterveckan (19 dec–6 jan) och växte upp som Hoppling.
+  // Räknas inte bland de 24 (vinter: 1) och står sist i Formbokens Jarling-flik med en snöflinga.
+  { id: 'snohopp', s: 4, fam: 'j', rare: 'vinter', vinter: 1, name: ['Snowhop', 'Snöhopp'], ramp: 'sno', form: 'hog', size: 20, ora: 'langa', svans: 'fluff', monster: 'stjarnor', glans: 1, hjarta: '#a8e4f0',
+    hint: ['Rare. Only an egg that hatched in the winter week (19 Dec–6 Jan) can grow into one.', 'Sällsynt. Bara ett ägg som kläckts i vinterveckan (19 dec–6 jan) kan växa upp till en.'],
+    exakt: ['Hatch the egg between 19 Dec and 6 Jan and let it grow up as a Hopling.', 'Kläck ägget mellan 19 dec och 6 jan och låt den växa upp som en Hoppling.'] },
   // Andra ägget: Skymningsfamiljen, 8 egna former (steg 1–3)
   { id: 'skymmis', s: 1, fam: 's', name: ['Dusky', 'Skymmis'], ramp: 'natt', form: 'rund', size: 14, ora: 'spetsiga', hjarta: '#fff0a0', hint: ['Hatches from the twilight egg.', 'Kläcks ur skymningsägget.'] },
   { id: 'nattvinge', s: 2, fam: 's', fran: 'skymmis', gren: 'lek', name: ['Nightwing', 'Nattvinge'], ramp: 'natt', form: 'rund', size: 17, ora: 'spetsiga', vinge: 'mal', hjarta: '#fff0a0', hint: ['A Dusky that plays a lot.', 'En Skymmis som leker mycket.'] },
@@ -77,7 +83,8 @@ export const FORMS = [
     exakt: ['Keep all 5 hearts on every care day of the second form, and have a streak of 10 days when it transforms.', 'Håll alla 5 hjärtan varje omsorgsdag i den andra formen, och ha en svit på 10 dagar när den förvandlas.'] },
 ];
 export const formOf = (id) => FORMS.find((f) => f.id === id) || FORMS[0];
-export const JARLING_FORMS = FORMS.filter((f) => f.fam === 'j');   // de 24
+export const JARLING_FORMS = FORMS.filter((f) => f.fam === 'j' && !f.vinter);   // de 24
+export const VINTER_FORMS = FORMS.filter((f) => f.vinter);   // s7: Snöhopp
 export const SKYMNING_FORMS = FORMS.filter((f) => f.fam === 's');  // de 8 i Andra ägget
 // omsorgsdagar som behövs för att lämna ett steg: första varvet, och senare varv (hyllans Jarlingar hjälper till)
 export const GROW = { j: [0, 2, 3, 4], s: [0, 2, 3] };

@@ -48,6 +48,8 @@ export function nextForm(J = jar()) {
   if (J.fam === 'j' && J.stage === 3) {
     const glada = J.moodDays.length >= 1 && J.moodDays.every((m) => m >= 4);
     if (glada && streakNow() >= 14) return 'stjarnjarling';
+    // s7: ett ägg som kläcktes i vinterveckan och växte upp som Hoppling blir en Snöhopp
+    if (J.born && winter(dateStr(new Date(J.born))) && formOf(J.form).fran === 'hopp') return 'snohopp';
     if ((c.gavor | 0) >= 2) return 'lyktjarling';
   }
   if (J.fam === 's' && J.stage === 2 && J.moodDays.length >= 1 && J.moodDays.every((m) => m >= 5) && streakNow() >= 10) return 'norrsken';

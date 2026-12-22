@@ -7,7 +7,7 @@ import { hit, button, iconButton, modal, scroll, endScroll, dot, fingerNu } from
 import { G, say1 } from './app.js';
 import { L, Lp, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
-import { FORMS, formOf, JARLING_FORMS, SKYMNING_FORMS, FOOD, FURN, furnOf, THEMES, THEME_ORDER, WISHES, PRESENTS, GIFTS, MORE, NEIGHBOUR, HATTAR, MAL } from './data.js';
+import { FORMS, formOf, JARLING_FORMS, SKYMNING_FORMS, VINTER_FORMS, FOOD, FURN, furnOf, THEMES, THEME_ORDER, WISHES, PRESENTS, GIFTS, MORE, NEIGHBOUR, HATTAR, MAL } from './data.js';
 import {
   S, persist, jar, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, mossLeft, takeMoss,
   ownsFurn, buyFurn, ownsTheme, randomName, isNight, hour, dayCount, glim, winter, hogtid,
@@ -521,7 +521,7 @@ M.namn = (c, d) => {
 // ---------- formboken ----------
 M.formbok = (c) => {
   const J = jar(), tab = ['s', 'mal'].includes(G.fbTab) ? G.fbTab : 'j', r = modal(c, 244, 392, L(['Form book', 'Formboken']), () => { G.fbSel = null; G.close(); });
-  const list = tab === 's' ? SKYMNING_FORMS : JARLING_FORMS;
+  const list = tab === 's' ? SKYMNING_FORMS : [...JARLING_FORMS, ...VINTER_FORMS];
   // flikarna: Jarling, Skymning och (u11) Mål med en siffra för mål som väntar på att hämtas
   const tw = Math.floor((r.w - 6) / 3), nk = malKlara(), klara = MAL.filter((m) => S.mal[m.id]).length;
   button(c, r.x, r.y, tw, 24, fit(L(['Jarling {0}/24', 'Jarling {0}/24'], found(JARLING_FORMS)), tw - 4), () => { G.fbTab = 'j'; G.fbSel = null; }, { kind: tab === 'j' ? 'red' : 'cream', noDeco: true });
@@ -552,7 +552,8 @@ M.formbok = (c) => {
     if (yy > bottom || yy + ch < y) return;
     const have = !!S.forms[f.id], here = J.form === f.id;
     panel(c, x, yy, cw, ch, here ? 'brass' : sel === f.id ? 'cream' : have ? 'cream' : 'muted', false);
-    if (f.rare) { rect(c, x + cw - 7, yy + 2, 5, 5, selout('#f6d050')); rect(c, x + cw - 6, yy + 3, 3, 3, '#f6d050'); }
+    if (f.vinter) { const sx = x + cw - 6, sy = yy + 5; rect(c, sx - 3, sy, 7, 1, '#7c9cc8'); rect(c, sx, sy - 3, 1, 7, '#7c9cc8'); rect(c, sx - 2, sy - 2, 1, 1, '#a8c8e0'); rect(c, sx + 2, sy - 2, 1, 1, '#a8c8e0'); rect(c, sx - 2, sy + 2, 1, 1, '#a8c8e0'); rect(c, sx + 2, sy + 2, 1, 1, '#a8c8e0'); rect(c, sx, sy, 1, 1, '#fff8ec'); }
+    else if (f.rare) { rect(c, x + cw - 7, yy + 2, 5, 5, selout('#f6d050')); rect(c, x + cw - 6, yy + 3, 3, 3, '#f6d050'); }
     c.save(); c.beginPath(); c.rect(x + 1, yy + 1, cw - 2, ch - 12); c.clip();
     if (have) creature(c, f.id, x + cw / 2, yy + ch - 14, { t: G.t + i, noGlow: true }); else silhouette(c, f.id, x + cw / 2, yy + ch - 14, mix('#8a8278', '#d8c8ac', 0.3));
     c.restore();
