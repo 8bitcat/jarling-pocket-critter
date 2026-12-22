@@ -15,13 +15,14 @@
 - **Tornet:** rapporten jarling-pocket-critter står på 21/22. p10 väntar på att 1.2 är ute.
 
 ## Nästa steg
-1. **Om 1.2 avvisas:** läs avslaget, rätta och skicka om (`asc-app.mjs skicka` återanvänder inskicket).
-2. **När 1.2 är ute:** starta ikontestet (Product Page Optimization) i App Store Connect med AppIconNara mot AppIcon.
+1. **Ingen självuppdatering medan 1.2 granskas** (App Store-läget 22 dec).
+2. **Om 1.2 avvisas:** läs avslaget, rätta och skicka om (`asc-app.mjs skicka` återanvänder inskicket).
+3. **När 1.2 står som READY_FOR_SALE:** starta ikontestet (Product Page Optimization) i App Store Connect med AppIconNara mot AppIcon.
    Markera sedan p10 klar: `framsteg.mjs --rapport jarling-pocket-critter --klar p10`.
 
 ## Datum att komma ihåg
 - **7 jan 2027:** `node app/tools/asc-app.mjs promo` sätter tillbaka den vanliga kampanjtexten (vinterveckan slutar 6 jan).
-- **22 jan 2027:** «Nytt»-märkningen för Jarling i appar-8bitcat (`NYTT.till`) slutar av sig själv.
+- **22 jan 2027:** «Nytt»-märkningen för Jarling slutar av sig själv. Den ligger i den gemensamma Workern appar.8bitcat.io (`D:\GamesProjects\appar-8bitcat\src\index.js`, `NYTT.till`), inte i de andra apparnas mappar, så inget behöver återställas där.
 
 ## Öppna frågor
 - Inga.
