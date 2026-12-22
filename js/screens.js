@@ -692,9 +692,11 @@ M.mobler = (c) => {
 // ---------- garderoben: mössor och hattar (fliken Hattar under Möbler) ----------
 function garderob(c, r, J, y0, per, cw, ch) {
   const cur = hatOf(J);
+  let offerHatt = null;
   HATTAR.forEach((h, i) => {
     const x = r.x + (i % per) * (cw + 3), yy = y0 + Math.floor(i / per) * (ch + 3);
     const have = !!S.hattar[h.id], on = cur === h.id, can = S.glimmer >= h.cost;
+    if (!have && !can && h.cost - S.glimmer <= 200 && (!offerHatt || h.cost < offerHatt.cost)) offerHatt = h;
     panel(c, x, yy, cw, ch, on ? 'brass' : have ? 'cream' : 'muted', false);
     c.save(); c.beginPath(); c.rect(x + 1, yy + 1, cw - 2, 40); c.clip();
     if (J.form && !isEgg(J)) creature(c, J.form, x + cw / 2, yy + 40, { t: G.t + i, noGlow: true, noShadow: true, hatt: h.id });
@@ -710,6 +712,11 @@ function garderob(c, r, J, y0, per, cw, ch) {
     });
   });
   const ny = y0 + 2 * (ch + 3) + 6;
+  // p9: Glimmerburken erbjuds under hattarna på samma sätt som under möblerna
+  if (offerHatt && dayCount() >= 2 && S.sessions >= 2) {
+    button(c, r.x, r.y + r.h - 28, r.w - 2, 27, L(['Glimmer Jar: 500 glimmer · {0}', 'Glimmerburk: 500 glimmer · {0}'], priceText('glimmerburk')), () => doBuy('glimmerburk'), { kind: 'sky', icon: 'glimmerjar' });
+    if (!G.glimHattSett) { G.glimHattSett = 1; G.st8('erbjudande_visat_glimmerburk_hatt'); }
+  }
   para(c, winter() && !S.hattar.julmossa ? L(['In the winter week your Jarling wears a Santa hat for free.', 'I vinterveckan bär din Jarling en julmössa gratis.']) : L(['Tap a hat you own to put it on or take it off. Friends see it when they visit.', 'Tryck på en hatt du har för att ta på eller av den. Vänner ser den när de hälsar på.']), r.x + 4, ny, r.w - 8, { align: 'c', color: PAL.ink3 });
 }
 
