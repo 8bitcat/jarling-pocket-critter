@@ -70,6 +70,8 @@
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Jarling saves the photo of your pet to your photo library when you choose Save Image.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

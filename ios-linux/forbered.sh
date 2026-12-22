@@ -37,10 +37,12 @@ grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { ec
 cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
 # appens egna tillägg (inga i Jarling 1.0) ligger bredvid AppDelegate och registreras i packageClassList nedan
+# 1.2: Stats8Brygga (CAPBridgeViewController som säger kanalen, testflight/appstore, till stats8.js; SceneDelegate använder den)
+[ -f "$IOS/Stats8Brygga.swift" ] && tr -d '\r' < "$IOS/Stats8Brygga.swift" > "$UT/Sources/$APPNAMN/Stats8Brygga.swift"
 for f in "$IOS"/*Plugin.swift; do [ -f "$f" ] && tr -d '\r' < "$f" > "$UT/Sources/$APPNAMN/$(basename "$f")"; done
 
 mkdir -p "$UT/plugins"
-for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications @capacitor/share \
+for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications @capacitor/share @capacitor/filesystem \
          @capgo/capacitor-updater @capgo/native-purchases; do
   n=${p#*/}
   rsync -a --exclude android --exclude node_modules "$APP/node_modules/$p/" "$UT/plugins/$n/"

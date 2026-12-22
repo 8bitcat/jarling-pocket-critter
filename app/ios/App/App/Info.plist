@@ -74,5 +74,7 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Jarling saves the photo of your pet to your photo library when you choose Save Image.</string>
 </dict>
 </plist>
