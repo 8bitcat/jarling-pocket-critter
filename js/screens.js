@@ -16,7 +16,7 @@ import {
   tick, hearts, isEgg, isAdult, growNeed, growHave, growLeft, newEggReady, hatch, newEgg, feed, cleaned, sleep, wake,
   sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough,
 } from './jarling.js';
-import { creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle } from './art.js';
+import { creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite } from './art.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -369,7 +369,7 @@ M.lekval = (c) => {
     ['bubbel', L(['Bubbles', 'Bubblor']), L(["Pop the bubbles in the heart's color.", 'Spräck bubblorna i hjärtats färg.'])]].forEach(([k, name, about], i) => {
     const x = r.x + i * (cw + 6), y = r.y + 2;
     panel(c, x, y, cw, r.h - 6, 'cream', false);
-    if (k === 'flugor') { glow(c, x + cw / 2, y + 18, 12, '#fff0a0', 1.3); rect(c, x + cw / 2 - 2, y + 16, 5, 4, '#a87020'); rect(c, x + cw / 2 - 1, y + 17, 3, 2, '#fff0a0'); }
+    if (k === 'flugor') bigFly(c, x + cw / 2, y + 18, G.t);
     else { const hc = formOf(J.form)?.hjarta || '#ff9ec4'; for (const [dx, dy, rr, col] of [[-8, 6, 6, hc], [6, -2, 5, '#a8e4f0'], [2, 12, 4, '#f6d050']]) { for (let j = -rr; j <= rr; j++) { const hw = Math.round(Math.sqrt(rr * rr - j * j)); rect(c, x + cw / 2 + dx - hw, y + 16 + dy + j, hw * 2 + 1, 1, col); } rect(c, x + cw / 2 + dx - rr + 2, y + 16 + dy - rr + 2, 2, 2, '#fff8ec'); } }
     text(c, name, x + cw / 2, y + 40, { align: 'c', color: PAL.red2 });
     para(c, about, x + 4, y + 52, cw - 8, { align: 'c', color: PAL.ink3 });
@@ -377,6 +377,12 @@ M.lekval = (c) => {
   });
 };
 
+// u9: en stor, lysande eldfluga på lekvalets kort (mitten vid x, y)
+function bigFly(c, x, y, t) {
+  const on = Math.sin(t * 4) > -0.5, w = Math.floor(t * 10) % 2, yy = Math.round(y) + Math.round(Math.sin(t * 2.4) * 2);
+  glow(c, x + 4, yy + 2, 20, '#fff0a0', on ? 1.6 : 0.7);
+  c.drawImage(flySprite(on, w), Math.round(x - 12), yy - 10);
+}
 // växtmätaren förklarad
 M.vaxt = (c) => {
   const J = jar(), r = modal(c, 220, 176, L(['Growing', 'Växandet']), G.close);

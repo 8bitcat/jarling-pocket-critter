@@ -5,7 +5,7 @@
 //             En bubbla i fel färg spricker utan glimmer.
 // Jarlingen hoppar mot varje fångst. Båda räknas som «leka» (omsorgen, önskemålet och omsorgsdagen).
 import { V, PAL, rect, glow, selout } from './gfx.js';
-import { text } from './font.js';
+import { text, textW } from './font.js';
 import { G } from './app.js';
 import { L } from './i18n.js';
 import { play, music } from './sound.js';
@@ -16,6 +16,14 @@ import { formOf } from './data.js';
 
 const LEN = 30;
 const BUB = ['#ff9ec4', '#a8d65a', '#a8e4f0', '#f6d050'];
+const BUB_NAMN = [['Pop the pink ones', 'Spräck de rosa'], ['Pop the green ones', 'Spräck de gröna'], ['Pop the blue ones', 'Spräck de blå'], ['Pop the yellow ones', 'Spräck de gula']];
+// ett hjärta på 11×9 bildpunkter med kontur och ljus kant (skylten i bubbelleken)
+const HJ = ['.##...##.', '####.####', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
+function bigHeart(c, x, y, col) {
+  const k = selout(col);
+  HJ.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const r2 = HJ[j + dy], ch = r2 ? r2[i + dx] : '.'; if (ch !== '#') rect(c, x + 1 + i + dx, y + j + dy, 1, 1, k); } } });
+  HJ.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') rect(c, x + 1 + i, y + j, 1, 1, j < 2 || (j < 4 && i < 2) ? '#fff8ec' : col); });
+}
 let R = null;
 export const lekNu = () => R;
 export function startLek(mode = 'flugor') {
@@ -144,7 +152,8 @@ export function drawLek(c) {
   if (J.form && R) {
     const ja = R.t - R.jt, target = Math.max(area.x + 20, Math.min(area.x + area.w - 20, R.jx));
     const base = V.W / 2, k = ja < 0.5 ? Math.sin((ja / 0.5) * Math.PI) : 0, jx = base + (target - base) * 0.35 * k;
-    creature(c, J.form, jx, floor - 3, { pose: R.glad > 0 ? 'glad' : 'idle', t, lift: k * 10, flip: target < base && ja < 0.6 });
+    const sp = creature(c, J.form, jx, floor - 3, { pose: R.glad > 0 ? 'glad' : 'idle', t, lift: k * 10, flip: target < base && ja < 0.6 });
+    if (bub) glow(c, jx + (sp.heart.x - sp.ox), floor - 3 - (sp.oy - sp.heart.y) - Math.round(k * 10), 12, nearest(R.heart), 1.2 + Math.sin(t * 5) * 0.4);
   }
   // +glimmer som stiger
   if (R) for (const p of R.pops) { sparkle(c, p.x, p.y, p.t, 14); if (p.g) text(c, `+${p.g}`, p.x, p.y - 8 - p.t * 20, { align: 'c', color: p.g > 2 ? PAL.gold1 : PAL.cream0, outline: PAL.ink0 }); }
@@ -157,6 +166,16 @@ export function drawLek(c) {
   text(c, `+${R ? R.glimmer : 0}`, V.cx + V.cw - 34, V.top + 28, { align: 'r', color: PAL.gold1, outline: PAL.ink0 });
   iconButton(c, V.cx + V.cw - 30, V.top + 6, 'close', () => { if (R && !R.over) over(true); }, { size: 22 });
   // bubbelleken: vilken färg som gäller (hjärtats)
-  if (R && bub) { const hc = nearest(R.heart), hx = V.W / 2; text(c, L(["Pop the bubbles in {0}'s heart color", 'Spräck bubblorna i {0}s hjärtfärg'], J.namn), hx, floor + 8, { align: 'c', color: PAL.cream0, outline: PAL.ink0 }); const bx = V.cx + V.cw / 2 + 8; rect(c, bx, V.top + 26, 11, 11, selout(hc)); rect(c, bx + 1, V.top + 27, 9, 9, hc); rect(c, bx + 2, V.top + 28, 2, 2, '#fff8ec'); }
+  if (R && bub) {
+    // u9: skylten överst med ett stort hjärta i målfärgen och färgens namn; samma färg står längst ner
+    const hc = nearest(R.heart), lab = L(BUB_NAMN[BUB.indexOf(hc)] || BUB_NAMN[0]), sw = textW(lab) + 40, sx = Math.round(V.W / 2 - sw / 2), sy = area.y + 2;
+    rect(c, sx + 2, sy + 22, sw - 2, 2, 'rgba(30,26,20,0.3)');
+    rect(c, sx + 1, sy, sw - 2, 22, PAL.ink0); rect(c, sx, sy + 1, sw, 20, PAL.ink0);
+    rect(c, sx + 1, sy + 1, sw - 2, 20, '#fff4dc'); rect(c, sx + 2, sy + 1, sw - 4, 1, '#fff8ec'); rect(c, sx + 1, sy + 18, sw - 2, 3, '#e0c890');
+    const pulse = 0.8 + Math.sin(t * 5) * 0.3;
+    for (const hx of [sx + 6, sx + sw - 17]) { glow(c, hx + 5, sy + 10, 10, hc, pulse); bigHeart(c, hx, sy + 6, hc); }
+    text(c, lab, V.W / 2, sy + 7, { align: 'c', color: PAL.ink1 });
+    text(c, L(["Pop the bubbles in {0}'s heart color", 'Spräck bubblorna i {0}s hjärtfärg'], J.namn), V.W / 2, floor + 8, { align: 'c', color: PAL.cream0, outline: PAL.ink0 });
+  }
   if (R && R.t < 2.5) text(c, bub ? L(['Tap the bubbles that match the heart!', 'Tryck på bubblorna som har hjärtats färg!']) : L(['Tap the fireflies!', 'Tryck på eldflugorna!']), V.W / 2, area.y + area.h / 2 - 20, { align: 'c', color: PAL.cream0, outline: PAL.ink0, scale: 1 });
 }

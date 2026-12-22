@@ -469,4 +469,24 @@ export function hatSprite(id, kk = 1) {
   k = RP.kontur().canvas(); hcache.set(id + kk, k);
   return k;
 }
+// u9: en stor eldfluga (lekvalets kort): on = bakkroppen lyser, w = vingarna uppe/nere. Mitten av kroppen vid (12, 10).
+export function flySprite(on, w) {
+  const key = 'fluga' + on + w;
+  let k = cache.get(key);
+  if (k) return k;
+  const P = new Pix(26, 22);
+  // vingarna (genomskinligt ljusblå med vit kant), bakom kroppen
+  P.ell(9, 6 - w, 4.6, 3, '#d8ecf0'); P.ell(16, 6 - w, 4.6, 3, '#d8ecf0'); P.ell(8, 5 - w, 2.4, 1.4, '#fff8ec'); P.ell(15, 5 - w, 2.4, 1.4, '#fff8ec');
+  // bakkroppen som lyser, mellankroppen och huvudet
+  P.ell(17, 12, 5.4, 4.6, on ? '#fff0a0' : '#d8a030'); P.ell(16, 11, 3, 2.4, on ? '#fff8ec' : '#f6d050');
+  P.ell(11, 11, 3.6, 3.4, '#a87020'); P.ell(10, 10, 1.8, 1.4, '#d8a030');
+  P.ell(6, 11, 3, 3, '#74482c'); P.px(5, 10, '#a87020');
+  // antennerna och benen
+  P.px(4, 7, '#74482c'); P.px(3, 6, '#74482c'); P.px(6, 7, '#74482c'); P.px(6, 6, '#74482c'); P.px(5, 5, '#74482c');
+  for (const x of [9, 12, 15]) P.px(x, 15, '#74482c');
+  P.kontur();
+  P.px(5, 11, '#2a1c1e'); P.px(4, 10, '#fff8ec');
+  k = P.canvas(); cache.set(key, k);
+  return k;
+}
 export { Pix };
