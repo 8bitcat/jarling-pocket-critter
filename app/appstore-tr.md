@@ -50,12 +50,11 @@ yaratık,sevimli,bakım,evrim,form,piksel,ateş böceği,günlük,kavanoz,topla,
 
 **What's New**
 ```
-Yeni ad: Jarling: Sanal Evcil Hayvan.
-- Yumurtanın çatlayıp Jarling’inin çıkışını izle
-- Daha net bir üst çubuk: dönüşüme kalan gün, seri ve parıltı
-- Altı şapka ve fiyonklu bir gardırop
-- Parıltı veren 12 hedef
-- Baloncuklar: ikinci bir oyun
-- Daha büyük mobilyalar ve daha canlı animasyonlar
-- Kış haftası 19 Ara–6 Oca: kar, Noel şapkası ve Kar küresi kavanozu
+1.2'deki yenilikler:
+- Jarling'ini sev ve gıdıkla: sevmek için basılı tut, gıdıklamak için ileri geri kaydır
+- Anı defteri her Jarling'in çatlama gününü, formlarını, en sevdiği yemeği ve arkadaşlarını saklar
+- Jarling'inin çerçeveli bir fotoğrafını çek ve paylaş
+- Karzıp: nadir bir kış formu, sadece 19 Ara–6 Oca arasında çatlayan bir yumurtadan
+- Odada kış, yılbaşında havai fişek, Sevgililer Günü'nde fiyonk ve Paskalya'da yumurta avı
+- Daha büyük bir Jarling, daha net hedefler ve daha iyi bir baloncuk oyunu
 ```

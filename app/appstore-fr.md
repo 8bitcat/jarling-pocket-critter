@@ -50,12 +50,11 @@ Achats facultatifs : le Bocal d’éclats, le Deuxième œuf, la Lanterne des fo
 
 **What's New**
 ```
-Nouveau nom : Jarling : Animal virtuel.
-- Regarde l’œuf se fendre et ton Jarling en sortir
-- Une barre du haut plus claire : jours avant la transformation, série et éclats
-- Une garde-robe avec six chapeaux et nœuds
-- 12 objectifs qui donnent des éclats
-- Bulles : un deuxième jeu
-- Des meubles plus grands et plus d’animations
-- Semaine d’hiver du 19 déc. au 6 janv. : neige, bonnet de Noël et bocal Boule à neige
+Nouveautés de la 1.2 :
+- Caresse et chatouille ton Jarling : maintiens pour caresser, glisse d’un côté à l’autre pour chatouiller
+- Le Livre des souvenirs garde le jour d’éclosion, les formes, le plat préféré et les amis de chaque Jarling
+- Prends ton Jarling en photo dans un cadre et partage-la
+- Sautneige : une forme d’hiver rare, seulement d’un œuf éclos du 19 déc. au 6 janv.
+- L’hiver dans la pièce, un feu d’artifice au Nouvel An, un nœud à la Saint-Valentin et une chasse aux œufs à Pâques
+- Un Jarling plus grand, des objectifs plus clairs et un meilleur jeu de bulles
 ```

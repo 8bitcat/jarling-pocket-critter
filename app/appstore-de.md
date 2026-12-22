@@ -50,12 +50,11 @@ ei,pflegen,großziehen,formen,pixel,glühwürmchen,täglich,gemütlich,glas,samm
 
 **What's New**
 ```
-Neuer Name: Jarling: Virtuelles Haustier.
-- Sieh zu, wie das Ei aufbricht und dein Jarling herausspringt
-- Eine klarere Leiste oben: Tage bis zur Verwandlung, Serie und Glimmer
-- Ein Kleiderschrank mit sechs Hüten und Schleifen
-- 12 Ziele, die Glimmer geben
-- Blasen: ein zweites Spiel
-- Größere Möbel und lebendigere Animationen
-- Winterwoche 19. Dez.–6. Jan.: Schnee, Weihnachtsmütze und das Glas Schneekugel
+Neu in 1.2:
+- Streichle und kitzle deinen Jarling: halten zum Streicheln, hin und her wischen zum Kitzeln
+- Das Erinnerungsbuch hält Schlüpftag, Formen, Lieblingsessen und Freunde jedes Jarlings fest
+- Mach ein Foto von deinem Jarling im Rahmen und teile es
+- Schneehüpf: eine seltene Winterform, nur aus einem Ei, das vom 19. Dez. bis 6. Jan. schlüpft
+- Winter im Zimmer, Feuerwerk zu Neujahr, eine Schleife am Valentinstag und Ostereiersuche
+- Ein größerer Jarling, klarere Ziele und ein besseres Blasenspiel
 ```

@@ -50,12 +50,11 @@ uovo,carino,curare,evolvere,forme,pixel,lucciola,giornaliero,barattolo,cappelli,
 
 **What's New**
 ```
-Nuovo nome: Jarling: Animale virtuale.
-- Guarda l'uovo rompersi e il tuo Jarling saltare fuori
-- Una barra in alto più chiara: giorni alla trasformazione, serie e luccichii
-- Un guardaroba con sei cappelli e fiocchi
-- 12 obiettivi che danno luccichii
-- Bolle: un secondo gioco
-- Mobili più grandi e più animazioni
-- Settimana d'inverno 19 dic–6 gen: neve, berretto di Natale e il barattolo Palla di neve
+Novità della 1.2:
+- Accarezza e fai il solletico al tuo Jarling: tieni premuto per accarezzarlo, scorri avanti e indietro per il solletico
+- Il Libro dei ricordi conserva il giorno della schiusa, le forme, il cibo preferito e gli amici di ogni Jarling
+- Fai una foto al tuo Jarling in una cornice e condividila
+- Nevesalto: una rara forma invernale, solo da un uovo schiuso dal 19 dic al 6 gen
+- L’inverno nella stanza, i fuochi a Capodanno, un fiocco a San Valentino e la caccia alle uova a Pasqua
+- Un Jarling più grande, obiettivi più chiari e un gioco delle bolle migliore
 ```

@@ -50,12 +50,11 @@ pet virtual,ovo,fofo,cuidar,formas,pixel,vaga-lume,diário,pote,colecionar,chap�
 
 **What's New**
 ```
-Novo nome: Jarling: Bichinho virtual.
-- Veja o ovo rachar e seu Jarling pular para fora
-- Uma barra superior mais clara: dias até a transformação, sequência e brilhos
-- Um guarda-roupa com seis chapéus e laços
-- 12 metas que dão brilhos
-- Bolhas: um segundo jogo
-- Móveis maiores e mais animações
-- Semana de inverno de 19 dez a 6 jan: neve, gorro de Natal e o pote Globo de neve
+Novidades da 1.2:
+- Faça carinho e cócegas no seu Jarling: segure para fazer carinho, deslize de um lado para o outro para fazer cócegas
+- O Livro de memórias guarda o dia em que cada Jarling chocou, as formas, a comida favorita e os amigos
+- Tire uma foto do seu Jarling numa moldura e compartilhe
+- Puloneve: uma forma rara de inverno, só de um ovo chocado entre 19 dez e 6 jan
+- Inverno no quarto, fogos no Ano Novo, um laço no Dia dos Namorados e caça aos ovos na Páscoa
+- Um Jarling maior, metas mais claras e um jogo de bolhas melhor
 ```

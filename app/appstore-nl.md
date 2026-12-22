@@ -50,12 +50,11 @@ ei,verzorgen,evolueren,vormen,pixel,vuurvlieg,dagelijks,pot,knus,verzamelen,hoed
 
 **What's New**
 ```
-Nieuwe naam: Jarling: Virtueel huisdier.
-- Zie het ei openbreken en je Jarling eruit springen
-- Een duidelijkere balk bovenaan: dagen tot de verandering, reeks en glinster
-- Een kledingkast met zes hoeden en strikken
-- 12 doelen die glinster geven
-- Bellen: een tweede spel
-- Grotere meubels en meer animaties
-- Winterweek 19 dec–6 jan: sneeuw, een kerstmuts en de pot Sneeuwbol
+Nieuw in 1.2:
+- Aai en kietel je Jarling: houd vast om te aaien, veeg heen en weer om te kietelen
+- Het Herinneringsboek bewaart van elke Jarling de uitkomstdag, vormen, lievelingseten en vrienden
+- Maak een foto van je Jarling in een lijstje en deel hem
+- Sneeuwhuppel: een zeldzame wintervorm, alleen uit een ei dat uitkomt tussen 19 dec en 6 jan
+- Winter in de kamer, vuurwerk met oud en nieuw, een strik op Valentijnsdag en eieren zoeken met Pasen
+- Een grotere Jarling, duidelijkere doelen en een beter bellenspel
 ```

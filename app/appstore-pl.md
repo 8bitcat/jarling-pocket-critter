@@ -50,12 +50,11 @@ jajo,słodki,opieka,ewolucja,formy,piksel,świetlik,codzienny,słoik,czapki,bań
 
 **What's New**
 ```
-Nowa nazwa: Jarling: Wirtualny zwierzak.
-- Zobacz, jak jajo pęka i wyskakuje twój Jarling
-- Wyraźniejszy pasek u góry: dni do przemiany, seria i blask
-- Garderoba z sześcioma czapkami i kokardkami
-- 12 celów, które dają blask
-- Bańki: druga zabawa
-- Większe meble i więcej animacji
-- Zimowy tydzień 19 gru–6 sty: śnieg, czapka Mikołaja i słoik Śnieżna kula
+Nowości w 1.2:
+- Głaszcz i łaskocz swojego Jarlinga: przytrzymaj, by głaskać, przesuwaj tam i z powrotem, by łaskotać
+- Księga wspomnień zapisuje dzień wyklucia, formy, ulubione jedzenie i przyjaciół każdego Jarlinga
+- Zrób zdjęcie Jarlinga w ramce i udostępnij je
+- Śnieżskok: rzadka zimowa forma, tylko z jajka wyklutego od 19 gru do 6 sty
+- Zima w pokoju, fajerwerki w Nowy Rok, kokarda w Walentynki i szukanie jajek na Wielkanoc
+- Większy Jarling, jaśniejsze cele i lepsza gra w bańki
 ```

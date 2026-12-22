@@ -50,12 +50,11 @@ muna,söpö,hoitaa,muodot,pikseli,tulikärpänen,päivittäin,purkki,kerätä,ha
 
 **What's New**
 ```
-Uusi nimi: Jarling: Virtuaalilemmikki.
-- Katso, kun muna halkeaa ja Jarling hyppää esiin
-- Selkeämpi yläpalkki: päivät muodonmuutokseen, putki ja kimallus
-- Vaatekaappi, jossa on kuusi hattua ja rusettia
-- 12 tavoitetta, jotka antavat kimallusta
-- Kuplat: toinen leikki
-- Isommat huonekalut ja eloisampi purkki
-- Talviviikko 19.12.–6.1.: lunta, tonttulakki ja Lumipallo-purkki
+Uutta versiossa 1.2:
+- Silitä ja kutita Jarlingiasi: silitä painamalla pitkään, kutita pyyhkäisemällä edestakaisin
+- Muistokirja tallentaa jokaisen Jarlingin kuoriutumispäivän, muodot, lempiruoan ja ystävät
+- Ota Jarlingistasi kuva kehyksessä ja jaa se
+- Lumihyppy: harvinainen talvimuoto, vain munasta, joka kuoriutuu 19.12.–6.1.
+- Talvi huoneessa, ilotulitus uutenavuotena, rusetti ystävänpäivänä ja munajahti pääsiäisenä
+- Isompi Jarling, selkeämmät tavoitteet ja parempi kuplapeli
 ```

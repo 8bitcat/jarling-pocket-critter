@@ -54,14 +54,13 @@ egg,raise,forms,pixel,firefly,cozy,jar,critter,daily,collect,kawaii,hats,dress u
 
 **What's New**
 ```
-New name: Jarling: Virtual Pet Care.
-- Watch the egg crack and your Jarling hop out
-- A clearer top bar: days until it transforms, your streak and glimmer
-- A wardrobe with six hats and bows
-- 12 goals that give glimmer
-- Bubbles: a second game to play
-- Bigger furniture and livelier animations
-- Winter week 19 Dec–6 Jan: snow, a Santa hat and the Snow globe jar
+New in 1.2:
+- Pet and tickle your Jarling: hold to pet, swipe back and forth to tickle
+- The Memory Book keeps each Jarling's hatch day, forms, favourite food and friends
+- Take a photo of your Jarling in a frame and share it
+- Snowhop: a rare winter form, only from an egg hatched 19 Dec–6 Jan
+- Winter in the room, fireworks at New Year, a bow on Valentine's Day and an Easter egg hunt
+- A bigger Jarling, clearer goals and a better bubble game
 ```
 
 **Support URL**

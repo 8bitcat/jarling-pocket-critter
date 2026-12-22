@@ -50,12 +50,11 @@ Valgfrie køb: Glimmerkrukke, Det andet æg, Formlygten og Startkrukken.
 
 **What's New**
 ```
-Nyt navn: Jarling: Virtuelt kæledyr.
-- Se ægget revne og din Jarling hoppe ud
-- En tydeligere linje øverst: dage til forvandlingen, stime og glimmer
-- En garderobe med seks hatte og sløjfer
-- 12 mål, der giver glimmer
-- Bobler: en leg mere
-- Større møbler og mere liv i krukken
-- Vinterugen 19. dec.–6. jan.: sne, nissehue og krukken Snekugle
+Nyt i 1.2:
+- Ae og kild din Jarling: hold fingeren for at ae, stryg frem og tilbage for at kilde
+- Mindebogen gemmer hver Jarlings klækkedag, former, livret og venner
+- Tag et billede af din Jarling i en ramme og del det
+- Snehop: en sjælden vinterform, kun fra et æg, der klækkes 19. dec.–6. jan.
+- Vinter i stuen, fyrværkeri nytårsaften, en sløjfe på valentinsdag og æggejagt i påsken
+- En større Jarling, tydeligere mål og et bedre boblespil
 ```

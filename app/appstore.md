@@ -53,14 +53,13 @@ Frivilliga köp: Glimmerburk, Andra ägget, Formlyktan och Startburken.
 
 **What's New**
 ```
-Nytt namn: Jarling: Virtuellt husdjur.
-- Se ägget spricka och din Jarling hoppa fram
-- En tydligare rad överst: dagar kvar till förvandlingen, sviten och glimret
-- En garderob med sex hattar och rosetter
-- 12 mål som ger glimmer
-- Bubblor: en andra lek
-- Större möbler och mer liv i burken
-- Vinterveckan 19 dec–6 jan: snö, julmössa och burken Snöglas
+Nytt i 1.2:
+- Klappa och kittla din Jarling: håll fingret för att klappa, dra fram och tillbaka för att kittla
+- Minnesboken sparar varje Jarlings kläckningsdag, former, favoritmat och vänner
+- Ta ett foto av din Jarling i en ram och dela det
+- Snöhopp: en sällsynt vinterform, bara ur ett ägg som kläcks 19 dec–6 jan
+- Vinter i rummet, fyrverkeri på nyår, rosett på alla hjärtans dag och äggjakt i påsk
+- En större Jarling, tydligare mål och en bättre bubbellek
 ```
 
 **Support URL**

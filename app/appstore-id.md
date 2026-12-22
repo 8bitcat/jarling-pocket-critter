@@ -50,12 +50,11 @@ telur,berevolusi,wujud,piksel,kunang-kunang,harian,toples,koleksi,topi,gelembung
 
 **What's New**
 ```
-Nama baru: Jarling: Peliharaan Virtual.
-- Lihat telur retak dan Jarling-mu melompat keluar
-- Bilah atas yang lebih jelas: hari sampai berubah, rentetan, dan kilau
-- Lemari dengan enam topi dan pita
-- 12 target yang memberi kilau
-- Gelembung: permainan kedua
-- Perabot lebih besar dan animasi lebih hidup
-- Minggu musim dingin 19 Des–6 Jan: salju, topi Natal, dan toples Bola salju
+Baru di 1.2:
+- Elus dan gelitik Jarling-mu: tahan untuk mengelus, geser bolak-balik untuk menggelitik
+- Buku kenangan menyimpan hari menetas, bentuk, makanan favorit, dan teman setiap Jarling
+- Foto Jarling-mu dalam bingkai lalu bagikan
+- Lonci Salju: bentuk musim dingin yang langka, hanya dari telur yang menetas 19 Des–6 Jan
+- Musim dingin di kamar, kembang api Tahun Baru, pita di Hari Valentine, dan berburu telur Paskah
+- Jarling yang lebih besar, target yang lebih jelas, dan permainan gelembung yang lebih seru
 ```

@@ -50,12 +50,11 @@ huevo,eclosionar,tierno,cuidar,formas,pixel,luciérnaga,diario,tarro,sombreros,b
 
 **What's New**
 ```
-Nuevo nombre: Jarling: Mascota virtual.
-- Mira cómo se rompe el huevo y sale tu Jarling
-- Una barra superior más clara: días hasta la transformación, racha y destellos
-- Un armario con seis sombreros y lazos
-- 12 metas que dan destellos
-- Burbujas: un segundo juego
-- Muebles más grandes y más animaciones
-- Semana de invierno del 19 dic. al 6 ene.: nieve, gorro navideño y el tarro Bola de nieve
+Novedades de la 1.2:
+- Acaricia y hazle cosquillas a tu Jarling: mantén pulsado para acariciar y desliza de lado a lado para hacer cosquillas
+- El Libro de recuerdos guarda el día en que nació cada Jarling, sus formas, su comida favorita y sus amigos
+- Hazle una foto a tu Jarling en un marco y compártela
+- Saltinieve: una forma rara de invierno, solo de un huevo que eclosione del 19 dic. al 6 ene.
+- Invierno en la habitación, fuegos artificiales en Año Nuevo, un lazo en San Valentín y búsqueda de huevos en Pascua
+- Un Jarling más grande, metas más claras y un mejor juego de burbujas
 ```

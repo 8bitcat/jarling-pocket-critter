@@ -50,12 +50,11 @@ vejce,roztomilý,péče,podoby,pixel,světluška,denní,sklenice,sbírat,čepice
 
 **What's New**
 ```
-Nový název: Jarling: Virtuální mazlíček.
-- Podívej se, jak praskne vejce a vyskočí tvůj Jarling
-- Přehlednější horní lišta: dny do proměny, série a třpyt
-- Šatník se šesti čepicemi a mašlemi
-- 12 cílů, které dávají třpyt
-- Bubliny: druhá hra
-- Větší nábytek a víc života ve sklenici
-- Zimní týden 19. 12.–6. 1.: sníh, vánoční čepice a sklenice Sněžítko
+Novinky ve verzi 1.2:
+- Hlaď a lechtej svého Jarlinga: podrž prst pro hlazení, přejížděj sem a tam pro lechtání
+- Kniha vzpomínek uchová den vylíhnutí, podoby, oblíbené jídlo a přátele každého Jarlinga
+- Vyfoť svého Jarlinga v rámečku a sdílej fotku
+- Sněhohop: vzácná zimní podoba, jen z vajíčka vylíhnutého 19. 12.–6. 1.
+- Zima v pokoji, ohňostroj na Nový rok, mašle na Valentýna a hledání vajíček o Velikonocích
+- Větší Jarling, jasnější cíle a lepší hra s bublinami
 ```
