@@ -56,5 +56,6 @@ export const SPR = {
   i_star: one(['....k....', '...kyk...', 'kkkyuykkk', 'kyyyuyyYk', '.kyyyyYk.', '..kyyyk..', '.kyYkYyk.', 'kYYk.kYYk', 'kkk...kkk']),
   i_home: one(['.....kk.....', '....krrk....', '...krrrrk...', '..krrrrrrk..', '.krrrrrrrrk.', 'kkkkkkkkkkkk', '.kooooooook.', '.kodddoddok.', '.kodkdoddok.', '.kodkdoooo k'.replace(' ', 'k'), '.kkkkkkkkkk.']),
   i_jar: one(['..kkkkkkk..', '..kdDDDdk..', '.kkkkkkkkk.', '.kjwjjjjjk.', 'kjwjjqjjjjk', 'kjwjqqqjjjk', 'kjjjjqjjjjk', 'kggglggglgk', 'kgGgggGgggk', '.kkkkkkkkk.']),
+  i_camera: one(['..kkkk......', '.kEEEEk.....', 'kkkkkkkkkkkk', 'kaaakkkkaayk', 'kaakjjjjkaak', 'kaakjwjjkaak', 'kaakjjjJkaak', 'kEEEkkkkEEEk', 'kkkkkkkkkkkk']),
   i_trophy: one(['kkkkkkkkkk', 'kyuyyyyyYk', 'kyuyyyyyYk', '.kyyyyyyk.', '..kyyyyk..', '...kyyk...', '....kk....', '...kYYk...', '..kkkkkk..']),
 };

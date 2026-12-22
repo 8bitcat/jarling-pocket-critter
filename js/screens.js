@@ -23,6 +23,7 @@ import { vanner } from './vanner.js';
 import { VERSION, WEB, APP_STORE_ID, BUNDLE } from './config.js';
 import { startLek } from './lek.js';
 import { shareForm } from './share.js';
+import { kanFota, fotoCanvas, delaFoto, FW, FH } from './foto.js';
 
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const fmt = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -953,7 +954,7 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.cream0);
 }
 M.settings = (c) => {
-  const r = modal(c, 232, 400, L(['Settings', 'Inställningar']), G.close);
+  const foto = !isEgg() && kanFota(), r = modal(c, 232, foto ? 430 : 400, L(['Settings', 'Inställningar']), G.close);
   let y = r.y;
   toggle(c, r.x + 2, y, r.w - 4, L(['Music', 'Musik']), musicOn(), () => setMusic(!musicOn()), musicOn() ? 'music' : 'music_off'); y += 26;
   toggle(c, r.x + 2, y, r.w - 4, L(['Sound', 'Ljud']), soundOn(), () => setSfx(!soundOn()), soundOn() ? 'sound' : 'sound_off'); y += 26;
@@ -962,6 +963,7 @@ M.settings = (c) => {
   button(c, r.x + r.w - 100, y - 2, 98, 24, langName(), () => { G.modal = 'lang'; }, { kind: 'cream', noDeco: true }); y += 28;
   const b = (label, ic, fn, kind = 'cream') => { button(c, r.x, y, r.w, 27, label, fn, { kind, icon: ic }); y += 30; };
   b(L(['More games from 8bitcat', 'Fler spel från 8bitcat']), 'more', () => { G.modal = 'more'; G.st8('fler_spel'); }, 'green');
+  if (foto) b(L(['Take a photo of {0}', 'Ta ett foto av {0}'], jar().namn), 'camera', () => { G.modal = 'foto'; G.mdata = { t: G.t }; G.st8('foto_oppnat'); }, 'red');
   b(L(['How to play', 'Så spelar du']), 'info', () => { G.modal = 'guide'; G.guideStep = 0; }, 'sky');
   if (!isEgg()) b(L(['Rename {0}', 'Byt namn på {0}'], jar().namn), 'dice', () => { G.modal = 'namn'; G.mdata = {}; });
   b(L(['Restore purchases', 'Återställ köp']), 'restore', async () => restoreSay(await restore()));
@@ -976,6 +978,19 @@ M.settings = (c) => {
   button(c, r.x + half + 4, y, half, 27, 'Support', () => openUrl(WEB + 'support.html'), { kind: 'cream', icon: 'info' });
   text(c, `Jarling: Virtual Pet Care ${VERSION}${G.appinfo ? ' · ' + G.appinfo : ''}`, r.x + r.w / 2, r.y + r.h - 10, { align: 'c', color: PAL.ink4 });
   text(c, '8bitcat', r.x + r.w / 2, r.y + r.h - 21, { align: 'c', color: PAL.ink4 });
+};
+// s6: fotoläget – bilden i ramen och Dela
+M.foto = (c, d) => {
+  const J = jar(), r = modal(c, FW + 16, FH + 44, L(['Photo', 'Foto']), () => { G.modal = 'settings'; });
+  if (!d.cv) d.cv = fotoCanvas(J, hatOf(J), formName(J.form), d.t ?? G.t);
+  // blixten när bilden tas
+  const a = G.t - (d.t0 ?? (d.t0 = G.t));
+  c.drawImage(d.cv, Math.round(r.x + r.w / 2 - FW / 2), r.y);
+  if (a < 0.25) { c.save(); c.globalAlpha = 1 - a / 0.25; rect(c, r.x + r.w / 2 - FW / 2, r.y, FW, FH, PAL.cream0); c.restore(); }
+  button(c, r.x + 4, r.y + r.h - 29, r.w - 8, 27, L(['Share', 'Dela']), async () => {
+    const res = await delaFoto(d.cv, J.namn);
+    if (res === 'delad') G.st8('foto_delat'); else if (res === 'fel') { play('fel'); say1(L(['Could not share the photo.', 'Kunde inte dela fotot.']), 'bad'); }
+  }, { kind: 'sky', icon: 'share' });
 };
 M.lang = (c) => {
   const r = modal(c, 220, 360, L(['Language', 'Språk']), () => { G.modal = 'settings'; });
