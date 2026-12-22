@@ -1,4 +1,4 @@
-# Jarling: Virtual Pet Care – överlämning (22 dec 2026, fönstret stängs)
+# Jarling: Virtual Pet Care – överlämning (22 dec 2026 kväll, fönstret stängs, ikontestet hos Apple)
 
 ## Läge nu
 - **Ute i App Store: 1.2 (bygge 4)**, READY_FOR_SALE 22 dec. Självuppdateringen 1.1.1 gäller fortfarande som spelpaket.
@@ -26,6 +26,7 @@
   Inget behöver återställas i de andra apparna.
 
 ## Bevis
+- Ikontestet: `node app/tools/asc-ppo.mjs koll` visar versionerna (1.2 READY_FOR_SALE) och testet `9bf752aa…` (WAITING_FOR_REVIEW). BESLUT.md, avsnittet «22 dec: 1.2 ute, ikontestet inskickat» (`eeed750`).
 - BESLUT.md, avsnittet «22 dec: rapportens 22 förslag byggda»: en rad per del med commit och raden om inskicket av 1.2.
 - Bygget: `bygg-1.2.0.log` (inskickskoll 0 fel, VALID). I ipa:n finns AppIconNara, behörighetstexten, Stats8Brygga och FilesystemPlugin.
 - Likhetskollen 22 dec mot 106 spel: allt ok, högst Kitebell Tower 16 %.
