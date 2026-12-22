@@ -810,12 +810,39 @@ M.besok = (c, d) => {
   const b = f.granne ? neighbourJar() : f.burk || {}, B = { x: r.x + 28, y: r.y + 16, w: r.w - 56, h: 150 };
   jarArt(c, B.x, B.y, B.w, B.h, {
     t: G.t, theme: THEMES[b.tema] ? b.tema : 'glas', place: placeFrom(b.mobler), night: false, flies: 3,
-    inner: (cc, fy) => { if (b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form)) creature(cc, b.form, B.x + B.w / 2 + Math.round(Math.sin(G.t * 0.4) * 14), fy, { t: G.t, hatt: hatFrom(b.mobler), big: true }); else egg(cc, B.x + B.w / 2, fy, { t: G.t }); },
+    inner: (cc, fy) => {
+      if (!(b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form))) { egg(cc, B.x + B.w / 2, fy, { t: G.t }); return; }
+      // a9: vännens Jarling hoppar till och vinkar när besöket börjar, och gör ett glädjehopp med hjärtan när den får en present
+      const a = G.t - d.t0, gl = d.glad ? G.t - d.glad.t0 : -1;
+      let x = B.x + B.w / 2 + Math.round(Math.sin(G.t * 0.4) * 14), lift = 0, pose = 'idle', vinka = false;
+      if (gl >= 0) { pose = 'glad'; lift = gl > 0.35 && gl < 1.5 ? Math.abs(Math.sin((gl - 0.35) * 8.4)) * 12 : 0; x = B.x + B.w / 2; }
+      else if (a < 0.45) { pose = 'glad'; lift = Math.sin((a / 0.45) * Math.PI) * 12; }
+      else if (a < 1.9) { pose = 'glad'; vinka = true; x += Math.floor(a * 8) % 2; }
+      const sp = creature(cc, b.form, x, fy, { t: G.t, hatt: hatFrom(b.mobler), big: true, pose, lift });
+      if (vinka) {
+        // vinkstreck vid kroppens högra kant och en pratbubbla «Hej!»
+        const ex = x + sp.rx + 3, ey = fy - Math.round(sp.h * 0.55), s2 = Math.floor(a * 6) % 2;
+        for (const [dx, dy] of [[0, -4], [2, 0], [0, 4]]) rect(cc, ex + dx + s2, ey + dy, 3, 1, PAL.ink1);
+        const hw = textW(L(['Hi!', 'Hej!'])) + 8, hx = Math.min(B.x + B.w - 6 - hw, ex + 4), hy = fy - sp.h - 12;
+        rect(cc, hx, hy, hw, 13, PAL.ink1); rect(cc, hx + 1, hy + 1, hw - 2, 11, PAL.cream0); rect(cc, hx + 4, hy + 13, 3, 2, PAL.ink1); rect(cc, hx + 5, hy + 12, 1, 2, PAL.cream0);
+        text(cc, L(['Hi!', 'Hej!']), hx + hw / 2, hy + 3, { align: 'c', color: PAL.ink1 });
+      }
+      if (gl >= 0) {
+        // presenten faller ned i burken, sedan stiger hjärtan
+        if (gl < 0.4) icon(cc, PRESENTS[d.glad.sak]?.icon || 'gift', x - 8, B.y + 8 + (fy - 20 - B.y - 8) * (gl / 0.4));
+        else if (gl < 0.7) sparkle(cc, x, fy - 14, gl - 0.4, 22);
+        for (let i = 0; i < 5; i++) { const ha = gl - 0.4 - i * 0.15; if (ha < 0 || ha > 1.2) continue; icon(cc, 'heart', x - 24 + i * 11, fy - 34 - ha * 34, { alpha: 1 - ha / 1.2 }); }
+      }
+    },
   });
+  if (d.t0 == null) d.t0 = G.t;
+  // efter glädjehoppet: tillbaka till vänlistan
+  if (d.glad && G.t - d.glad.t0 > 1.7 && !d.glad.klar) { d.glad.klar = true; after(visited(jar()), d.glad.msg); G.modal = 'friends'; return; }
   const who = b.namn ? `${b.namn}${b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form) ? ' · ' + formName(b.form) : ''}` : '';
   text(c, who, r.x + r.w / 2, B.y + B.h + 6, { align: 'c', color: PAL.red2 });
   const gav = f.granne ? S.granne === today() : !!f.gav || S.gav[f.kod] === today();
   let y = B.y + B.h + 20;
+  if (d.glad) return;
   if (gav) { para(c, L(['You have visited today. Come back tomorrow!', 'Du har hälsat på i dag. Kom tillbaka i morgon!']), r.x + 4, y + 8, r.w - 8, { align: 'c', color: PAL.ink3 }); return; }
   text(c, f.granne ? L(['Say hello and leave a present:', 'Säg hej och lämna en present:']) : L(['Leave a present they will see:', 'Lämna en present som de ser:']), r.x + r.w / 2, y, { align: 'c', color: PAL.ink1 });
   y += 14;
@@ -834,9 +861,9 @@ M.besok = (c, d) => {
       }
       play('present'); G.st8(f.granne ? 'besok_granne' : 'present');
       S.tot.presenter++; persist();
-      after(visited(jar()), f.granne ? L(['{0} waves back and gives {1} a hug.', '{0} vinkar tillbaka och kramar {1}.'], f.namn, jar().namn) : L(['{0} will see your present next time.', '{0} ser din present nästa gång.'], f.namn));
       if (f.granne) { glim(5); }
-      G.modal = 'friends';
+      setTimeout(() => play('pip', 0.8, 1.3), 450);
+      d.glad = { t0: G.t, sak: k, msg: f.granne ? L(['{0} waves back and gives {1} a hug.', '{0} vinkar tillbaka och kramar {1}.'], f.namn, jar().namn) : L(['{0} will see your present next time.', '{0} ser din present nästa gång.'], f.namn) };
     });
   });
 };
