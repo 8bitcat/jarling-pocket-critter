@@ -40,3 +40,24 @@ export function L(text, ...arg) {
   arg.forEach((v, i) => { ut = ut.replaceAll(`{${i}}`, String(v)); });
   return ut;
 }
+// u8: tal med rätt böjning. one = [engelska, svenska] för 1, other = för fler: Lp(n, ['{0} day in a row', '{0} dag i rad'],
+// ['{0} days in a row', '{0} dagar i rad'], n). Franskan använder one även för 0. Polska och tjeckiska har en tredje form
+// (2–4, inte 12–14 på polska) i språkfilen under nyckeln '<engelska för fler>|few'.
+export function pluralKat(n, id = LANG) {
+  n = Math.abs(Number(n) || 0);
+  if (id === 'fr') return n < 2 ? 'one' : 'other';
+  if (n === 1) return 'one';
+  if (id === 'pl') return n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'few' : 'many';
+  if (id === 'cs') return n >= 2 && n <= 4 ? 'few' : 'other';
+  return 'other';
+}
+export function Lp(n, one, other, ...arg) {
+  const k = pluralKat(n);
+  if (k === 'one') return L(one, ...arg);
+  if (k === 'few' && typeof ord[other[0] + '|few'] === 'string') {
+    let ut = ord[other[0] + '|few'];
+    arg.forEach((v, i) => { ut = ut.replaceAll(`{${i}}`, String(v)); });
+    return ut;
+  }
+  return L(other, ...arg);
+}

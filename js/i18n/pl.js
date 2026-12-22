@@ -334,7 +334,7 @@ export default {
     "A care day!": "Dzień opieki!",
     "{0} feels at home. Every care day brings a new egg closer.": "{0} czuje się jak w domu. Każdy dzień opieki przybliża nowe jajo.",
     "1 day left until the transformation. Come back tomorrow!": "Jeszcze 1 dzień do przemiany. Wróć jutro!",
-    "{0} days left until the transformation. Come back tomorrow!": "Dni do przemiany: {0}. Wróć jutro!",
+    "{0} days left until the transformation. Come back tomorrow!": "Jeszcze {0} dni do przemiany. Wróć jutro!",
     "Hats": "Czapki",
     "Comes with the daily gift in the winter week (19 Dec–6 Jan).": "Przychodzi z prezentem dnia w zimowym tygodniu (19 gru–6 sty).",
     "{0} wears the {1}!": "{0} nosi: {1}!",
@@ -344,6 +344,17 @@ export default {
     "{0}/{1} goals reached": "Osiągnięte cele: {0}/{1}",
     "Goal reached! +{0} glimmer": "Cel osiągnięty! +{0} blasku",
     "Winter week!": "Zimowy tydzień!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Prezent na zimowy tydzień: motyw Śnieżna kula. Wybierz go w Meble → Motywy słoika."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Prezent na zimowy tydzień: motyw Śnieżna kula. Wybierz go w Meble → Motywy słoika.",
+    "{0} bubble!": "{0} bańka!",
+    "{0} firefly!": "{0} świetlik!",
+    "{0} day in a row": "{0} dzień z rzędu",
+    "New egg in {0} day": "Nowe jajo za {0} dzień",
+    "Transforms in {0} day": "Przemiana za {0} dzień",
+    "{0} day in a row!": "{0} dzień z rzędu!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} jest już dorosły. Po jeszcze {1} dniu opieki zacznie świecić nowe jajo.",
+    "{0} care day left until {1} transforms.": "{1} przemieni się za {0} dzień opieki.",
+    "{0} day left until the transformation. Come back tomorrow!": "Jeszcze {0} dzień do przemiany. Wróć jutro!",
+    "Best: {0} day": "Rekord: {0} dzień",
+    "Best: {0} days": "Rekord: {0} dni"
   }
 };

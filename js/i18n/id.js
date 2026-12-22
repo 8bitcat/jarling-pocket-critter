@@ -344,6 +344,17 @@ export default {
     "{0}/{1} goals reached": "{0}/{1} target tercapai",
     "Goal reached! +{0} glimmer": "Target tercapai! +{0} kilau",
     "Winter week!": "Minggu musim dingin!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Hadiah untuk minggu musim dingin: tema Bola salju. Pilih di Perabot → Tema toples."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Hadiah untuk minggu musim dingin: tema Bola salju. Pilih di Perabot → Tema toples.",
+    "{0} bubble!": "{0} gelembung!",
+    "{0} firefly!": "{0} kunang-kunang!",
+    "{0} day in a row": "{0} hari berturut-turut",
+    "New egg in {0} day": "Telur baru dalam {0} hari",
+    "Transforms in {0} day": "Berubah dalam {0} hari",
+    "{0} day in a row!": "{0} hari berturut-turut!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} sudah dewasa. Setelah {1} hari perawatan lagi, telur baru mulai bersinar.",
+    "{0} care day left until {1} transforms.": "{0} hari perawatan lagi sampai {1} berubah.",
+    "{0} day left until the transformation. Come back tomorrow!": "{0} hari lagi sampai berubah wujud. Kembali besok!",
+    "Best: {0} day": "Terbaik: {0} hari",
+    "Best: {0} days": "Terbaik: {0} hari"
   }
 };

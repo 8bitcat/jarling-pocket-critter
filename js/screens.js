@@ -5,7 +5,7 @@ import { V, PAL, rect, panel, glow, icon, selout, SHADE, mix } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
 import { G, say1 } from './app.js';
-import { L, LANG, LANGS, setLang, langName } from './i18n.js';
+import { L, Lp, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
 import { FORMS, formOf, JARLING_FORMS, SKYMNING_FORMS, FOOD, FURN, furnOf, THEMES, THEME_ORDER, WISHES, PRESENTS, GIFTS, MORE, NEIGHBOUR, HATTAR, MAL } from './data.js';
 import {
@@ -191,7 +191,7 @@ export function drawHome(c) {
   if (!isEgg(J)) {
     // vänster: hjärtan och sviten (ett tryck förklarar sviten)
     heartsRow(c, tx + 6, my, hearts(J));
-    text(c, fit(L(['{0} days in a row', '{0} dagar i rad'], streakNow()), tw / 2 - 40), tx + 7, my + 17, { color: PAL.cream0, outline: PAL.tra4 });
+    text(c, fit(Lp(streakNow(), ['{0} day in a row', '{0} dag i rad'], ['{0} days in a row', '{0} dagar i rad'], streakNow()), tw / 2 - 40), tx + 7, my + 17, { color: PAL.cream0, outline: PAL.tra4 });
     hit(tx + 2, my - 4, tw / 2 - 32, 30, () => G.show('streak'));
     iconButton(c, tx + tw / 2 - 30, my - 1, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null, kind: 'stone' });
     // höger: växtmätaren med text om hur länge det är kvar
@@ -200,8 +200,8 @@ export function drawHome(c) {
     const need = growNeed(J), have = growHave(J), adult = isAdult(J), left = growLeft(J);
     if (G.vaxtGlow != null && t - G.vaxtGlow < 3) glow(c, vx + vw / 2, my + 4, vw * 0.7, '#fff0a0', 1.2 * (1 - (t - G.vaxtGlow) / 3));
     bar(c, vx + 2, my + 2, vw - 4, need ? have / need : 1, adult ? PAL.gold1 : PAL.grn1);
-    const vt = adult ? (newEggReady(J) ? L(['A new egg is ready!', 'Ett nytt ägg är klart!']) : left === 1 ? L(['New egg in 1 day', 'Nytt ägg om 1 dag']) : L(['New egg in {0} days', 'Nytt ägg om {0} dagar'], left))
-      : left === 1 ? L(['Transforms in 1 day', 'Förvandlas om 1 dag']) : L(['Transforms in {0} days', 'Förvandlas om {0} dagar'], left);
+    const vt = adult ? (newEggReady(J) ? L(['A new egg is ready!', 'Ett nytt ägg är klart!']) : Lp(left, ['New egg in {0} day', 'Nytt ägg om {0} dag'], ['New egg in {0} days', 'Nytt ägg om {0} dagar'], left))
+      : Lp(left, ['Transforms in {0} day', 'Förvandlas om {0} dag'], ['Transforms in {0} days', 'Förvandlas om {0} dagar'], left);
     text(c, fit(vt, vw), vx + vw / 2, my + 13, { align: 'c', color: PAL.cream0, outline: PAL.tra4 });
     hit(vx - 2, my - 4, vw + 4, 30, () => G.show('vaxt'));
   }
@@ -325,7 +325,7 @@ export function after(r, msg) {
     setTimeout(() => {
       G.vaxtGlow = G.t; G.hjartan = G.t; play('glitter', 0.8);
       if (!r.forv) G.show('omsorg', { left: growLeft(J), adult: isAdult(J) });
-      if (r.streak?.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: L(['{0} days in a row!', '{0} dagar i rad!'], r.streak.milestone), body: L(['You have cared for your Jarling every day. The daily gift grows with the streak.', 'Du har tagit hand om din Jarling varje dag. Dagens gåva växer med sviten.']) }); }
+      if (r.streak?.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: Lp(r.streak.milestone, ['{0} day in a row!', '{0} dag i rad!'], ['{0} days in a row!', '{0} dagar i rad!'], r.streak.milestone), body: L(['You have cared for your Jarling every day. The daily gift grows with the streak.', 'Du har tagit hand om din Jarling varje dag. Dagens gåva växer med sviten.']) }); }
     }, 900);
   }
   if (r.forv) { play('forvandling'); G.show('forv', r.forv); G.st8('forv_' + r.forv.to); G.onForv?.(r.forv); }
@@ -382,8 +382,8 @@ M.vaxt = (c) => {
   const J = jar(), r = modal(c, 220, 176, L(['Growing', 'Växandet']), G.close);
   const adult = isAdult(J);
   creature(c, J.form, r.x + 30, r.y + 58, { t: G.t });
-  para(c, adult ? (newEggReady(J) ? L(['{0} is all grown up. A new egg glows in the jar: start it from the Form book.', '{0} är fullvuxen. Ett nytt ägg lyser i burken: väck det från Formboken.'], J.namn) : L(['{0} is all grown up. After {1} more care days a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdagar till börjar ett nytt ägg lysa.'], J.namn, growLeft(J)))
-    : L(['{0} care days left until {1} transforms.', '{0} omsorgsdagar kvar tills {1} förvandlas.'], growLeft(J), J.namn), r.x + 62, r.y + 4, r.w - 64, { color: PAL.ink1 });
+  para(c, adult ? (newEggReady(J) ? L(['{0} is all grown up. A new egg glows in the jar: start it from the Form book.', '{0} är fullvuxen. Ett nytt ägg lyser i burken: väck det från Formboken.'], J.namn) : Lp(growLeft(J), ['{0} is all grown up. After {1} more care day a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdag till börjar ett nytt ägg lysa.'], ['{0} is all grown up. After {1} more care days a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdagar till börjar ett nytt ägg lysa.'], J.namn, growLeft(J)))
+    : Lp(growLeft(J), ['{0} care day left until {1} transforms.', '{0} omsorgsdag kvar tills {1} förvandlas.'], ['{0} care days left until {1} transforms.', '{0} omsorgsdagar kvar tills {1} förvandlas.'], growLeft(J), J.namn), r.x + 62, r.y + 4, r.w - 64, { color: PAL.ink1 });
   para(c, L(['A care day is a day with two kinds of care: feed, play, clean, sleep or visit. Which form it becomes depends on how you care for it.', 'En omsorgsdag är en dag med två sorters omsorg: mata, leka, städa, sova eller hälsa på. Vilken form den blir beror på hur du sköter den.']), r.x + 2, r.y + 74, r.w - 4, { color: PAL.ink3 });
 };
 
@@ -394,8 +394,7 @@ M.omsorg = (c, d) => {
   glow(c, r.x + r.w / 2, r.y + 30, 30, '#ffd0e0', 1.1);
   creature(c, J.form, r.x + r.w / 2, r.y + 52, { t: G.t, pose: 'glad', hatt: hatOf(J) });
   const body = d.adult ? L(['{0} feels at home. Every care day brings a new egg closer.', '{0} trivs. Varje omsorgsdag tar ett nytt ägg närmare.'], J.namn)
-    : d.left === 1 ? L(['1 day left until the transformation. Come back tomorrow!', '1 dag kvar till förvandlingen. Kom tillbaka i morgon!'])
-      : L(['{0} days left until the transformation. Come back tomorrow!', '{0} dagar kvar till förvandlingen. Kom tillbaka i morgon!'], d.left);
+    : Lp(d.left, ['{0} day left until the transformation. Come back tomorrow!', '{0} dag kvar till förvandlingen. Kom tillbaka i morgon!'], ['{0} days left until the transformation. Come back tomorrow!', '{0} dagar kvar till förvandlingen. Kom tillbaka i morgon!'], d.left);
   para(c, body, r.x + 4, r.y + 60, r.w - 8, { align: 'c', color: PAL.ink1 });
   button(c, r.x + 30, r.y + r.h - 28, r.w - 60, 26, 'OK', G.close, { kind: 'green' });
 };
@@ -594,7 +593,7 @@ M.mal = (c) => {
     const yy = y0 + i * rowH - off, v = Math.min(m.n, malVarde(m.v)), took = !!S.mal[m.id], ready = !took && v >= m.n;
     panel(c, r.x, yy, r.w - 4, rowH - 3, took ? 'muted' : ready ? 'brass' : 'cream', false);
     icon(c, took ? 'check' : 'trophy', r.x + 3, yy + 5, { alpha: took || ready ? 1 : 0.6 });
-    text(c, fit(L(m.t, m.n), r.w - 92), r.x + 22, yy + 5, { color: took ? PAL.st3 : PAL.ink1 });
+    text(c, fit(m.t1 && m.n === 1 ? L(m.t1, m.n) : Lp(m.n, m.t1 || m.t, m.t, m.n), r.w - 92), r.x + 22, yy + 5, { color: took ? PAL.st3 : PAL.ink1 });
     text(c, `${v}/${m.n}`, r.x + 22, yy + 15, { color: took ? PAL.st3 : PAL.ink3 });
     if (ready) button(c, r.x + r.w - 62, yy + 2, 56, 23, `+${m.g}`, () => { S.mal[m.id] = 1; S.glimmer += m.g; persist(); play('gava'); G.st8('mal_' + m.id); say1(L(['Goal reached! +{0} glimmer', 'Målet nått! +{0} glimmer'], m.g)); }, { kind: 'green', icon: 'glimmer', noDeco: true });
     else if (!took) { icon(c, 'glimmer', r.x + r.w - 50, yy + 5, { alpha: 0.6 }); text(c, `+${m.g}`, r.x + r.w - 34, yy + 9, { color: PAL.st4 }); }
@@ -633,9 +632,9 @@ M.gift = (c) => {
 M.streak = (c) => {
   const r = modal(c, 214, 150, L(['Care streak', 'Omsorgssviten']), G.close);
   icon(c, 'streak', r.x + 4, r.y + 6);
-  text(c, L(['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + 26, r.y + 10, { color: PAL.red2 });
+  text(c, Lp(streakNow(), ['{0} day in a row', '{0} dag i rad'], ['{0} days in a row', '{0} dagar i rad'], streakNow()), r.x + 26, r.y + 10, { color: PAL.red2 });
   para(c, L(['A day with two kinds of care keeps the streak. One missed day a week is forgiven. The streak makes the daily gift bigger.', 'En dag med två sorters omsorg håller sviten vid liv. En missad dag i veckan förlåts. Sviten gör dagens gåva större.']), r.x + 2, r.y + 30, r.w - 4, { color: PAL.ink1 });
-  text(c, L(['Best: {0}', 'Bäst: {0}'], S.streak.best), r.x + 2, r.y + r.h - 12, { color: PAL.ink3 });
+  text(c, Lp(S.streak.best, ['Best: {0} day', 'Bäst: {0} dag'], ['Best: {0} days', 'Bäst: {0} dagar'], S.streak.best), r.x + 2, r.y + r.h - 12, { color: PAL.ink3 });
 };
 
 // belöningsruta: { icon | form, title, body }

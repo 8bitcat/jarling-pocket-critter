@@ -3,7 +3,7 @@
 import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
-import { L } from './i18n.js';
+import { L, Lp } from './i18n.js';
 import { S, isNew, persist, markDay, owns, jar, dayCount, isNight, today, spola, dateStr } from './state.js';
 import { PRESENTS } from './data.js';
 import { tick, played, isEgg } from './jarling.js';
@@ -59,7 +59,7 @@ G.onLekOver = (o) => {
   G.st8((o.bubbel ? 'bubbel_' : 'lek_') + (o.avbruten ? 'avbruten' : 'klar'));
   if (o.caught > 0 || !o.avbruten) {
     const r = played(o.bubbel ? 0 : o.caught, jar(), o.snow || 0);
-    const title = o.bubbel ? L(['{0} bubbles!', '{0} bubblor!'], o.caught) : L(['{0} fireflies!', '{0} eldflugor!'], o.caught);
+    const title = o.bubbel ? Lp(o.caught, ['{0} bubble!', '{0} bubbla!'], ['{0} bubbles!', '{0} bubblor!'], o.caught) : Lp(o.caught, ['{0} firefly!', '{0} eldfluga!'], ['{0} fireflies!', '{0} eldflugor!'], o.caught);
     G.show('reward', { form: jar().form, title, body: L(['+{0} glimmer. {1} had so much fun.', '+{0} glimmer. {1} hade så roligt.'], o.glimmer, jar().namn) + (o.gold ? ' ' + L(['Golden fireflies: {0}', 'Guldflugor: {0}'], o.gold) : '') + (o.snow ? ' ' + L(['Snowflakes: {0}', 'Snöflingor: {0}'], o.snow) : '') });
     after(r);
   }

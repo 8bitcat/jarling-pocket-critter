@@ -344,6 +344,17 @@ export default {
     "{0}/{1} goals reached": "{0}/{1} hedefe ulaşıldı",
     "Goal reached! +{0} glimmer": "Hedefe ulaşıldı! +{0} parıltı",
     "Winter week!": "Kış haftası!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Kış haftası için bir hediye: Kar küresi teması. Mobilya → Kavanoz temaları bölümünden seç."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Kış haftası için bir hediye: Kar küresi teması. Mobilya → Kavanoz temaları bölümünden seç.",
+    "{0} bubble!": "{0} baloncuk!",
+    "{0} firefly!": "{0} ateş böceği!",
+    "{0} day in a row": "Üst üste {0} gün",
+    "New egg in {0} day": "{0} gün sonra yeni yumurta",
+    "Transforms in {0} day": "{0} gün sonra dönüşüyor",
+    "{0} day in a row!": "Üst üste {0} gün!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} artık büyüdü. {1} bakım günü daha geçince yeni bir yumurta parlamaya başlar.",
+    "{0} care day left until {1} transforms.": "{1} dönüşene kadar {0} bakım günü kaldı.",
+    "{0} day left until the transformation. Come back tomorrow!": "Dönüşüme {0} gün kaldı. Yarın yine gel!",
+    "Best: {0} day": "En iyi: {0} gün",
+    "Best: {0} days": "En iyi: {0} gün"
   }
 };

@@ -348,6 +348,17 @@ export default {
     "{0}/{1} goals reached": "{0}/{1} Ziele erreicht",
     "Goal reached! +{0} glimmer": "Ziel erreicht! +{0} Glimmer",
     "Winter week!": "Winterwoche!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Ein Geschenk zur Winterwoche: das Glasthema Schneekugel. Wähle es unter Möbel → Glasthemen."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Ein Geschenk zur Winterwoche: das Glasthema Schneekugel. Wähle es unter Möbel → Glasthemen.",
+    "{0} bubble!": "{0} Blase!",
+    "{0} firefly!": "{0} Glühwürmchen!",
+    "{0} day in a row": "{0} Tag am Stück",
+    "New egg in {0} day": "Neues Ei in {0} Tag",
+    "Transforms in {0} day": "Verwandlung in {0} Tag",
+    "{0} day in a row!": "{0} Tag am Stück!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} ist ausgewachsen. Nach {1} weiteren Pflegetag leuchtet ein neues Ei.",
+    "{0} care day left until {1} transforms.": "Noch {0} Pflegetag, bis sich {1} verwandelt.",
+    "{0} day left until the transformation. Come back tomorrow!": "Noch {0} Tag bis zur Verwandlung. Komm morgen wieder!",
+    "Best: {0} day": "Rekord: {0} Tag",
+    "Best: {0} days": "Rekord: {0} Tage"
   }
 };

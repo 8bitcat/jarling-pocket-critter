@@ -348,6 +348,17 @@ export default {
     "{0}/{1} goals reached": "{0}/{1} mål nådd",
     "Goal reached! +{0} glimmer": "Målet nådd! +{0} glimmer",
     "Winter week!": "Vinteruka!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "En gave til vinteruka: krukketemaet Snøkule. Velg det under Møbler → Krukketemaer."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "En gave til vinteruka: krukketemaet Snøkule. Velg det under Møbler → Krukketemaer.",
+    "{0} bubble!": "{0} boble!",
+    "{0} firefly!": "{0} ildflue!",
+    "{0} day in a row": "{0} dag på rad",
+    "New egg in {0} day": "Nytt egg om {0} dag",
+    "Transforms in {0} day": "Forvandles om {0} dag",
+    "{0} day in a row!": "{0} dag på rad!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} er fullvoksen. Etter {1} omsorgsdag til begynner et nytt egg å lyse.",
+    "{0} care day left until {1} transforms.": "{0} omsorgsdag igjen til {1} forvandles.",
+    "{0} day left until the transformation. Come back tomorrow!": "{0} dag igjen til forvandlingen. Kom tilbake i morgen!",
+    "Best: {0} day": "Best: {0} dag",
+    "Best: {0} days": "Best: {0} dager"
   }
 };

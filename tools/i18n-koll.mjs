@@ -53,7 +53,8 @@ for (const id of ids) {
       const x = saknade(s); if (x.length) F(id, `tecken typsnittet saknar ${x.join(' ')} i ${JSON.stringify(s)}`);
       if (en.length <= 24 && s.length > Math.max(en.length * 1.5, en.length + 6)) V(id, `lång (${s.length} mot ${en.length}): ${JSON.stringify(en)} → ${JSON.stringify(s)}`);
     }
-    for (const k of Object.keys(T)) if (!(k in NYCKLAR)) V(id, `okänd nyckel ${JSON.stringify(k)}`);
+    for (const k of Object.keys(T)) if (!(k in NYCKLAR) && !(k.endsWith('|few') && k.slice(0, -4) in NYCKLAR)) V(id, `okänd nyckel ${JSON.stringify(k)}`);
+    for (const k of Object.keys(T)) if (k.endsWith('|few') && ph(T[k]) !== ph(k.slice(0, -4))) F(id, `platshållare skiljer i ${JSON.stringify(k)}`);
     for (const [en, max] of Object.entries(BREDD)) if (T[en] && MATT(T[en]) > max) F(id, `för bred (${MATT(T[en])}/${max} px): ${JSON.stringify(en)} → ${JSON.stringify(T[en])}`);
     for (const en of PETORD) { const ord = String(T[en] || '').split(' ').pop(); if (textW(ord) > 46) F(id, `följeslagarens sista ord för brett (${textW(ord)}/46 px): ${JSON.stringify(T[en])}`); }
   }

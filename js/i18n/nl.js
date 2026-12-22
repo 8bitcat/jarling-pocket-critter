@@ -348,6 +348,17 @@ export default {
     "{0}/{1} goals reached": "{0}/{1} doelen gehaald",
     "Goal reached! +{0} glimmer": "Doel gehaald! +{0} glinster",
     "Winter week!": "Winterweek!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Een cadeau voor de winterweek: het potthema Sneeuwbol. Kies het onder Meubels → Potthema's."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Een cadeau voor de winterweek: het potthema Sneeuwbol. Kies het onder Meubels → Potthema's.",
+    "{0} bubble!": "{0} bel!",
+    "{0} firefly!": "{0} vuurvliegje!",
+    "{0} day in a row": "{0} dag op rij",
+    "New egg in {0} day": "Nieuw ei over {0} dag",
+    "Transforms in {0} day": "Verandert over {0} dag",
+    "{0} day in a row!": "{0} dag op rij!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} is volgroeid. Na nog {1} zorgdag begint er een nieuw ei te gloeien.",
+    "{0} care day left until {1} transforms.": "Nog {0} zorgdag tot {1} verandert.",
+    "{0} day left until the transformation. Come back tomorrow!": "Nog {0} dag tot de verandering. Kom morgen terug!",
+    "Best: {0} day": "Record: {0} dag",
+    "Best: {0} days": "Record: {0} dagen"
   }
 };

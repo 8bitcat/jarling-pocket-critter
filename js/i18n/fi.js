@@ -344,6 +344,17 @@ export default {
     "{0}/{1} goals reached": "{0}/{1} tavoitetta saavutettu",
     "Goal reached! +{0} glimmer": "Tavoite saavutettu! +{0} kimallusta",
     "Winter week!": "Talviviikko!",
-    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Lahja talviviikolle: purkkiteema Lumipallo. Valitse se kohdasta Huonekalut → Purkkiteemat."
+    "A gift for the winter week: the Snow globe jar theme. Choose it under Furniture → Jar themes.": "Lahja talviviikolle: purkkiteema Lumipallo. Valitse se kohdasta Huonekalut → Purkkiteemat.",
+    "{0} bubble!": "{0} kupla!",
+    "{0} firefly!": "{0} tulikärpänen!",
+    "{0} day in a row": "{0} päivä putkeen",
+    "New egg in {0} day": "Uusi muna {0} päivän päästä",
+    "Transforms in {0} day": "Muuttuu {0} päivän päästä",
+    "{0} day in a row!": "{0} päivä putkeen!",
+    "{0} is all grown up. After {1} more care day a new egg starts to glow.": "{0} on täysikasvuinen. Vielä {1} hoivapäivä, niin uusi muna alkaa hehkua.",
+    "{0} care day left until {1} transforms.": "{0} hoivapäivä, kunnes {1} muuttuu.",
+    "{0} day left until the transformation. Come back tomorrow!": "{0} päivä muodonmuutokseen. Tule huomenna takaisin!",
+    "Best: {0} day": "Paras: {0} päivä",
+    "Best: {0} days": "Paras: {0} päivää"
   }
 };
