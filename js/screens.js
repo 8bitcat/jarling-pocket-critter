@@ -189,11 +189,16 @@ export function drawHome(c) {
   rect(c, tx + 6, ty + 38, tw - 12, 1, PAL.tra3);
   const my = ty + 42;
   if (!isEgg(J)) {
-    // vänster: hjärtan och sviten (ett tryck förklarar sviten)
-    heartsRow(c, tx + 6, my, hearts(J));
-    text(c, fit(Lp(streakNow(), ['{0} day in a row', '{0} dag i rad'], ['{0} days in a row', '{0} dagar i rad'], streakNow()), tw / 2 - 40), tx + 7, my + 17, { color: PAL.cream0, outline: PAL.tra4 });
-    hit(tx + 2, my - 4, tw / 2 - 32, 30, () => G.show('streak'));
-    iconButton(c, tx + tw / 2 - 30, my - 1, 'streak', () => G.show('streak'), { size: 22, badge: streakNow() || null, kind: 'stone' });
+    // vänster, två rader: hjärtana med «Glädje» (u10: ett tryck förklarar dem) och sviten med lågan (ett tryck förklarar sviten)
+    const lw = tw / 2 - 4;
+    G.rects.gladje = { x: tx + 2, y: my - 5, w: lw, h: 18 };
+    const hn = hit(tx + 2, my - 5, lw, 18, () => { G.show('gladje'); G.st8('gladje_oppnad'); });
+    heartsRow(c, tx + 6, my - 2 + (hn ? 1 : 0), hearts(J));
+    text(c, fit(L(['Joy', 'Glädje']), lw - 70), tx + 71, my + 2, { color: PAL.gold0, outline: PAL.tra4 });
+    rect(c, tx + 71, my + 11, Math.min(lw - 70, textW(L(['Joy', 'Glädje']))), 1, PAL.gold2);
+    const sn = hit(tx + 2, my + 13, lw, 17, () => G.show('streak'));
+    icon(c, 'streak', tx + 4, my + 13 + (sn ? 1 : 0));
+    text(c, fit(Lp(streakNow(), ['{0} day in a row', '{0} dag i rad'], ['{0} days in a row', '{0} dagar i rad'], streakNow()), lw - 22), tx + 22, my + 17, { color: PAL.cream0, outline: PAL.tra4 });
     // höger: växtmätaren med text om hur länge det är kvar
     const vx = tx + tw / 2 + 2, vw = tw / 2 - 8;
     G.rects.vaxt = { x: vx - 2, y: my - 4, w: vw + 4, h: 30 };
@@ -391,6 +396,22 @@ M.vaxt = (c) => {
   para(c, adult ? (newEggReady(J) ? L(['{0} is all grown up. A new egg glows in the jar: start it from the Form book.', '{0} är fullvuxen. Ett nytt ägg lyser i burken: väck det från Formboken.'], J.namn) : Lp(growLeft(J), ['{0} is all grown up. After {1} more care day a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdag till börjar ett nytt ägg lysa.'], ['{0} is all grown up. After {1} more care days a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdagar till börjar ett nytt ägg lysa.'], J.namn, growLeft(J)))
     : Lp(growLeft(J), ['{0} care day left until {1} transforms.', '{0} omsorgsdag kvar tills {1} förvandlas.'], ['{0} care days left until {1} transforms.', '{0} omsorgsdagar kvar tills {1} förvandlas.'], growLeft(J), J.namn), r.x + 62, r.y + 4, r.w - 64, { color: PAL.ink1 });
   para(c, L(['A care day is a day with two kinds of care: feed, play, clean, sleep or visit. Which form it becomes depends on how you care for it.', 'En omsorgsdag är en dag med två sorters omsorg: mata, leka, städa, sova eller hälsa på. Vilken form den blir beror på hur du sköter den.']), r.x + 2, r.y + 74, r.w - 4, { color: PAL.ink3 });
+};
+
+// u10: hjärtana (glädjen) förklarade: vad som fyller och tömmer dem, och att de avgör de sällsynta formerna
+M.gladje = (c) => {
+  const J = jar(), r = modal(c, 226, 236, L(['Joy', 'Glädje']), G.close);
+  heartsRow(c, r.x + r.w / 2 - 32, r.y + 2, hearts(J));
+  let y = r.y + 22;
+  [['berry', L(['Full', 'Mätt']), J.mat, PAL.grn1], ['firefly', L(['Fun', 'Rolig']), J.lek, '#ff9ec4'], ['broom', L(['Clean jar', 'Ren burk']), J.ren, '#a8e4f0']].forEach(([ic, lab, v, col]) => {
+    icon(c, ic, r.x + 2, y); text(c, lab, r.x + 22, y + 4, { color: PAL.ink1 });
+    bar(c, r.x + 92, y + 4, r.w - 96, v / 100, col); y += 19;
+  });
+  y += 4;
+  y += para(c, L(['Feeding, playing and cleaning fill the hearts. They slowly sink over time, half as fast while it sleeps, and furniture makes them last longer.', 'Mata, leka och städa fyller hjärtana. De sjunker långsamt med tiden, hälften så fort när den sover, och möbler gör att de håller längre.']), r.x + 2, y, r.w - 4, { color: PAL.ink1 }) * LINE + 6;
+  icon(c, 'star', r.x + 2, y - 3);
+  para(c, L(['A happy Jarling on its care days can become one of the rare forms. Keep the hearts full!', 'En glad Jarling på omsorgsdagarna kan bli en av de sällsynta formerna. Håll hjärtana fulla!']), r.x + 20, y, r.w - 22, { color: PAL.red2 });
+  button(c, r.x + 30, r.y + r.h - 28, r.w - 60, 26, 'OK', G.close, { kind: 'green' });
 };
 
 // omsorgsdagen: { left, adult }
