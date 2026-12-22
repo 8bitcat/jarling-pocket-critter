@@ -66,6 +66,7 @@ export function nextForm(J = jar()) {
 function transform(J) {
   const id = nextForm(J); if (!id) return null;
   const from = J.form;
+  J.hist = [...(J.hist || []), { f: id, t: now() }];   // s8: minnesboken
   J.form = id; J.stage = formOf(id).s; J.care = []; J.moodDays = []; J.cnt = { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0, gavor: 0 }; J.adultCare = 0;
   const first = !S.forms[id];
   if (first) S.forms[id] = now();
@@ -79,6 +80,7 @@ export function hatch(J = jar()) {
   if (J.stage !== 0) return null;
   const id = J.fam === 's' ? 'skymmis' : 'pip';
   J.stage = 1; J.form = id; J.born = now(); J.t = now(); J.mat = 70; J.lek = 60; J.ren = 90;
+  J.hist = [{ f: id, t: J.born }]; J.liv = { bar: 0, mossa: 0 }; J.vanner = [];   // s8: minnesboken
   if (!J.namn) J.namn = randomName();
   const first = !S.forms[id];
   if (first) S.forms[id] = now();
@@ -88,9 +90,9 @@ export function hatch(J = jar()) {
 // ett nytt ägg: den vuxna Jarlingen flyttar till hyllan (finns kvar att titta på) och ett ägg börjar lysa i burken
 export function newEgg(J = jar()) {
   if (!newEggReady(J)) return false;
-  S.shelf.push({ form: J.form, namn: J.namn, t: now() });
+  S.shelf.push({ form: J.form, namn: J.namn, t: now(), born: J.born, hist: J.hist, liv: J.liv, vanner: J.vanner, fam: J.fam });
   const keep = { place: J.place, tema: J.tema, cycle: J.cycle + 1, fam: J.fam };
-  Object.assign(J, { stage: 0, form: null, namn: '', mat: 80, lek: 70, ren: 90, sleep: null, care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0, gavor: 0 }, moodDays: [], adultCare: 0, wish: { d: '', done: false } }, keep);
+  Object.assign(J, { stage: 0, form: null, namn: '', mat: 80, lek: 70, ren: 90, sleep: null, care: [], today: { d: '', did: {} }, cnt: { lek: 0, bar: 0, mossa: 0, stad: 0, sov: 0, besok: 0, gavor: 0 }, moodDays: [], adultCare: 0, wish: { d: '', done: false }, hist: [], liv: { bar: 0, mossa: 0 }, vanner: [], born: null }, keep);
   persist();
   return true;
 }
@@ -119,6 +121,7 @@ export function feed(food, J = jar()) {
   const F = FOOD[food]; if (!F || J.stage === 0) return null;
   J.mat = clamp(J.mat + F.mat); J.lek = clamp(J.lek + F.lek);
   J.cnt[food === 'bar' ? 'bar' : 'mossa']++; S.tot.mat++;
+  J.liv = J.liv || { bar: 0, mossa: 0 }; J.liv[food === 'bar' ? 'bar' : 'mossa']++;
   const r = care('mata', J);
   return { ...r, wish: wishCheck(food === 'bar' ? 'bar' : 'mossa', J) };
 }
@@ -133,8 +136,9 @@ export function cleaned(J = jar()) {
   const r = care('stada', J);
   return { ...r, wish: wishCheck('stada', J) };
 }
-export function visited(J = jar()) {
+export function visited(J = jar(), namn = '') {
   J.cnt.besok++; S.tot.besok++;
+  if (namn) { J.vanner = J.vanner || []; if (!J.vanner.includes(namn)) J.vanner.push(namn); }
   const r = care('besok', J);
   return { ...r, wish: wishCheck('besok', J) };
 }
@@ -143,6 +147,19 @@ export function petted(J = jar()) {
   if (J.stage === 0 || (J.today.d === today() && J.today.did.klappa)) return null;
   J.cnt.klappa = (J.cnt.klappa || 0) + 1; S.tot.klappa = (S.tot.klappa || 0) + 1;
   return care('klappa', J);
+}
+// s8: minnesboken – kläckningsdagen, formerna med datum, favoritmaten och vännerna. Äldre Jarlingar saknar historiken:
+// då byggs formvägen bakåt via «fran» och datumen tas från Formboken (när formen hittades första gången).
+export function minnen(J) {
+  let hist = J.hist && J.hist.length ? J.hist : null;
+  if (!hist && J.form) {
+    const kedja = []; let f = formOf(J.form);
+    for (let i = 0; i < 6 && f; i++) { kedja.unshift(f.id); f = f.fran ? formOf(f.fran) : (f.s > 1 && J.fam !== 's' ? formOf('pip') : null); if (f && kedja.includes(f.id)) break; }
+    hist = kedja.map((id, i) => ({ f: id, t: i === 0 ? J.born || S.forms[id] || null : S.forms[id] && (!J.born || S.forms[id] >= J.born) ? S.forms[id] : null }));
+  }
+  const liv = J.liv && (J.liv.bar || J.liv.mossa) ? J.liv : J.cnt || {};
+  const fav = (liv.bar | 0) === 0 && (liv.mossa | 0) === 0 ? null : (liv.bar | 0) > (liv.mossa | 0) ? 'bar' : 'mossa';
+  return { namn: J.namn, form: J.form, born: J.born || hist?.[0]?.t || null, hist: hist || [], fav, vanner: J.vanner || [] };
 }
 export function placedFurniture(J = jar()) { return wishCheck('mobel', J); }
 

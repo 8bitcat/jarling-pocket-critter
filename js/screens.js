@@ -14,7 +14,7 @@ import {
 } from './state.js';
 import {
   tick, hearts, isEgg, isAdult, growNeed, growHave, growLeft, newEggReady, hatch, newEgg, feed, cleaned, sleep, wake,
-  sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough, petted,
+  sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough, petted, minnen,
 } from './jarling.js';
 import { creatureSprite, creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite, wallSnow, garland, jarFrost, bow, easterEgg } from './art.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
@@ -144,6 +144,9 @@ export function drawHome(c) {
     rect(c, fx + 3, fy + 3, fw - 6, fh - 6, dark ? '#8a7aa0' : '#f2e0b8'); rect(c, fx + 3, fy + fh - 9, fw - 6, 6, dark ? '#5e6a4c' : '#a8d65a');
     mini(c, S.shelf.length ? S.shelf[S.shelf.length - 1].form : J.form, fx + fw / 2, fy + fh - 4);
     rect(c, fx + 1, fy + fh + 1, fw, 2, 'rgba(30,26,20,0.26)');
+    // s8: porträttet öppnar minnesboken (en liten bok i hörnet visar att det går att trycka)
+    icon(c, 'book', fx + fw - 9, fy + fh - 8);
+    hit(fx - 2, fy - 6, fw + 4, fh + 10, () => { G.show('minnen', {}); G.st8('minnen_oppnad'); });
   }
   // a7: vinterveckan – snöflingor singlar förbi framför väggen (bakom burken)
   if (vinter) wallSnow(c, V.cx + 6, V.cx + V.cw - 6, winY - 4, tableY() - 6, t);
@@ -529,6 +532,7 @@ M.formbok = (c) => {
   button(c, r.x + tw + 3, r.y, tw, 24, fit(lock ? L(['Twilight', 'Skymning']) : L(['Twilight {0}/8', 'Skymning {0}/8'], found(SKYMNING_FORMS)), tw - (lock ? 22 : 4)), () => { G.fbTab = 's'; G.fbSel = null; }, { kind: tab === 's' ? 'red' : 'cream', noDeco: true, icon: lock ? 'lock' : null });
   button(c, r.x + 2 * (tw + 3), r.y, tw, 24, fit(L(['Goals {0}/{1}', 'Mål {0}/{1}'], klara, MAL.length), tw - 22), () => { G.fbTab = 'mal'; G.fbSel = null; if (tab !== 'mal') G.st8('mal_oppnad'); }, { kind: tab === 'mal' ? 'red' : 'brass', noDeco: true, icon: 'trophy' });
   if (nk > 0) numDot(c, r.x + 3 * tw + 6 - 7, r.y - 4, nk);
+  iconButton(c, r.x - 12, r.y - 27, 'book', () => { G.fbSel = null; G.modal = 'minnen'; G.mdata = { tillbaka: 'formbok' }; G.st8('minnen_oppnad'); }, { size: 22, on: true });
   if (tab === 'mal') { malLista(c, r, r.y + 30); return; }
   let y = r.y + 30;
   // ett nytt ägg att väcka
@@ -580,6 +584,46 @@ M.formbok = (c) => {
     const yy = r.y + r.h - 28;
     button(c, r.x, yy, r.w - 2, 27, L(['Second Egg: a second jar · {0}', 'Andra ägget: en andra burk · {0}'], priceText('andraagget')), () => { G.modal = 'shop'; G.mdata = { mark: 'andraagget' }; }, { kind: 'sky', icon: 'egg' });
     if (!G.aggSett) { G.aggSett = 1; G.st8('erbjudande_visat_andraagget'); }
+  }
+};
+
+// ---------- s8: minnesboken ----------
+// ett uppslag per Jarling: de i burkarna först, sedan de som flyttat till hyllan (nyast först)
+const datum = (t) => { if (!t) return '–'; const d = new Date(t); return `${d.getDate()}/${d.getMonth() + 1} ${d.getFullYear()}`; };
+M.minnen = (c, d) => {
+  const sidor = [...S.jars.filter((J) => J.form).map((J) => minnen(J)), ...[...S.shelf].reverse().map((s0) => minnen({ ...s0, cnt: {} }))];
+  const r = modal(c, 236, 320, L(['Memory book', 'Minnesboken']), () => { if (d.tillbaka) G.modal = d.tillbaka; else G.close(); });
+  if (!sidor.length) { para(c, L(['When your egg hatches, its story begins here.', 'När ditt ägg kläcks börjar dess historia här.']), r.x + 6, r.y + 40, r.w - 12, { align: 'c', color: PAL.ink3 }); return; }
+  const i = Math.max(0, Math.min(sidor.length - 1, d.i | 0)), m = sidor[i];
+  // uppslaget: porträtt i ram, namnet och kläckningsdagen
+  const px = r.x + r.w / 2;
+  rect(c, px - 31, r.y + 1, 62, 58, selout(PAL.tra2)); rect(c, px - 30, r.y + 2, 60, 56, PAL.tra1); rect(c, px - 27, r.y + 5, 54, 50, '#f2e0b8'); rect(c, px - 27, r.y + 44, 54, 11, '#a8d65a');
+  creature(c, m.form, px, r.y + 50, { t: G.t, pose: 'idle' });
+  text(c, m.namn || '?', px, r.y + 64, { align: 'c', color: PAL.red2 });
+  text(c, L(['Hatched {0}', 'Kläcktes {0}'], datum(m.born)), px, r.y + 76, { align: 'c', color: PAL.ink3 });
+  // formerna med datum
+  let y = r.y + 92;
+  text(c, L(['Forms', 'Former']), r.x + 4, y, { color: PAL.ink1 }); y += 12;
+  for (const h of m.hist.slice(-5)) {
+    rect(c, r.x + 2, y - 2, r.w - 6, 18, PAL.cream2);
+    mini(c, h.f, r.x + 12, y + 15);
+    text(c, fit(formName(h.f), r.w - 90), r.x + 24, y + 3, { color: PAL.ink1 });
+    text(c, datum(h.t), r.x + r.w - 6, y + 3, { align: 'r', color: PAL.ink4 });
+    y += 20;
+  }
+  // favoritmaten och vännerna
+  y += 4;
+  icon(c, m.fav === 'bar' ? 'berry' : 'moss', r.x + 2, y - 2);
+  text(c, m.fav ? L(['Favourite food: {0}', 'Favoritmat: {0}'], L(FOOD[m.fav].name)) : L(['Favourite food: not yet known', 'Favoritmat: inte känd än']), r.x + 20, y + 2, { color: PAL.ink1 }); y += 18;
+  icon(c, 'friends', r.x + 2, y - 2);
+  const vn = m.vanner.length ? m.vanner.join(', ') : L(['No visits yet', 'Inga besök än']);
+  para(c, L(['Friends: {0}', 'Vänner: {0}'], vn), r.x + 20, y + 2, r.w - 24, { color: PAL.ink1 });
+  // bläddra
+  if (sidor.length > 1) {
+    const by = r.y + r.h - 26;
+    if (i > 0) iconButton(c, r.x + 2, by, 'back', () => { d.i = i - 1; play('klick'); }, { size: 24, kind: 'stone' });
+    if (i < sidor.length - 1) iconButton(c, r.x + r.w - 28, by, 'next', () => { d.i = i + 1; play('klick'); }, { size: 24, kind: 'stone' });
+    text(c, `${i + 1}/${sidor.length}`, px, by + 8, { align: 'c', color: PAL.ink3 });
   }
 };
 
@@ -895,7 +939,7 @@ M.besok = (c, d) => {
   });
   if (d.t0 == null) d.t0 = G.t;
   // efter glädjehoppet: tillbaka till vänlistan
-  if (d.glad && G.t - d.glad.t0 > 1.7 && !d.glad.klar) { d.glad.klar = true; after(visited(jar()), d.glad.msg); G.modal = 'friends'; return; }
+  if (d.glad && G.t - d.glad.t0 > 1.7 && !d.glad.klar) { d.glad.klar = true; after(visited(jar(), d.glad.vn), d.glad.msg); G.modal = 'friends'; return; }
   const who = b.namn ? `${b.namn}${b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form) ? ' · ' + formName(b.form) : ''}` : '';
   text(c, who, r.x + r.w / 2, B.y + B.h + 6, { align: 'c', color: PAL.red2 });
   const gav = f.granne ? S.granne === today() : !!f.gav || S.gav[f.kod] === today();
@@ -921,7 +965,7 @@ M.besok = (c, d) => {
       S.tot.presenter++; persist();
       if (f.granne) { glim(5); }
       setTimeout(() => play('pip', 0.8, 1.3), 450);
-      d.glad = { t0: G.t, sak: k, msg: f.granne ? L(['{0} waves back and gives {1} a hug.', '{0} vinkar tillbaka och kramar {1}.'], f.namn, jar().namn) : L(['{0} will see your present next time.', '{0} ser din present nästa gång.'], f.namn) };
+      d.glad = { t0: G.t, sak: k, vn: f.namn || '', msg: f.granne ? L(['{0} waves back and gives {1} a hug.', '{0} vinkar tillbaka och kramar {1}.'], f.namn, jar().namn) : L(['{0} will see your present next time.', '{0} ser din present nästa gång.'], f.namn) };
     });
   });
 };
