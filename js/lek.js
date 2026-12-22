@@ -28,8 +28,10 @@ let R = null;
 export const lekNu = () => R;
 export function startLek(mode = 'flugor') {
   const J = jar();
-  R = { mode, t: 0, flies: [], bubs: [], snow: [], caught: 0, gold: 0, snowN: 0, glimmer: 0, pops: [], over: false, glad: 0, nextGold: 5 + Math.random() * 4, nextSnow: 3, nextBub: 0, jx: 0, jt: -9, heart: formOf(J.form)?.hjarta || '#ff9ec4', miss: 0 };
+  R = { mode, t: 0, flies: [], bubs: [], snow: [], caught: 0, gold: 0, snowN: 0, glimmer: 0, pops: [], over: false, glad: 0, puffs: [], nextGold: 5 + Math.random() * 4, nextSnow: 3, nextBub: 0, jx: 0, jt: -9, heart: formOf(J.form)?.hjarta || '#ff9ec4', miss: 0 };
   if (mode === 'flugor') for (let i = 0; i < 5; i++) spawn(false);
+  // a8: bubbelleken börjar med fyra bubblor utspridda i burken
+  if (mode === 'bubbel') { const a = box(); for (let i = 0; i < 4; i++) spawnBub(a.y + 50 + (i / 3) * (a.h - 90) + Math.random() * 14); R.nextBub = 1.2; }
   G.go('lek'); music('lek');
   G.st8(mode === 'bubbel' ? 'bubbel_start' : 'lek_start');
 }
@@ -41,11 +43,14 @@ function spawn(gold) {
   });
 }
 // bubblans färg: varannan har hjärtats färg, så att det alltid finns något att trycka på
-function spawnBub() {
-  const area = box(), right = Math.random() < 0.5;
-  const others = BUB.filter((c) => c !== nearest(R.heart));
-  R.bubs.push({ x: area.x + 14 + Math.random() * (area.w - 28), y: area.y + area.h - 8, r: 7 + Math.floor(Math.random() * 3), sp: 16 + Math.random() * 10 + R.t * 0.5, ph: Math.random() * 6.28, col: right ? nearest(R.heart) : others[Math.floor(Math.random() * others.length)] });
+// (minst två med hjärtats färg finns alltid i burken)
+function spawnBub(y) {
+  const area = box(), hc = nearest(R.heart), right = R.bubs.filter((b) => b.col === hc).length < 2 || Math.random() < 0.45;
+  const others = BUB.filter((c) => c !== hc);
+  R.bubs.push({ x: area.x + 14 + Math.random() * (area.w - 28), y: y ?? area.y + area.h - 8, r: 7 + Math.floor(Math.random() * 3), sp: 18 + Math.random() * 10 + R.t * 0.4, ph: Math.random() * 6.28, col: right ? hc : others[Math.floor(Math.random() * others.length)] });
 }
+// a8: en puff i bubblans färg (droppar som flyger ut och en ring som vidgas)
+const puff = (b, liten) => R.puffs.push({ x: b.x, y: b.y, r: b.r, col: b.col, t: 0, liten });
 // hjärtats färg avrundad till närmaste bubbelfärg
 function nearest(hex) {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), a = p(hex);
@@ -65,7 +70,7 @@ export function initLekInput(cv) {
       let best = null, bd = 99;
       for (const b of R.bubs) { const d = Math.hypot(b.x - x, b.y - y); if (d < b.r + 7 && d < bd) { bd = d; best = b; } }
       if (!best) return;
-      R.bubs.splice(R.bubs.indexOf(best), 1);
+      R.bubs.splice(R.bubs.indexOf(best), 1); puff(best, false);
       if (best.col === nearest(R.heart)) { R.caught++; R.glimmer += 2; catchAt(best.x, best.y, 2); play('fanga', 0.8, 1.1 + Math.random() * 0.25); }
       else { R.miss++; R.pops.push({ x: best.x, y: best.y, t: 0, g: 0 }); play('glas', 0.5, 1.3); }
       return;
@@ -90,8 +95,12 @@ export function updateLek(dt) {
   const area = box();
   if (R.mode === 'bubbel') {
     for (const b of R.bubs) { b.y -= b.sp * dt; b.x += Math.sin(R.t * 2 + b.ph) * 8 * dt; }
-    R.bubs = R.bubs.filter((b) => b.y > area.y - 4);
-    if (R.t >= R.nextBub) { spawnBub(); R.nextBub = R.t + Math.max(0.35, 0.8 - R.t * 0.012); }
+    // a8: bubblorna stiger hela vägen upp till halsen och spricker där med en liten puff
+    for (const b of R.bubs) if (b.y < area.y + b.r - 2) puff(b, true);
+    R.bubs = R.bubs.filter((b) => b.y >= area.y + b.r - 2);
+    // 5–7 bubblor åt gången (fler mot slutet), en ny i taget
+    const want = Math.min(7, 5 + Math.floor(R.t / 12));
+    if (R.bubs.length < want && R.t >= R.nextBub) { spawnBub(); R.nextBub = R.t + 0.45; }
   } else {
     for (const f of R.flies) {
       f.a += (Math.sin(R.t * 1.3 + f.ph) * 1.6) * dt;
@@ -112,6 +121,8 @@ export function updateLek(dt) {
   }
   for (const p of R.pops) p.t += dt;
   R.pops = R.pops.filter((p) => p.t < 0.8);
+  for (const p of R.puffs) p.t += dt;
+  R.puffs = R.puffs.filter((p) => p.t < (p.liten ? 0.4 : 0.55));
   if (R.t >= LEN) over(false);
 }
 
@@ -146,6 +157,15 @@ export function drawLek(c) {
     for (let j = -rr + 2; j <= rr - 2; j++) { const hw = Math.round(Math.sqrt((rr - 2) ** 2 - j * j)); rect(c, x - hw, y + j, hw * 2 + 1, 1, '#fff8ec'); }
     c.save(); c.globalAlpha = 0.55; for (let j = -rr + 2; j <= rr - 2; j++) { const hw = Math.round(Math.sqrt((rr - 2) ** 2 - j * j)); rect(c, x - hw, y + j, hw * 2 + 1, 1, b.col); } c.restore();
     rect(c, x - rr + 3, y - rr + 3, 2, 2, '#fff8ec');
+  }
+  // a8: puffarna
+  if (R && bub) for (const p of R.puffs) {
+    const len = p.liten ? 0.4 : 0.55, u = p.t / len, n = p.liten ? 6 : 10, dist = p.r + (p.liten ? 6 : 12) * Math.sqrt(u);
+    c.save(); c.globalAlpha = 1 - u;
+    // ringen: bubblans kant som vidgas och bryts upp
+    if (u < 0.5) { const rr = Math.round(p.r + u * 10); for (let i = 0; i < 24; i++) { if (i % 3 === 2) continue; const a = (i / 24) * 6.283; rect(c, Math.round(p.x + Math.cos(a) * rr), Math.round(p.y + Math.sin(a) * rr), p.liten ? 1 : 2, p.liten ? 1 : 2, i % 6 < 2 ? '#fff8ec' : p.col); } }
+    for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + p.r, dx = Math.round(p.x + Math.cos(a) * dist), dy = Math.round(p.y + Math.sin(a) * dist + u * u * 6), sz = p.liten ? (u < 0.5 ? 2 : 1) : u < 0.35 ? (i % 2 ? 2 : 3) : u < 0.75 ? 2 : 1; rect(c, dx, dy, sz, sz, p.col); if (sz > 1) rect(c, dx, dy, 1, 1, '#fff8ec'); }
+    c.restore();
   }
   // Jarlingen nere på mossan hoppar mot varje fångst
   const J = jar();
