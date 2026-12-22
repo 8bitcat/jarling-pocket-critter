@@ -1,32 +1,24 @@
 # Jarling: Virtual Pet Care – överlämning (22 dec 2026, fönstret stängs)
 
 ## Läge nu
-- **Ute i App Store: 1.1 (bygge 3)**, READY_FOR_SALE sedan 22 dec, med namnet «Jarling: Virtual Pet Care».
-- **Självuppdatering 1.1.1** (22 dec, `b091541`, tagg v1.1.1) är ute. Den innehåller 20 av rapportens 22 förslag från 19 dec
-  (u6–u12, m5–m6, a7–a9, s4–s8, p7, p9) och översättningarna på 13 språk. Varje del har en rad i BESLUT.md.
-- **1.2 är inskickad** med bygge 1.2.0 (4) i inskicket `35ae3c17-d7b6-433f-ab06-4e16c6776114`, WAITING_FOR_REVIEW, AFTER_APPROVAL.
-  Bygge 4 står som IN_BETA_TESTING och Carl som INSTALLED. Nytt i skalet:
-  - @capacitor/filesystem, så att fotot (s6) kan delas i appen. Utan det syns fotoknappen bara på webben.
-  - NSPhotoLibraryAddUsageDescription för «Spara bild» i delningsrutan.
-  - `Stats8Brygga` (SceneDelegate) säger kanalen testflight/appstore till stats8 (p7).
-  - Den alternativa ikonen AppIconNara för ikontestet (p10). `ios-linux/paketera.sh` tar med alla ikonuppsättningar.
+- **Ute i App Store: 1.2 (bygge 4)**, READY_FOR_SALE 22 dec. Självuppdateringen 1.1.1 gäller fortfarande som spelpaket.
+  Rapportens förslag från 19 dec är ute (u6–u12, m5–m6, a7–a9, s4–s8, p6–p9). Varje del har en rad i BESLUT.md.
+- **Ikontestet (p10)** «Ikon: Jarlingen nära» (`9bf752aa-f7ca-4209-8b15-bfc0f1b5396e`, AppIcon mot AppIconNara, 50 %) är
+  inskickat till App Review i `296d9fd9-1853-4efc-b766-d22ab87afdce`, WAITING_FOR_REVIEW. Läget: `node app/tools/asc-ppo.mjs koll`.
 - **Kampanjtexten om vinterveckan** (p8) är satt på 1.0, 1.1 och 1.2.
-- **«Fler spel»** (p6) i Santa Surfer, Pixel City och Jupiter Incident Lite visar Jarling först till 22 jan. Det ligger i den
-  gemensamma Workern appar.8bitcat.io (appar-8bitcat `9eceba8`), inte i de apparnas mappar.
-- **Tornet:** rapporten jarling-pocket-critter står på 21/22. p10 väntar på att 1.2 är ute.
+- **«Fler spel»** (p6) visar Jarling först i Santa Surfer, Pixel City och Jupiter Incident Lite till 22 jan (gemensamma Workern
+  appar.8bitcat.io, appar-8bitcat `9eceba8`).
+- **Tornet:** rapporten jarling-pocket-critter står på 21/22. p10 väntar på att testet godkänns och startas.
 
 ## Väntar
-- **På Apple:** granskningen av 1.2 (inskick `35ae3c17…`).
-- **Byggkön:** inget. Jobbet job-000381 (bygg:296) är klart.
-- **Grafikkortet:** inget av mina jobb körs. Inga bakgrundsskal eller vaktloopar körs i den här sessionen.
+- **På Apple:** granskningen av ikontestet. Ingen appversion ligger hos Apple.
+- **Byggkön och grafikkortet:** inget. Inga bakgrundsskal eller vaktloopar körs.
 
 ## Nästa steg när du väcks
-1. **Ingen självuppdatering medan 1.2 granskas** (App Store-läget 22 dec).
-2. **Om 1.2 avvisas:** läs avslaget, rätta och skicka om (`node app/tools/asc-app.mjs skicka` återanvänder inskicket).
-3. **När 1.2 står som READY_FOR_SALE:**
-   - Starta ikontestet (Product Page Optimization) i App Store Connect med AppIconNara mot AppIcon.
-   - Markera sedan p10 klar: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport jarling-pocket-critter --klar p10`.
-   - Skicka klart-notisen (`klart.mjs --typ slappt`).
+1. **När ikontestet är godkänt:** `node app/tools/asc-ppo.mjs starta`, kolla med `koll` att det står som startat, och sedan
+   `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport jarling-pocket-critter --klar p10` och en klart-notis.
+2. **Om testet avvisas:** läs skälet, rätta och kör `asc-ppo.mjs skicka` igen.
+3. Testet behöver några veckor med trafik. Välj sedan den ikon som ger flest hämtningar per visning.
 
 ## Datum att komma ihåg
 - **7 jan 2027:** `node app/tools/asc-app.mjs promo` sätter tillbaka den vanliga kampanjtexten (vinterveckan slutar 6 jan).
