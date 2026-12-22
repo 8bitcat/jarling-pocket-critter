@@ -294,14 +294,15 @@ export function room(c, V, o) {
   const ww = o.ww || 60, wh = o.wh || 52, wx = o.wx ?? V.cx + V.cw - 76, wy = o.wy ?? V.top + 74;
   rect(c, wx - 4, wy - 4, ww + 8, wh + 8, selout(night ? '#7c4a2a' : '#a46a3a'));
   rect(c, wx - 3, wy - 3, ww + 6, wh + 6, night ? '#7c4a2a' : '#c98e52'); rect(c, wx - 3, wy - 3, ww + 6, 1, night ? '#a46a3a' : '#e8b878');
-  const S2 = SKY[ph];
+  const S2 = SKY[o.fyrverkeri ? 'natt' : ph];   // s5: nyårsfyrverkeriet syns mot en mörk himmel
   for (let y = 0; y < wh; y++) { const u = y / wh; rect(c, wx, wy + y, ww, 1, u < 0.45 ? S2[0] : u < 0.8 ? S2[1] : S2[2]); }
-  if (night) { for (let i = 0; i < 9; i++) { const sx = wx + 3 + Math.floor(rnd(i * 5 + 1) * (ww - 6)), sy = wy + 3 + Math.floor(rnd(i * 7 + 2) * (wh - 14)); if ((Math.floor(t * 1.5 + i) % 5)) rect(c, sx, sy, 1, 1, '#fff8ec'); } disc(c, wx + ww - 16, wy + 13, 6, '#fff4dc'); disc(c, wx + ww - 13, wy + 11, 5, S2[0]); }
+  if (night || o.fyrverkeri) { for (let i = 0; i < 9; i++) { const sx = wx + 3 + Math.floor(rnd(i * 5 + 1) * (ww - 6)), sy = wy + 3 + Math.floor(rnd(i * 7 + 2) * (wh - 14)); if ((Math.floor(t * 1.5 + i) % 5)) rect(c, sx, sy, 1, 1, '#fff8ec'); } disc(c, wx + ww - 16, wy + 13, 6, '#fff4dc'); disc(c, wx + ww - 13, wy + 11, 5, S2[0]); }
   else { disc(c, wx + 14, wy + 12, ph === 'kvall' ? 7 : 5, ph === 'kvall' ? '#ffd8b0' : '#fff8ec'); for (const [ox, oy] of [[30, 20], [8, 32]]) { const cx = wx + ((ox + t * 2) % (ww + 10)) - 5; disc(c, cx, wy + oy, 4, '#fff8ec'); disc(c, cx + 5, wy + oy - 1, 5, '#fff8ec'); } }
   // kullar i fönstret (snötäckta i vinterveckan)
   const sn = o.winter;
   for (let x = 0; x < ww; x++) { const hh = 6 + Math.round(Math.sin(x * 0.12) * 3 + Math.sin(x * 0.31) * 1.5); rect(c, wx + x, wy + wh - hh, 1, hh, sn ? (night ? '#8c8aa8' : '#e8f4ff') : night ? '#3e3a56' : '#86c04a'); rect(c, wx + x, wy + wh - hh, 1, 1, sn ? '#fff8ec' : night ? '#56507a' : '#a8d65a'); }
   if (sn) for (let i = 0; i < 12; i++) { const fx = wx + 2 + ((i * 23 + Math.round(Math.sin(t * 0.8 + i) * 3)) % (ww - 4) + ww - 4) % (ww - 4), fy = wy + ((t * (6 + (i % 3) * 2) + i * 17) % wh); rect(c, fx, fy, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#fff8ec'); }
+  if (o.fyrverkeri) fireworks(c, wx, wy, ww, wh, t);   // s5: nyår
   // spröjs och fönsterbräda
   rect(c, wx + ww / 2 - 1, wy, 2, wh, night ? '#7c4a2a' : '#c98e52'); rect(c, wx, wy + wh / 2 - 1, ww, 2, night ? '#7c4a2a' : '#c98e52');
   rect(c, wx - 6, wy + wh + 3, ww + 12, 3, night ? '#a46a3a' : '#e8b878'); rect(c, wx - 6, wy + wh + 6, ww + 12, 1, SHADE_);
@@ -318,17 +319,55 @@ export function room(c, V, o) {
 }
 // ---------- vinterveckan i rummet (a7) ----------
 // snöflingor som då och då singlar ned framför väggen (mellan y0 och y1), bakom burken
-export function wallSnow(c, x0, x1, y0, y1, t) {
+export function wallSnow(c, x0, x1, y0, y1, t, sort = 'sno') {
   for (let i = 0; i < 4; i++) {
     const per = 11 + i * 3, ph = (t + i * 4.3) % per, len = 7.5;
     if (ph > len) continue;
     const u = ph / len, fx = Math.round(x0 + rnd(i * 17 + Math.floor((t + i * 4.3) / per) * 5) * (x1 - x0) + Math.sin(ph * 1.6 + i) * 5), fy = Math.round(y0 + u * (y1 - y0));
     const a = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1;
     c.save(); c.globalAlpha = a;
+    if (sort === 'hjarta') {   // s5: alla hjärtans dag – rosa hjärtan i stället för snö
+      const col = i % 2 ? '#ff9ec4' : '#ff7aa8';
+      rect(c, fx - 2, fy - 1, 2, 1, col); rect(c, fx + 1, fy - 1, 2, 1, col); rect(c, fx - 3, fy, 7, 2, col); rect(c, fx - 2, fy + 2, 5, 1, col); rect(c, fx - 1, fy + 3, 3, 1, col); rect(c, fx, fy + 4, 1, 1, col);
+      rect(c, fx - 2, fy, 1, 1, '#fff8ec'); c.restore(); continue;
+    }
     rect(c, fx - 1, fy, 3, 1, '#fff8ec'); rect(c, fx, fy - 1, 1, 3, '#fff8ec'); rect(c, fx, fy, 1, 1, '#c8dcf0');
     if (i % 2) { rect(c, fx - 2, fy - 2, 1, 1, '#e8f4ff'); rect(c, fx + 2, fy + 2, 1, 1, '#e8f4ff'); rect(c, fx + 2, fy - 2, 1, 1, '#e8f4ff'); rect(c, fx - 2, fy + 2, 1, 1, '#e8f4ff'); }
     c.restore();
   }
+}
+// s5: nyårsfyrverkeri i fönstret (klipps mot fönsterrutan)
+export function fireworks(c, wx, wy, ww, wh, t) {
+  c.save(); c.beginPath(); c.rect(wx, wy, ww, wh); c.clip();
+  const cols = ['#f6d050', '#ff9ec4', '#a8e4f0', '#a8d65a', '#e8604c'];
+  for (let i = 0; i < 3; i++) {
+    const per = 1.7 + i * 0.35, n = Math.floor((t + i * 0.9) / per), ph = ((t + i * 0.9) % per) / per;
+    const bx = wx + 8 + Math.floor(rnd(n * 7 + i * 31) * (ww - 16)), by = wy + 8 + Math.floor(rnd(n * 11 + i * 17) * (wh * 0.45)), col = cols[(n + i) % cols.length];
+    if (ph < 0.2) { const yy = wy + wh - (wy + wh - by) * (ph / 0.25); rect(c, bx, Math.round(yy), 1, 3, '#fff8ec'); continue; }
+    const u = (ph - 0.2) / 0.8, r = Math.round(3 + Math.sqrt(u) * 13);
+    c.globalAlpha = u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4;
+    for (let k = 0; k < 14; k++) { const a = (k / 14) * 6.283, px = Math.round(bx + Math.cos(a) * r), py = Math.round(by + Math.sin(a) * r + u * u * 5); rect(c, px, py, u < 0.6 ? 2 : 1, u < 0.6 ? 2 : 1, k % 3 ? col : '#fff8ec'); if (u < 0.7) rect(c, Math.round(bx + Math.cos(a) * r * 0.55), Math.round(by + Math.sin(a) * r * 0.55 + u * u * 3), 1, 1, col); }
+    if (u < 0.2) rect(c, bx - 1, by - 1, 3, 3, '#fff8ec');
+    c.globalAlpha = 1;
+  }
+  c.restore();
+}
+// s5: en rosett (alla hjärtans dag på burkens lock), mitten vid (x, y)
+export function bow(c, x, y) {
+  const m = '#e8607c', l = '#ff9ec4', d = '#b83c5c', o = selout(m);
+  for (const sd of [-1, 1]) { const ox = sd < 0 ? x - 8 : x + 2; rect(c, ox, y - 3, 6, 6, o); rect(c, ox + 1, y - 2, 4, 4, m); rect(c, ox + 1, y - 2, 4, 1, l); rect(c, sd < 0 ? ox + 4 : ox + 1, y - 1, 1, 2, d); }
+  rect(c, x - 2, y - 2, 4, 5, o); rect(c, x - 1, y - 1, 2, 3, l);
+  for (const sd of [-1, 1]) { rect(c, x + sd * 2 - (sd < 0 ? 1 : 0), y + 3, 2, 4, o); rect(c, x + sd * 2 - (sd < 0 ? 0 : -0), y + 3, 1, 3, m); }
+}
+// s5: ett påskägg (5×7), fötterna vid (x, y)
+export function easterEgg(c, x, y, col, t = 0) {
+  const o = selout(col), d = darken(col, 0.18);
+  rect(c, x - 2, y - 11, 5, 1, o); rect(c, x - 3, y - 10, 7, 1, o); rect(c, x - 4, y - 9, 9, 7, o); rect(c, x - 3, y - 2, 7, 1, o); rect(c, x - 2, y - 1, 5, 1, o);
+  rect(c, x - 2, y - 10, 5, 1, col); rect(c, x - 3, y - 9, 7, 7, col); rect(c, x - 2, y - 2, 5, 1, d); rect(c, x + 2, y - 8, 1, 5, d);
+  rect(c, x - 2, y - 9, 2, 1, lighten(col, 0.35)); rect(c, x - 3, y - 7, 1, 2, lighten(col, 0.2));
+  for (let k = 0; k < 7; k++) rect(c, x - 3 + k, y - 6 + (k % 2), 1, 1, '#fff8ec');
+  rect(c, x - 1, y - 4, 1, 1, '#fff8ec'); rect(c, x + 1, y - 4, 1, 1, '#fff8ec');
+  if (Math.floor(t * 2 + x) % 7 === 0) { rect(c, x + 4, y - 13, 1, 3, '#fff8ec'); rect(c, x + 3, y - 12, 3, 1, '#fff8ec'); }
 }
 // en girlang med ljus längs framkanten på bordet/hyllan som burken står på
 export function garland(c, x0, x1, y, t) {

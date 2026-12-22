@@ -51,6 +51,21 @@ export const hour = () => new Date(now()).getHours();
 export const isNight = () => { const h = hour(); return h >= 21 || h < 7; };
 // vinterveckan: 19 december–6 januari (snö i fönstret, julmössan, Snöglaset i dagens gåva, snöflingeönskan)
 export const winter = (d = today()) => { const md = d.slice(5); return md >= '12-19' || md <= '01-06'; };
+// s5: högtidskalendern efter vinterveckan (samma ram): nyår 31 dec–1 jan, alla hjärtans dag 12–14 feb, påsk skärtorsdag–annandag
+export function paskdag(y) {   // påskdagen (gregoriansk, anonyma algoritmen) → 'ÅÅÅÅ-MM-DD'
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mon = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return `${y}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+export function hogtid(d = today()) {
+  const md = d.slice(5);
+  if (md === '12-31' || md === '01-01') return 'nyar';
+  if (md >= '02-12' && md <= '02-14') return 'alla';
+  const p = Date.parse(paskdag(+d.slice(0, 4)) + 'T12:00:00Z'), x = Date.parse(d + 'T12:00:00Z'), n = Math.round((x - p) / 864e5);
+  if (n >= -3 && n <= 1) return 'pask';
+  return null;
+}
 
 // ---------- burkarna ----------
 export const jar = () => S.jars[S.cur] || S.jars[0];

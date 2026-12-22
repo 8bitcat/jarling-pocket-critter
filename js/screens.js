@@ -1,7 +1,7 @@
 // Startskärmen (rummet, burken med Jarlingen, mätarna och knapparna) och alla rutor: mata, formboken, möblerna och
 // temana, vänner och besök, presenter, butiken, dagens gåva, sviten, förvandlingen, namnet, inställningar, språk,
 // guiden, fler spel och notisfrågan. Allt nås inom två tryck från startskärmen (grundregel 2).
-import { V, PAL, rect, panel, glow, icon, selout, SHADE, mix } from './gfx.js';
+import { V, PAL, rect, panel, glow, icon, selout, SHADE, mix, rnd } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
 import { hit, button, iconButton, modal, scroll, endScroll, dot, fingerNu } from './ui.js';
 import { G, say1 } from './app.js';
@@ -10,13 +10,13 @@ import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sou
 import { FORMS, formOf, JARLING_FORMS, SKYMNING_FORMS, FOOD, FURN, furnOf, THEMES, THEME_ORDER, WISHES, PRESENTS, GIFTS, MORE, NEIGHBOUR, HATTAR, MAL } from './data.js';
 import {
   S, persist, jar, today, streakNow, giftReady, takeGift, nick, rollNick, owns, ORDER, PRODUCTS, mossLeft, takeMoss,
-  ownsFurn, buyFurn, ownsTheme, randomName, isNight, hour, dayCount, glim, winter,
+  ownsFurn, buyFurn, ownsTheme, randomName, isNight, hour, dayCount, glim, winter, hogtid,
 } from './state.js';
 import {
   tick, hearts, isEgg, isAdult, growNeed, growHave, growLeft, newEggReady, hatch, newEgg, feed, cleaned, sleep, wake,
   sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough, petted,
 } from './jarling.js';
-import { creatureSprite, creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite, wallSnow, garland, jarFrost } from './art.js';
+import { creatureSprite, creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite, wallSnow, garland, jarFrost, bow, easterEgg } from './art.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -82,6 +82,14 @@ function wishSign(c, x, y, w, want, t) {
 }
 
 // ---------- startskärmen ----------
+// s5: påskens äggjakt – tre ägg om dagen gömda i burkens mossa
+const PASK_FARG = ['#ff9ec4', '#a8e4f0', '#f6d050', '#a8d65a', '#c8a0e8'];
+function paskAgg(B) {
+  const d = today(), n = +d.replace(/-/g, '') % 9973;
+  if (!S.pask || S.pask.d !== d) S.pask = { d, hittat: [] };
+  const fy = B.y + B.h - 16;
+  return [0, 1, 2].filter((i) => !S.pask.hittat.includes(i)).map((i) => ({ i, x: Math.round(B.x + 16 + ((i + rnd(n + i * 7)) / 3) * (B.w - 32)), y: fy + 3 + Math.floor(rnd(n * 3 + i) * 6), col: PASK_FARG[(n + i) % PASK_FARG.length] }));
+}
 // s4: klappa (håll fingret på burken) och kittla (dra fram och tillbaka)
 const KL = { t: 0, held: 0, lastHeld: 0, lastX: null, dir: 0, flips: 0, amt: 0, purrT: 0, giggleT: 0, roll: null, cd: '' };
 function klappLage(J, B, HT, t) {
@@ -123,10 +131,10 @@ export function drawHome(c) {
   if (G.drop && G.drop.t0 != null && t - G.drop.t0 > 1.2) G.drop = null;
   if (sleptEnough(J)) { const g = wake(J); G.anim = { kind: 'strack', t0: t, len: 1.4 }; if (g) { play('vakna'); G.show('reward', { icon: 'sun', title: L(['{0} woke up!', '{0} har vaknat!'], J.namn), body: L(['It slept well and gathered {0} glimmer in the night.', 'Den har sovit gott och samlat {0} glimmer i natt.'], g) }); } }
   const ph = J.sleep ? 'natt' : skyPhase(hour()), night = ph === 'natt';
-  const B = jarBox(), pose = animPose(), vinter = winter();
+  const B = jarBox(), pose = animPose(), vinter = winter(), ht = hogtid();
   // fönstret sitter i väggen ovanför burken, till höger; bordet under
   const winW = Math.min(64, V.cx + V.cw - B.x - B.w + 34), winY = V.top + HUD_H + 10;
-  room(c, V, { t, phase: ph, wx: V.cx + V.cw - winW - 10, wy: winY, ww: winW, wh: Math.min(56, Math.max(36, B.y - winY + 24)), tableY: tableY(), winter: vinter });
+  room(c, V, { t, phase: ph, wx: V.cx + V.cw - winW - 10, wy: winY, ww: winW, wh: Math.min(56, Math.max(36, B.y - winY + 24)), tableY: tableY(), winter: vinter, fyrverkeri: ht === 'nyar' });
   // ett inramat porträtt på väggen till vänster om fönstret (den senaste formen), om det finns plats
   if (B.y - winY > 44 && !isEgg(J)) {
     const fx = V.cx + 16, fy = winY + 8, fw = 34, fh = 30, dark = ph === 'natt';
@@ -138,6 +146,9 @@ export function drawHome(c) {
   }
   // a7: vinterveckan – snöflingor singlar förbi framför väggen (bakom burken)
   if (vinter) wallSnow(c, V.cx + 6, V.cx + V.cw - 6, winY - 4, tableY() - 6, t);
+  if (ht === 'alla') wallSnow(c, V.cx + 6, V.cx + V.cw - 6, winY - 4, tableY() - 6, t, 'hjarta');
+  // s5: en hälsning första gången varje högtid
+  if (ht && !G.modal && G.screen === 'home' && !HT) { const key = 'ht_' + ht + today().slice(0, 4); if (!S.seen[key]) { S.seen[key] = 1; persist(); G.st8('hogtid_' + ht); say1(ht === 'nyar' ? L(['Happy New Year! Look at the fireworks in the window.', 'Gott nytt år! Titta på fyrverkeriet i fönstret.']) : ht === 'alla' ? L(["Happy Valentine's Day! {0} got a bow.", 'Glad alla hjärtans dag! {0} har fått en rosett.'], J.namn) : L(['Easter egg hunt! Find three eggs in the jar.', 'Äggjakt! Hitta tre ägg i burken.'])); } }
   // de vuxna som flyttat ut står i små burkar bredvid (högst två på varje sida)
   S.shelf.slice(-4).forEach((it, i) => { const side = i % 2 ? 1 : -1, k = i >> 1; smallJar(c, side < 0 ? B.x - 14 - k * 22 : B.x + B.w + 14 + k * 22, tableY() + 2, it.form); });
 
@@ -161,6 +172,7 @@ export function drawHome(c) {
         egg(cc, cx + (HT ? Math.round(Math.sin(t * 40) * 2) : 0), fy, { t: HT ? t * 2 : t, crack, fam: J.fam });
         return;
       }
+      if (ht === 'pask') for (const e of paskAgg(B)) easterEgg(cc, e.x, e.y, e.col, t);
       // ett nytt ägg lyser bredvid den vuxna Jarlingen (väcks från Formboken)
       if (eggReady) egg(cc, cx - 34, fy, { t, fam: J.fam });
       const sad = hearts(J) <= 1 && !J.sleep, id = WALK.idle, ia = id ? t - id.t0 : 0;
@@ -200,15 +212,17 @@ export function drawHome(c) {
     },
   });
   // a7: frost i glasets hörn och en girlang med ljus längs bordskanten
+  if (ht === 'alla') bow(c, B.x + B.w / 2 - 24, B.y - 4);
   if (vinter) { jarFrost(c, B.x, B.y, B.w, B.h); garland(c, V.cx - 4, V.cx + V.cw + 4, tableY() + 9, t); }
   // städgnistorna: +3 stiger där smutsen satt
   G.fx = G.fx.filter((f) => t - f.t0 < 0.9);
-  for (const f of G.fx) { const a = t - f.t0; sparkle(c, f.x, f.y, a, 12); text(c, '+3', f.x, f.y - 8 - a * 18, { align: 'c', color: PAL.gold1, outline: PAL.ink0 }); }
+  for (const f of G.fx) { const a = t - f.t0; sparkle(c, f.x, f.y, a, 12); text(c, '+' + (f.g ?? 3), f.x, f.y - 8 - a * 18, { align: 'c', color: PAL.gold1, outline: PAL.ink0 }); }
   G.rects.burk = { x: B.x, y: B.y, w: B.w, h: B.h };
   // tryck i burken: ägget, smutsen, eller ett kurr
   hit(B.x, B.y, B.w, B.h, (p) => {
     if (isEgg(J)) { if (G.hatching) return; G.eggTaps++; play('klacka', 0.9, 0.9 + G.eggTaps * 0.1); if (G.eggTaps >= 3) { G.hatching = { t0: G.t, done: false }; play('glitter'); } return; }
     if (G.stad) { wipe(p, B); return; }
+    if (ht === 'pask') { const e = paskAgg(B).find((q) => Math.hypot(q.x - p.x, q.y - 4 - p.y) < 11); if (e) { S.pask.hittat.push(e.i); const alla = S.pask.hittat.length === 3, g = alla ? 15 : 5; glim(g); persist(); play(alla ? 'gava' : 'glitter'); G.fx.push({ x: e.x, y: e.y - 6, t0: G.t, g }); G.st8(alla ? 'paskagg_alla' : 'paskagg'); say1(alla ? L(['All three eggs found! +{0} glimmer', 'Alla tre äggen hittade! +{0} glimmer'], g) : L(['An Easter egg! +{0} glimmer', 'Ett påskägg! +{0} glimmer'], g)); return; } }
     if (J.sleep) { play('snark', 0.6); return; }
     if (KL.lastHeld > 0.35) { KL.lastHeld = 0; return; }   // s4: fingret klappade, inget tryck
     play(Math.random() < 0.5 ? 'pip' : 'kurr', 0.8); G.anim = { kind: 'glad', t0: G.t, len: 0.9 };
