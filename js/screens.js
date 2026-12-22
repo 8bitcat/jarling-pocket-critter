@@ -61,6 +61,25 @@ function walkStep(t, still) {
 }
 // små effekter i burken: städgnistor med +3 (G.fx), glansen efter städningen (G.gleam), hjärtan efter en omsorgsdag (G.hjartan)
 G.fx = [];
+// u6: önskeskylten är en knapp som leder dit önskemålet görs
+const lekStart = () => (S.tot.lek >= 1 ? G.show('lekval') : startLek('flugor'));
+const WISH_GO = {
+  bar: () => G.show('mata'), mossa: () => G.show('mata'), leka: lekStart, snoflinga: () => startLek('flugor'),
+  stada: () => startStad(), mobel: () => { G.show('mobler'); G.mbTab = 'mobel'; G.st8('mobler_oppnad'); }, besok: () => G.show('friends'), sova: () => toggleSleep(),
+};
+function wishSign(c, x, y, w, want, t) {
+  const fn = WISH_GO[want], h = 22;
+  const nere = hit(x, y, w, h, fn ? () => { G.st8('onskan_tryck'); fn(); } : null);
+  const d = nere ? 1 : 0;
+  rect(c, x + 1, y + h, w - 2, 2, 'rgba(30,26,20,0.26)');
+  panel(c, x, y + d, w, h - d, 'brass', false);
+  // ram: en ljus inre linje så att skylten ser ut som en knapp
+  rect(c, x + 2, y + d + 2, w - 4, 1, PAL.gold0); rect(c, x + 2, y + h - 3, w - 4, 1, PAL.gold3);
+  if (!fn) return;
+  // pilen till höger rör sig lite, så att man ser att skylten går att trycka på
+  const ax = x + w - 10 + (Math.floor(t * 3) % 3 === 0 ? 1 : 0), ay = y + d + Math.round(h / 2) - 3;
+  for (let k = 0; k < 4; k++) rect(c, ax + k, ay + k, 2, 7 - k * 2 > 0 ? 7 - k * 2 : 1, PAL.red2);
+}
 
 // ---------- startskärmen ----------
 export function drawHome(c) {
@@ -194,21 +213,24 @@ export function drawHome(c) {
     glow(c, V.W / 2, wy + 8, ww * 0.55, '#fff0a0', 0.7 + Math.sin(t * 3) * 0.3);
     button(c, V.W / 2 - ww / 2, wy - 4, ww, 24, lab, () => G.show('formbok'), { kind: 'brass', icon: 'egg' });
   } else if (firstDay(J)) {
+    // u6: skylten är en knapp; den första dagen leder den till det som inte är gjort än (mata, sedan leka)
     const d0 = J.today.d === today() ? J.today.did : {};
-    const lab = L(['Today: feed and play with {0}', 'I dag: mata och leka med {0}'], J.namn), lw = textW(lab), ww = Math.min(V.cw - 8, lw + 50), x0 = V.W / 2 - ww / 2;
-    panel(c, x0, wy, ww, 18, 'brass', false);
-    text(c, fit(lab, ww - 50), x0 + 5, wy + 5, { color: PAL.ink1 });
-    [['berry', d0.mata], ['firefly', d0.leka]].forEach(([ic, done], i) => { const ix = x0 + ww - 42 + i * 20; icon(c, ic, ix, wy + 1, { alpha: done ? 0.45 : 1 }); if (done) icon(c, 'check', ix + 4, wy + 1); });
+    const lab = L(['Today: feed and play with {0}', 'I dag: mata och leka med {0}'], J.namn), lw = textW(lab), ww = Math.min(V.cw - 8, lw + 58), x0 = Math.round(V.W / 2 - ww / 2);
+    const go = !d0.mata ? 'bar' : !d0.leka ? 'leka' : null;
+    wishSign(c, x0, wy - 2, ww, go, t);
+    text(c, fit(lab, ww - 58), x0 + 5, wy + 5, { color: PAL.ink1 });
+    [['berry', d0.mata], ['firefly', d0.leka]].forEach(([ic, done], i) => { const ix = x0 + ww - 50 + i * 20; icon(c, ic, ix, wy + 1, { alpha: done ? 0.45 : 1 }); if (done) icon(c, 'check', ix + 4, wy + 1); });
   } else {
     const wantText = {
       agg: L(['Tap the egg three times!', 'Tryck tre gånger på ägget!']), sover: L(['Sleeps up to 9 h: wake it any time. +{0}', 'Sover upp till 9 h: väck när du vill. +{0}'], sleepGlimmer(J)),
       nojd: L(['{0} is happy ♥', '{0} är nöjd ♥'], J.namn),
     }[want] || L(['{0} wishes for {1}', '{0} önskar sig {1}'], J.namn, L(WISHES[want]?.t || ['?', '?']));
-    const ww = Math.min(V.cw - 16, textW(wantText) + 30);
-    panel(c, V.W / 2 - ww / 2, wy, ww, 18, want === 'nojd' || want === 'sover' ? 'cream' : 'brass', false);
-    if (WISHES[want]) icon(c, WISHES[want].icon, V.W / 2 - ww / 2 + 3, wy + 1);
+    const knapp = !!WISH_GO[want], ww = Math.min(V.cw - 16, textW(wantText) + (knapp ? 38 : 30)), x0 = Math.round(V.W / 2 - ww / 2);
+    if (knapp) wishSign(c, x0, wy - 2, ww, want, t);
+    else panel(c, x0, wy, ww, 18, want === 'nojd' || want === 'sover' ? 'cream' : 'brass', false);
+    if (WISHES[want]) icon(c, WISHES[want].icon, x0 + 3, wy + 1);
     if (want === 'sover') icon(c, 'glimmer', V.W / 2 + ww / 2 - 18, wy + 1);
-    text(c, fit(wantText, ww - 24), V.W / 2 + (WISHES[want] ? 8 : 0) - (want === 'sover' ? 8 : 0), wy + 5, { align: 'c', color: PAL.ink1 });
+    text(c, fit(wantText, ww - (knapp ? 32 : 24)), V.W / 2 + (WISHES[want] ? 8 : 0) - (want === 'sover' ? 8 : 0) - (knapp ? 4 : 0), wy + 5, { align: 'c', color: PAL.ink1 });
   }
   if (G.stad) para(c, L(['Tap the leaves and dust to wipe them away!', 'Tryck på löv och damm för att torka bort dem!']), B.x + 4, B.y + 12, B.w - 8, { align: 'c', color: PAL.cream0, outline: PAL.tra4 });
 
@@ -216,7 +238,7 @@ export function drawHome(c) {
   const ry = careY(), gw = Math.floor((V.cw - 12 - 9) / 4), eggNow = isEgg(J);
   const did = J.today.d === today() ? J.today.did : {};
   [['mata', 'berry', L(['Feed', 'Mata']), 'green', () => G.show('mata')],
-    ['leka', 'firefly', L(['Play', 'Leka']), 'red', () => (S.tot.lek >= 1 ? G.show('lekval') : startLek('flugor'))],
+    ['leka', 'firefly', L(['Play', 'Leka']), 'red', lekStart],
     ['stada', 'broom', L(['Clean', 'Städa']), 'sky', () => startStad()],
     [J.sleep ? 'vakna' : 'sov', J.sleep ? 'sun' : 'moon', J.sleep ? L(['Wake', 'Väck']) : L(['Sleep', 'Sov']), 'stone', () => toggleSleep()],
   ].forEach(([id, ic, lab, kind, fn], i) => {
