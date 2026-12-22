@@ -4,8 +4,8 @@
 - **Ute i App Store: 1.1 (bygge 3)**, READY_FOR_SALE sedan 22 dec, med namnet «Jarling: Virtual Pet Care».
 - **Självuppdatering 1.1.1** (22 dec, `b091541`, tagg v1.1.1) är ute. Den innehåller 20 av rapportens 22 förslag från 19 dec
   (u6–u12, m5–m6, a7–a9, s4–s8, p7, p9) och översättningarna på 13 språk. Varje del har en rad i BESLUT.md.
-- **1.2 är skapad i App Store Connect** (PREPARE_FOR_SUBMISSION) med What's New på 15 språk och vinterns kampanjtext.
-- **1.2.0 byggs** hemma i byggkön (job-000381, bygg:296, logg `bygg-1.2.0.log`). Nytt i skalet:
+- **1.2 är inskickad** med bygge 1.2.0 (4) i inskicket `35ae3c17-d7b6-433f-ab06-4e16c6776114`, WAITING_FOR_REVIEW, AFTER_APPROVAL.
+  Bygge 4 står som IN_BETA_TESTING och Carl som INSTALLED. Nytt i skalet:
   - @capacitor/filesystem, så att fotot (s6) kan delas i appen. Utan det syns fotoknappen bara på webben.
   - NSPhotoLibraryAddUsageDescription för «Spara bild» i delningsrutan.
   - `Stats8Brygga` (SceneDelegate) säger kanalen testflight/appstore till stats8 (p7).
@@ -15,14 +15,8 @@
 - **Tornet:** rapporten jarling-pocket-critter står på 21/22. p10 väntar på att 1.2 är ute.
 
 ## Nästa steg
-1. När bygget är VALID: `node app/tools/asc-app.mjs bygge` (koppla) och `asc-testflight.mjs --bundle io.eightbitcat.jarling`.
-   Carl ska stå som ACCEPTED eller INSTALLED.
-2. Kontrollera innan inskick:
-   - Likhetskollen är redan körd 22 dec mot 106 spel: allt ok, högst Kitebell Tower 16 %.
-   - Startprovet ligger nu i `asc-app.mjs skicka` (`57587ae`) och stoppar vid kraschrapporter i TestFlight.
-   - `inskickskoll.py` körs av bygg.sh.
-3. `node app/tools/asc-app.mjs skicka` (AFTER_APPROVAL). Skriv version, bygge och inskicks-id i BESLUT.md och skicka en klart-notis.
-4. **När 1.2 är ute:** starta ikontestet (Product Page Optimization) i App Store Connect med AppIconNara mot AppIcon.
+1. **Om 1.2 avvisas:** läs avslaget, rätta och skicka om (`asc-app.mjs skicka` återanvänder inskicket).
+2. **När 1.2 är ute:** starta ikontestet (Product Page Optimization) i App Store Connect med AppIconNara mot AppIcon.
    Markera sedan p10 klar: `framsteg.mjs --rapport jarling-pocket-critter --klar p10`.
 
 ## Datum att komma ihåg
