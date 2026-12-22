@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "Kläckningen syns, ny menyrad, hattar, mål, bubbelleken och vinterveckan",
-  "zip": "app-paket/jarling-1.0.2.zip",
-  "sha256": "fb73a2740965b58736490078bc83d725ed4acb082443a2c23591b71ae1dedb6c"
+  "version": "1.1.1",
+  "title": "Vinterveckan, minnesboken, foto, klappa och fler nyheter",
+  "zip": "app-paket/jarling-1.1.1.zip",
+  "sha256": "172b0e21c05306d27a7de550b777580f4baddfa335ebdce7dc842291e325cfd3"
 }
