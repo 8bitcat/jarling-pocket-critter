@@ -109,3 +109,29 @@
 
 ## 22 dec: 1.1 ute
 - 2026-12-22 1.1 (bygge 3) är READY_FOR_SALE med nya namnet «Jarling: Virtual Pet Care» och undertiteln på alla 15 språk (`asc-app.mjs koll`). Ingen ny version väntar, så inget skickas in. Klart-notisen är skickad och App Store-läget har fått besked. Nästa steg är rapportens förslag från 19 dec när Carl kryssar.
+
+## 22 dec: rapportens 22 förslag byggda (Carls kryssordning)
+- 2026-12-22 u6 Önskeskylten är en knapp som leder dit önskemålet görs (`366e083`).
+- 2026-12-22 u7 Större Jarling i burken, ritad med fler bildpunkter (`2a3a797`).
+- 2026-12-22 u8 Rätt böjning på alla 15 språk: «1 dag i rad», «1 eldfluga» (`db2bc0c`).
+- 2026-12-22 u9 Bubbelleken visar målfärgen med skylt och lysande hjärta, och eldflugan är större (`d8bed26`).
+- 2026-12-22 u10 Hjärtana heter Glädje, och ett tryck förklarar dem (`828f0aa`).
+- 2026-12-22 u11 Målen har en egen flik i Formboken och en siffra på Former (`1a61e19`).
+- 2026-12-22 u12 Köpknappar, Återställ köp, Andra ägget, guiden, OK, Dela och inställningarna är 44 pt (`bf18f8b`).
+- 2026-12-22 m5 Tröst och «Spela igen» när leken ger 0. Man får alltid minst 2 glimmer (`df90785`).
+- 2026-12-22 m6 Möbelönskan går att uppfylla: Mossmattan är gratis första gången (`2b1357e`).
+- 2026-12-22 a7 Vintern i rummet: frost i burkens hörn, girlang med ljus och snö förbi väggen, bara i vinterveckan (`69d6e75`).
+- 2026-12-22 a8 Bubbelleken: fyra bubblor från start och 5–7 åt gången. De spricker med en puff i halsen, och minst två har alltid målfärgen (`a271f77`).
+- 2026-12-22 a9 Vännen hälsar med hopp och vinkning, och presenten ger ett glädjehopp med hjärtan (`52394ca`).
+- 2026-12-22 s4 Klappa (håll fingret) och kittla (dra fram och tillbaka) med rullning. En gång om dagen räknas det som omsorg (`b873947`).
+- 2026-12-22 s5 Högtidskalendern: fyrverkeri på nyår, rosett och hjärtan på alla hjärtans dag och äggjakt i påsk med tre ägg (`26e9387`).
+- 2026-12-22 s6 Fotoläget: ett foto av Jarlingen i träram som delas med länken till appen (`b5fee44`). I nuvarande binär syns knappen bara på webben; i appen behövs @capacitor/filesystem, som kommer i 1.2.
+- 2026-12-22 s7 Vinterformen Snöhopp: bara ett ägg som kläckts 19 dec–6 jan och växer upp som Hoppling. Den räknas inte bland de 24 (`5ed7da7`).
+- 2026-12-22 s8 Minnesboken: ett uppslag per Jarling med kläckningsdag, former, favoritmat och vänner. Den öppnas från porträttet eller Formboken (`c821379`).
+- 2026-12-22 p6 «Fler spel» i Santa Surfer, Pixel City och Jupiter Incident Lite visar Jarling först med «Nytt: kläck ett eget husdjur» till 22 jan (appar-8bitcat `9eceba8`, utrullad).
+- 2026-12-22 p7 stats8 version 2: köp med belopp och valuta, var butiken öppnas, avbrutna och väntande köp, och provkörningar som kanal dev (`c8650f9`). TestFlight och App Review räknas rätt först med Stats8Brygga i 1.2.
+- 2026-12-22 p8 Kampanjtexten om vinterveckan på 15 språk är satt på 1.1 (`013b7ec`). **7 jan:** kör `node app/tools/asc-app.mjs promo` för att gå tillbaka till den vanliga texten.
+- 2026-12-22 p9 Glimmerburken erbjuds under hattarna när en hatt kostar högst 200 mer än man har, från dag 2 (`d222a22`).
+- 2026-12-22 p10 Den andra ikonen, där Jarlingen fyller rutan, finns som alternativ ikon AppIconNara (`85dab82`), och paketera.sh tar med alternativa ikoner (mobilfabriken `cc96ac3`). Ikontestet i App Store kan startas först när 1.2 med ikonen är ute. Står som väntar i tornet.
+- 2026-12-22 Översättningar: 38 nya texter på 13 språk (`6ff3e2e`), i18n-koll 0 fel. Snöhopp har samma namn som i kampanjtexten. Texter som inte fick plats är kortade.
+- 2026-12-22 **Självuppdatering 1.1.1 släppt** (`b091541`, tagg v1.1.1) med allt ovan utom p8 och p10. Rok (sv, en 375×667, de), guideprov, köpprov och progprov gick igenom utan sidfel. version.json och paketet svarar på webben (sha256 172b0e21…).
