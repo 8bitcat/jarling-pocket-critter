@@ -3,7 +3,7 @@
 // guiden, fler spel och notisfrågan. Allt nås inom två tryck från startskärmen (grundregel 2).
 import { V, PAL, rect, panel, glow, icon, selout, SHADE, mix } from './gfx.js';
 import { text, para, textW, wrap, LINE } from './font.js';
-import { hit, button, iconButton, modal, scroll, endScroll, dot } from './ui.js';
+import { hit, button, iconButton, modal, scroll, endScroll, dot, fingerNu } from './ui.js';
 import { G, say1 } from './app.js';
 import { L, Lp, LANG, LANGS, setLang, langName } from './i18n.js';
 import { play, music, ambience, musicOn, soundOn, setMusic, setSfx } from './sound.js';
@@ -14,9 +14,9 @@ import {
 } from './state.js';
 import {
   tick, hearts, isEgg, isAdult, growNeed, growHave, growLeft, newEggReady, hatch, newEgg, feed, cleaned, sleep, wake,
-  sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough,
+  sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough, petted,
 } from './jarling.js';
-import { creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite, wallSnow, garland, jarFrost } from './art.js';
+import { creatureSprite, creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite, wallSnow, garland, jarFrost } from './art.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -82,6 +82,35 @@ function wishSign(c, x, y, w, want, t) {
 }
 
 // ---------- startskärmen ----------
+// s4: klappa (håll fingret på burken) och kittla (dra fram och tillbaka)
+const KL = { t: 0, held: 0, lastHeld: 0, lastX: null, dir: 0, flips: 0, amt: 0, purrT: 0, giggleT: 0, roll: null, cd: '' };
+function klappLage(J, B, HT, t) {
+  const F = fingerNu(), dt = Math.min(0.1, Math.max(0, t - KL.t)); KL.t = t;
+  const kan = !isEgg(J) && !J.sleep && !G.stad && !HT && !G.modal && G.screen === 'home';
+  const inne = F.startX >= B.x && F.startX < B.x + B.w && F.startY >= B.y + 10 && F.startY < B.y + B.h;
+  if (!kan || !F.nere || !inne) { if (KL.held) KL.lastHeld = KL.held; KL.held = 0; KL.lastX = null; KL.dir = 0; KL.flips = 0; return null; }
+  if (!KL.held) KL.lastHeld = 0;
+  let k = null;
+  if (!F.drog) { KL.held += dt; if (KL.held > 0.35) k = 'klappa'; }
+  else {
+    KL.held = Math.max(KL.held, 0.36);
+    if (KL.lastX == null) KL.lastX = F.x;
+    const dx = F.x - KL.lastX;
+    if (Math.abs(dx) > 4) { const d = Math.sign(dx); if (KL.dir && d !== KL.dir) KL.flips++; KL.dir = d; KL.lastX = F.x; }
+    k = KL.flips >= 2 ? 'kittla' : 'klappa';
+  }
+  KL.amt += dt;
+  if (k === 'klappa' && t > KL.purrT) { play('kurr', 0.45, 0.72); KL.purrT = t + 0.9; }
+  if (k === 'kittla' && t > KL.giggleT) { play('fniss', 0.7, 0.95 + Math.random() * 0.15); KL.giggleT = t + 0.42; }
+  if (k === 'kittla' && KL.flips >= 6 && !(KL.roll && t - KL.roll.t0 < 0.9)) { KL.roll = { t0: t, dir: KL.dir || 1 }; KL.flips = 2; G.st8('kittla_rulla'); }
+  // en gång om dagen räknas det som omsorg
+  if (KL.amt > 1.2 && KL.cd !== today()) {
+    KL.cd = today(); KL.amt = 0; G.st8(k === 'kittla' ? 'kittla' : 'klappa');
+    const r = petted(J);
+    if (r) { const forst = !S.seen.klappa; if (forst) { S.seen.klappa = 1; persist(); } after(r, forst ? L(['{0} loves being petted. Once a day it counts as care.', '{0} älskar att bli klappad. En gång om dagen räknas det som omsorg.'], J.namn) : null); }
+  }
+  return k;
+}
 export function drawHome(c) {
   const t = G.t, J = jar();
   tick(J);
@@ -116,7 +145,8 @@ export function drawHome(c) {
   const want = wantNow(J), eggReady = !isEgg(J) && newEggReady(J);
   // m6: den första möbelönskan kommer med en gratis Mossmatta
   if (J.wish.gava && !J.wish.gavaSagd && !HT && G.screen === 'home') { J.wish.gavaSagd = 1; persist(); G.show('reward', { icon: 'chair', title: L(['A gift: the Moss rug!', 'En gåva: Mossmattan!']), body: L(['{0} wishes for something new in the jar. Place the Moss rug under Furniture.', '{0} önskar sig något nytt i burken. Ställ in Mossmattan under Möbler.'], J.namn) }); }
-  walkStep(t, J.sleep || isEgg(J) || !!HT);
+  const klapp = klappLage(J, B, HT, t), rulla = KL.roll && t - KL.roll.t0 < 0.8 ? KL.roll : null;
+  walkStep(t, J.sleep || isEgg(J) || !!HT || !!klapp || !!rulla);
   jarArt(c, B.x, B.y, B.w, B.h, {
     t, theme: J.tema, place: J.place, night, flies: J.sleep ? 5 : 3 + (J.place.hang === 'lykta' || J.place.hang === 'guldlykta' ? 1 : 0),
     dirt: G.stad ? G.stad.spots : dirt(J).slice(0, 3),
@@ -150,7 +180,18 @@ export function drawHome(c) {
         p = 'glad';
         for (const sd of [-1, 1]) { const sx = wx + sd * (14 + Math.min(6, a * 10)); rect(cc, sx - 4, fy - 4, 8, 4, '#b09070'); rect(cc, sx - 3, fy - 5, 6, 4, '#f6e8d0'); rect(cc, sx - 3 + (sd > 0 ? 3 : 0), fy - 6, 3, 1, '#f6e8d0'); }
       }
-      creature(cc, J.form, wx, fy, { t, pose: p, flip, lift, hatt: hatOf(J), big: true });
+      if (klapp === 'klappa' && !pose) { p = 'blink'; lift = 0; }
+      if (klapp === 'kittla' && !pose) { p = 'glad'; wx += Math.floor(t * 14) % 2 ? 1 : -1; }
+      if (rulla) {
+        // kittlad länge: den rullar runt ett varv (fyra kvartsvarv, pixlarna hålls skarpa)
+        const a = (t - rulla.t0) / 0.8, q = Math.floor(a * 4) % 4, rx = Math.round(wx + rulla.dir * 12 * Math.sin(a * Math.PI)), sp = creatureSprite(J.form, 'glad', 0, true), cy = Math.round(fy - sp.h / 2);
+        cc.save(); cc.translate(rx, cy); cc.rotate(q * rulla.dir * Math.PI / 2); cc.translate(-rx, -cy);
+        creature(cc, J.form, rx, fy, { t, pose: 'glad', hatt: hatOf(J), big: true, noShadow: true });
+        cc.restore();
+      } else creature(cc, J.form, wx, fy, { t, pose: p, flip, lift, hatt: hatOf(J), big: true });
+      // klappas: ett hjärta stiger då och då; kittlas: små skrattstreck
+      if (klapp === 'klappa') { const ha = (t * 0.8) % 1; icon(cc, 'heart', wx + 14, fy - 46 - ha * 18, { alpha: 1 - ha }); }
+      if (klapp === 'kittla' || rulla) for (const sd of [-1, 1]) { const k2 = Math.floor(t * 8) % 2; rect(cc, wx + sd * (30 + k2), fy - 34 - k2, 3, 1, PAL.ink1); rect(cc, wx + sd * (32 + k2), fy - 30, 3, 1, PAL.ink1); }
       if (pose === 'ata') { const a = G.t - G.anim.t0; if (a < 0.6) icon(cc, G.anim.food === 'bar' ? 'berry' : 'moss', wx - 6, fy - 60 + a * 50); }
       if (!pose && id?.kind === 'vinka') icon(cc, 'heart', wx + 10, fy - 40 - Math.round(ia * 10), { alpha: Math.max(0, 1 - ia / 1.5) });
       if (J.sleep) for (let i = 0; i < 3; i++) { const zt = (t * 0.6 + i / 3) % 1; text(cc, 'z', wx + 12 + zt * 10, fy - 30 - zt * 26, { color: PAL.cream0, outline: PAL.ink2 }); }
@@ -169,6 +210,7 @@ export function drawHome(c) {
     if (isEgg(J)) { if (G.hatching) return; G.eggTaps++; play('klacka', 0.9, 0.9 + G.eggTaps * 0.1); if (G.eggTaps >= 3) { G.hatching = { t0: G.t, done: false }; play('glitter'); } return; }
     if (G.stad) { wipe(p, B); return; }
     if (J.sleep) { play('snark', 0.6); return; }
+    if (KL.lastHeld > 0.35) { KL.lastHeld = 0; return; }   // s4: fingret klappade, inget tryck
     play(Math.random() < 0.5 ? 'pip' : 'kurr', 0.8); G.anim = { kind: 'glad', t0: G.t, len: 0.9 };
   }, { quiet: true });
   // två burkar (Andra ägget): pilar för att byta

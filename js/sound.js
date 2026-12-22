@@ -50,6 +50,7 @@ const SYNT = {
   fanga: 's .08 .04: 1568 2093', guldfluga: 's .09 .05: 1568 2093 2637 3136', stad: 't .05 .03: 1760 1975',
   glitter: 's .06 .04: 2093 2637 3136 2637', forvandling: 't .12 .11: 523 659 784 1047 1319 1568 2093',
   klacka: 'q .07 .05: 300 0 260 0 420', mobel: 't .1 .06: 196 262', present: 't .1 .08: 784 1047 1319', vakna: 't .09 .1: 523 659 784 1047',
+  fniss: 's .07 .045: 1568 1319 1760 1397 1976', spinna: 't .05 .12: 110 0 98 0 110',
 };
 const VAG = { s: 'sine', t: 'triangle', q: 'square' };
 function ton(hz, start, langd, vag, styrka, mal) {

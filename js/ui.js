@@ -36,6 +36,8 @@ export function initInput(duk) {
   duk.addEventListener('pointerup', () => { if (finger.nere && !finger.drog) slapp = { x: finger.x, y: finger.y }; finger.nere = false; });
   duk.addEventListener('pointercancel', () => { finger.nere = false; });
 }
+// s4: fingrets läge (klappa och kittla Jarlingen)
+export const fingerNu = () => finger;
 // början av varje bildruta: inga ytor, inga synliga listor
 export function begin() { ytor = []; golv = 0; listor.forEach((L) => { L.synlig = false; }); }
 // anmäler en tryckyta; → true medan fingret hålls på den (knappen ritas nedtryckt)

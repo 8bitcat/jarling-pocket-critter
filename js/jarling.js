@@ -94,7 +94,7 @@ export function newEgg(J = jar()) {
 }
 
 // ---------- omsorg ----------
-// kind: 'mata' | 'leka' | 'stada' | 'sova' | 'besok'. → { careDay, streak, forv } (forv = förvandlingen om den kom nu)
+// kind: 'mata' | 'leka' | 'stada' | 'sova' | 'besok' | 'klappa'. → { careDay, streak, forv } (forv = förvandlingen om den kom nu)
 export function care(kind, J = jar()) {
   const t = today(), out = {};
   if (J.stage === 0) return out;
@@ -135,6 +135,12 @@ export function visited(J = jar()) {
   J.cnt.besok++; S.tot.besok++;
   const r = care('besok', J);
   return { ...r, wish: wishCheck('besok', J) };
+}
+// s4: klappa eller kittla – räknas som omsorg en gång om dagen
+export function petted(J = jar()) {
+  if (J.stage === 0 || (J.today.d === today() && J.today.did.klappa)) return null;
+  J.cnt.klappa = (J.cnt.klappa || 0) + 1; S.tot.klappa = (S.tot.klappa || 0) + 1;
+  return care('klappa', J);
 }
 export function placedFurniture(J = jar()) { return wishCheck('mobel', J); }
 
