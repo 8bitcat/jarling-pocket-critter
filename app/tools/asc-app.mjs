@@ -399,7 +399,25 @@ async function inskick() {
   }
 }
 
+// p8 (22 dec): bara kampanjtexten (Promotional Text) på alla språk, på den version som är ute och den som går att ändra.
+// Apple låter den ändras utan ny version. --vinter: app/promo-vinter.json, annars texten i app/appstore-*.md.
+async function promo() {
+  const app = await appen(), vinter = args.includes('--vinter');
+  const VT = vinter ? JSON.parse(fs.readFileSync(path.join(APP, 'promo-vinter.json'), 'utf8')) : null;
+  const vs = (await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).filter((x) => /READY_FOR_SALE|PREPARE_FOR_SUBMISSION|DEVELOPER_REJECTED|REJECTED/.test(x.attributes.appStoreState || ''));
+  for (const v of vs) {
+    for (const l of await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`)) {
+      const loc = l.attributes.locale, text = vinter ? VT[loc] : SPRAK[loc]?.promo;
+      if (!text) { console.log(`- ${v.attributes.versionString} ${loc}: ingen text`); continue; }
+      if (text.length > 170) throw new Error(`${loc}: kampanjtexten är ${text.length} tecken (högst 170)`);
+      if (l.attributes.promotionalText === text) { console.log(`= ${v.attributes.versionString} ${loc}: redan satt`); continue; }
+      await call('PATCH', `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: 'appStoreVersionLocalizations', id: l.id, attributes: { promotionalText: text } } });
+      console.log(`✓ ${v.attributes.versionString} ${loc}: ${text.slice(0, 60)}…`);
+    }
+  }
+}
+
 const kategorier = async () => console.log((await alla('/v1/appCategories/GAMES/subcategories')).map((c) => c.id).join(' '));
-const K = { kategorier, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+const K = { kategorier, promo, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

@@ -1,0 +1,18 @@
+{
+  "_om": "Kampanjtexten (Promotional Text) i vinterveckan, 22 dec 2026–6 jan 2027 (Jarling-rapporten p8). Sätts med node app/tools/asc-app.mjs promo --vinter; 7 jan: node app/tools/asc-app.mjs promo (tillbaka till texten i appstore-*.md). Formnamnet Snöhopp är detsamma som i spelet (js/i18n).",
+  "en-US": "Winter Week: snow in the window, frost on the jar and a free Santa hat until Jan 6. An egg that hatches now can grow into the rare Snowhop!",
+  "sv": "Vinterveckan: snö i fönstret, frost på burken och en gratis tomteluva till 6 januari. Ett ägg som kläcks nu kan bli den sällsynta Snöhopp!",
+  "de-DE": "Winterwoche: Schnee im Fenster, Frost am Glas und eine gratis Weihnachtsmütze bis zum 6. Januar. Ein Ei, das jetzt schlüpft, kann zum seltenen Schneehüpf werden!",
+  "fr-FR": "Semaine d’hiver : neige à la fenêtre, givre sur le bocal et un bonnet de Noël offert jusqu’au 6 janvier. Un œuf éclos maintenant peut devenir le rare Sautneige !",
+  "es-ES": "Semana de invierno: nieve en la ventana, escarcha en el tarro y un gorro navideño gratis hasta el 6 de enero. ¡Un huevo que eclosione ahora puede ser el raro Saltinieve!",
+  "it": "Settimana d'inverno: neve alla finestra, brina sul barattolo e un berretto di Natale gratis fino al 6 gennaio. Un uovo che si schiude ora può diventare il raro Nevesalto!",
+  "pt-BR": "Semana de inverno: neve na janela, geada no pote e um gorro de Natal grátis até 6 de janeiro. Um ovo que chocar agora pode virar o raro Puloneve!",
+  "nl-NL": "Winterweek: sneeuw voor het raam, rijp op de pot en een gratis kerstmuts tot 6 januari. Een ei dat nu uitkomt kan de zeldzame Sneeuwhuppel worden!",
+  "no": "Vinteruka: snø i vinduet, rim på krukken og gratis nisselue til 6. januar. Et egg som klekkes nå, kan bli den sjeldne Snøhopp!",
+  "da": "Vinterugen: sne i vinduet, rim på glasset og en gratis nissehue til 6. januar. Et æg, der klækkes nu, kan blive til den sjældne Snehop!",
+  "fi": "Talviviikko: lunta ikkunassa, huurretta purkissa ja ilmainen tonttulakki 6. tammikuuta asti. Nyt kuoriutuvasta munasta voi tulla harvinainen Lumihyppy!",
+  "pl": "Zimowy tydzień: śnieg za oknem, szron na słoiku i darmowa czapka Mikołaja do 6 stycznia. Jajko wyklute teraz może stać się rzadkim Śnieżskokiem!",
+  "tr": "Kış haftası: pencerede kar, kavanozda kırağı ve 6 Ocak'a kadar bedava Noel şapkası. Şimdi çatlayan bir yumurta nadir Karzıp'a dönüşebilir!",
+  "id": "Minggu musim dingin: salju di jendela, embun beku di toples, dan topi Natal gratis sampai 6 Januari. Telur yang menetas sekarang bisa jadi Lonci Salju yang langka!",
+  "cs": "Zimní týden: sníh za oknem, jinovatka na sklenici a vánoční čepice zdarma do 6. ledna. Vejce, které se vylíhne teď, se může stát vzácným Sněhohopem!"
+}
