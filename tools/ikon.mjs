@@ -27,7 +27,7 @@ const srv = await startServer(PORT);
 const b = await chromium.launch(); const pg = await b.newPage();
 await pg.goto(`http://127.0.0.1:${PORT}/tools/ikon.html`); await pg.waitForFunction(() => window.__ut);
 fs.mkdirSync('assets/ui', { recursive: true });
-for (const [n, f] of [['appicon', 'ikon'], ['splash', 'splash']]) {
+for (const [n, f] of [['appicon', 'ikon'], ['appicon2', 'ikon2'], ['splash', 'splash']]) {
   const { w, h, data } = await pg.evaluate((f) => {
     window.__ut[f]();
     const ut = document.getElementById('ut'), d = ut.getContext('2d').getImageData(0, 0, ut.width, ut.height).data;

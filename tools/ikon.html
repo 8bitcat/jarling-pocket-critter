@@ -101,5 +101,27 @@ function splash() {
   g.drawImage(k, o, o - 60, N * z, N * z);
   return ut.toDataURL('image/png');
 }
-window.__ut = { ikon, splash };
+// p10: den andra ikonen till ikontestet i App Store (Product Page Optimization): Jarlingen fyller rutan.
+// 64×64 bildpunkter förstorade ×16 (heltal). Samma vägg och mossa som ikonen, men bara Jarlingen, nära.
+function ikon2() {
+  const n = 64, k = document.createElement('canvas'); k.width = k.height = n; const c = k.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  vagg(c, n, n);
+  // mossgolv längst ner
+  rect(c, 0, 54, n, 10, M[2]); rect(c, 0, 54, n, 1, M[1]);
+  for (let i = 0; i < n; i += 3) { const hh = 1 + ((i * 7) % 2); rect(c, i, 54 - hh, 2, hh, i % 2 ? M[1] : M[0]); }
+  rect(c, 0, 61, n, 3, M[3]);
+  for (const [u, v, kk] of [[6, 57, PAL.gold0], [52, 56, '#ff9ec4'], [44, 59, PAL.gold0], [14, 60, '#ff9ec4']]) rect(c, u, v, 2, 1, kk);
+  shadow(c, 32, 57, 34, 4);
+  creature(c, FORM, 32, 57, { pose: 'glad', t: 0.34 });
+  // eldflugan
+  const fx = 52, fy = 12;
+
+  rect(c, fx - 1, fy, 4, 2, PAL.gold1); rect(c, fx, fy - 1, 2, 4, PAL.gold1);
+  rect(c, fx, fy, 2, 2, PAL.gold0); rect(c, fx, fy, 1, 1, PAL.cream0);
+  ut.width = ut.height = 1024; const g = ut.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(k, 0, 0, n * 16, n * 16);
+  return ut.toDataURL('image/png');
+}
+window.__ut = { ikon, ikon2, splash };
 </script></body></html>

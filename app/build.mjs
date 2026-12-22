@@ -22,6 +22,14 @@ if (fs.existsSync(XC)) {
   if (!fs.existsSync(ikon) || !fs.existsSync(splash)) throw new Error('assets/ui/appicon.png eller splash.png saknas – kör node tools/ikon.mjs');
   fs.copyFileSync(ikon, path.join(XC, 'AppIcon.appiconset', 'AppIcon-512@2x.png'));
   for (const n of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) fs.copyFileSync(splash, path.join(XC, 'Splash.imageset', n));
+  // p10: den andra ikonen (Jarlingen nära) för ikontestet i App Store. Den måste ligga i binären som alternativ ikon
+  // (ios-linux/paketera.sh tar med alla ikonuppsättningar när katalogen har fler än AppIcon).
+  const ikon2 = path.join(ROOT, 'assets', 'ui', 'appicon2.png'), set2 = path.join(XC, 'AppIconNara.appiconset');
+  if (fs.existsSync(ikon2)) {
+    fs.mkdirSync(set2, { recursive: true });
+    fs.copyFileSync(ikon2, path.join(set2, 'AppIconNara-1024.png'));
+    fs.writeFileSync(path.join(set2, 'Contents.json'), JSON.stringify({ images: [{ filename: 'AppIconNara-1024.png', idiom: 'universal', platform: 'ios', size: '1024x1024' }], info: { author: 'xcode', version: 1 } }, null, 2) + '\n');
+  }
 }
 
 // index.html får inte hämta något utifrån (CDN, typsnitt …) – då startar appen inte utan nät och Apple klagar
