@@ -130,7 +130,7 @@ export function drawHome(c) {
   // en ny möbel faller ned när rutan har stängts
   if (G.drop && G.drop.t0 == null && !G.modal && G.screen === 'home') { G.drop.t0 = t; G.anim = { kind: 'glad', t0: t + 0.3, len: 1.2 }; }
   if (G.drop && G.drop.t0 != null && t - G.drop.t0 > 1.2) G.drop = null;
-  if (sleptEnough(J)) { const g = wake(J); G.anim = { kind: 'strack', t0: t, len: 1.4 }; if (g) { play('vakna'); G.show('reward', { icon: 'sun', title: L(['{0} woke up!', '{0} har vaknat!'], J.namn), body: L(['It slept well and gathered {0} glimmer in the night.', 'Den har sovit gott och samlat {0} glimmer i natt.'], g) }); } }
+  if (sleptEnough(J)) { const g = wake(J); G.st8('vakna'); G.anim = { kind: 'strack', t0: t, len: 1.4 }; if (g) { play('vakna'); G.show('reward', { icon: 'sun', title: L(['{0} woke up!', '{0} har vaknat!'], J.namn), body: L(['It slept well and gathered {0} glimmer in the night.', 'Den har sovit gott och samlat {0} glimmer i natt.'], g) }); } }
   const ph = J.sleep ? 'natt' : skyPhase(hour()), night = ph === 'natt';
   const B = jarBox(), pose = animPose(), vinter = winter(), ht = hogtid();
   // fönstret sitter i väggen ovanför burken, till höger; bordet under
@@ -244,7 +244,7 @@ export function drawHome(c) {
   const gtx = fmt(S.glimmer), gw2 = textW(gtx);
   text(c, gtx, tx + 22, ty + 10, { color: PAL.gold0, outline: PAL.tra4 });
   { const px = tx + 25 + gw2; rect(c, px, ty + 7, 11, 11, selout(PAL.grn3)); rect(c, px + 1, ty + 8, 9, 9, PAL.grn1); rect(c, px + 1, ty + 8, 9, 1, PAL.grn0); rect(c, px + 5, ty + 10, 1, 5, PAL.cream0); rect(c, px + 3, ty + 12, 5, 1, PAL.cream0); }
-  hit(tx + 2, ty + 1, Math.max(64, gw2 + 42), 28, () => { G.show('shop'); G.st8('butik_oppnad'); });
+  hit(tx + 2, ty + 1, Math.max(64, gw2 + 42), 28, () => { G.show('shop'); });
   const nm = isEgg(J) ? L(['A glowing egg', 'Ett lysande ägg']) : J.namn;
   text(c, nm, V.W / 2, ty + 6, { align: 'c', color: PAL.cream0, outline: PAL.tra4 });
   text(c, isEgg(J) ? L(['Tap it!', 'Tryck på det!']) : formName(J.form), V.W / 2, ty + 17, { align: 'c', color: PAL.gold1, outline: PAL.tra4 });
@@ -332,7 +332,7 @@ export function drawHome(c) {
   [['formbok', 'book', L(['Forms', 'Former']), () => { if (mk > 0 && !newEggReady(J)) G.fbTab = 'mal'; G.show('formbok'); }, newEggReady(J) && !mk],
     ['mobler', 'chair', L(['Furniture', 'Möbler']), () => { G.show('mobler'); G.st8('mobler_oppnad'); }, false],
     ['vanner', 'friends', L(['Friends', 'Vänner']), () => G.show('friends'), false],
-    ['butik', 'shop', L(['Shop', 'Butik']), () => { G.show('shop'); G.st8('butik_oppnad'); }, false],
+    ['butik', 'shop', L(['Shop', 'Butik']), () => { G.show('shop'); }, false],
   ].forEach(([id, ic, lab, fn, d], i) => {
     const x = V.cx + 6 + i * (gw + 3);
     G.rects[id] = { x, y: by, w: gw, h: 40 };
@@ -381,8 +381,8 @@ function wipe(p, B) {
 function toggleSleep() {
   const J = jar();
   // vaknar: sträcker på sig först, sedan rutan med glimret
-  if (J.sleep) { const g = wake(J); play('vakna'); G.anim = { kind: 'strack', t0: G.t, len: 1.4 }; music('meny'); setTimeout(() => G.show('reward', { icon: 'sun', title: L(['Good morning, {0}!', 'God morgon, {0}!'], J.namn), body: g ? L(['It gathered {0} glimmer while it slept.', 'Den samlade {0} glimmer medan den sov.'], g) : L(['A short nap. Sleep longer to gather more glimmer.', 'En kort tupplur. Sov längre för att samla mer glimmer.']) }), 1200); return; }
-  play('gaspa'); music('natt'); G.anim = { kind: 'gaspar', t0: G.t, len: 1.4 };
+  if (J.sleep) { const g = wake(J); play('vakna'); G.st8('vakna'); G.anim = { kind: 'strack', t0: G.t, len: 1.4 }; music('meny'); setTimeout(() => G.show('reward', { icon: 'sun', title: L(['Good morning, {0}!', 'God morgon, {0}!'], J.namn), body: g ? L(['It gathered {0} glimmer while it slept.', 'Den samlade {0} glimmer medan den sov.'], g) : L(['A short nap. Sleep longer to gather more glimmer.', 'En kort tupplur. Sov längre för att samla mer glimmer.']) }), 1200); return; }
+  play('gaspa'); music('natt'); G.anim = { kind: 'gaspar', t0: G.t, len: 1.4 }; G.st8('sov');
   after(sleep(J), L(['Good night, {0}. It sleeps up to 9 hours: wake it whenever you like.', 'God natt, {0}. Den sover upp till 9 timmar: väck den när du vill.'], J.namn));
 }
 // efter varje omsorg: önskemålet, omsorgsdagen, sviten och förvandlingen
@@ -398,7 +398,7 @@ export function after(r, msg) {
     setTimeout(() => {
       G.vaxtGlow = G.t; G.hjartan = G.t; play('glitter', 0.8);
       if (!r.forv) G.show('omsorg', { left: growLeft(J), adult: isAdult(J) });
-      if (r.streak?.milestone) { play('streak'); G.show('reward', { icon: 'streak', title: Lp(r.streak.milestone, ['{0} day in a row!', '{0} dag i rad!'], ['{0} days in a row!', '{0} dagar i rad!'], r.streak.milestone), body: L(['You have cared for your Jarling every day. The daily gift grows with the streak.', 'Du har tagit hand om din Jarling varje dag. Dagens gåva växer med sviten.']) }); }
+      if (r.streak?.milestone) { play('streak'); G.st8('svit_' + r.streak.milestone); G.show('reward', { icon: 'streak', title: Lp(r.streak.milestone, ['{0} day in a row!', '{0} dag i rad!'], ['{0} days in a row!', '{0} dagar i rad!'], r.streak.milestone), body: L(['You have cared for your Jarling every day. The daily gift grows with the streak.', 'Du har tagit hand om din Jarling varje dag. Dagens gåva växer med sviten.']) }); }
     }, 900);
   }
   if (r.forv) { play('forvandling'); G.show('forv', r.forv); G.st8('forv_' + r.forv.to); G.onForv?.(r.forv); }
@@ -1133,7 +1133,7 @@ M.more = (c) => {
     if (im) { c.save(); c.imageSmoothingEnabled = true; c.drawImage(im, r.x + 4, yy + 3, 28, 28); c.restore(); } else icon(c, 'more', r.x + 10, yy + 9);
     para(c, g.namn, r.x + 38, yy + 6, r.w - 64, { color: PAL.ink1 });
     icon(c, 'play', r.x + r.w - 24, yy + 9);
-    hit(r.x, yy, r.w - 4, rowH - 4, () => { G.st8('fler_spel_tryck'); openUrl(g.url || `https://apps.apple.com/app/id${g.id}`); });
+    hit(r.x, yy, r.w - 4, rowH - 4, () => { try { window.stats8?.flerSpel(String(g.bundle || g.id || '').replace(/^io\.eightbitcat\./, '').slice(0, 30)); } catch { /* ok */ } openUrl(g.url || `https://apps.apple.com/app/id${g.id}`); });
   });
   endScroll(c);
 };

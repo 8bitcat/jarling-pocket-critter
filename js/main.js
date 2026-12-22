@@ -19,7 +19,9 @@ import { vanner } from './vanner.js';
 import { VERSION, STATS_APP } from './config.js';
 
 S.sessions = (S.sessions | 0) + 1; persist();
-try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, forsta: dateStr(new Date(S.t0 || Date.now())) }); } catch { /* ingen statistik */ }
+// p7: provkörningar (?prov) räknas som kanal dev; TestFlight och App Review (sandlådekvitto) märks av native-delen (Stats8Brygga, 1.2)
+const PROV = (() => { try { return /[?&]prov\b/.test(location.search); } catch { return false; } })();
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, forsta: dateStr(new Date(S.t0 || Date.now())), kanal: PROV ? 'dev' : undefined }); } catch { /* ingen statistik */ }
 startaAppuppdatering();
 const visaInfo = () => appinfo().then((i) => { G.appinfo = [i.app && `app ${i.app}`, i.vantar && `→ ${i.vantar}`].filter(Boolean).join(' '); }).catch(() => {});
 visaInfo(); vidAppinfo(visaInfo);
@@ -101,6 +103,14 @@ function boot() {
 boot();
 
 let last = performance.now(), saveT = 0, lastModal = null, modalT0 = 0;
+// p7: rutor som öppnas räknas här, en gång per öppning (butiken med platsen den öppnades från)
+function modalOppnad(m, fran) {
+  try {
+    if (m === 'shop') window.stats8?.butik(G.mdata?.mark ? 'erbjudande_' + G.mdata.mark : fran || (G.screen === 'lek' ? 'lek' : 'hem'));
+    else if (m === 'formbok') G.st8('formbok_oppnad');
+    else if (m === 'streak') G.st8('sviten');
+  } catch { /* ingen statistik */ }
+}
 // ?fart=4 snabbar upp tiden (bara för proven)
 const FART = (() => { try { const f = Number(new URLSearchParams(location.search).get('fart')); return f > 0 && f <= 10 ? f : 1; } catch { return 1; } })();
 function frame(now) {
@@ -109,7 +119,7 @@ function frame(now) {
   begin();
   if (G.screen === 'lek') { updateLek(dt); drawLek(ctx); } else drawHome(ctx);
   // rutorna poppar upp: 85 % → 100 % på 0,15 s (guiden ritas direkt, den pekar på riktiga knappar)
-  if (G.modal !== lastModal) { lastModal = G.modal; modalT0 = G.t; }
+  if (G.modal !== lastModal) { modalOppnad(G.modal, lastModal); lastModal = G.modal; modalT0 = G.t; }
   if (G.modal) {
     const a = (G.t - modalT0) / 0.15;
     if (a < 1 && G.modal !== 'guide') { const k = 0.85 + 0.15 * (1 - (1 - a) * (1 - a)); ctx.save(); ctx.translate(V.W / 2, V.H / 2); ctx.scale(k, k); ctx.translate(-V.W / 2, -V.H / 2); drawModal(ctx); ctx.restore(); }

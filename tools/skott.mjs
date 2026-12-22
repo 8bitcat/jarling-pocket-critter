@@ -17,7 +17,10 @@ export async function oppna(o = {}) {
   const errs = [];
   pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message + '\n' + (e.stack || '').split('\n').slice(0, 3).join('\n')));
-  await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+  // o.stats: statistiken skickas (fångas här, släpps aldrig igenom) – kroppen hamnar i s.stats
+  const stats = [];
+  if (o.stats) await pg.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  await pg.route('**/stats.8bitcat.io/**', (r) => { try { const b = r.request().postData(); if (b) stats.push(JSON.parse(b)); } catch { /* ok */ } return r.fulfill({ status: 200, body: '{}' }); });
   await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
   await pg.route('**/jarling.8bitcat.io/**', (r) => {
     if (r.request().url().includes('/presenter')) return r.fulfill({ status: 200, contentType: 'application/json', body: '{"presenter":[]}' });
@@ -35,5 +38,5 @@ export async function oppna(o = {}) {
   // en kläckt Jarling direkt (utan guide och namnruta): form = formens id
   if (o.kläckt) await ev((f) => { const { S, jar, G } = window.__jl; const J = jar(); const st = { pip: 1, skymmis: 1 }[f] || ({ hopp: 2, bar: 2, moss: 2 }[f]) || (/^(glans|drom|van|delbar|dagg|slummer)/.test(f) ? 3 : 4); Object.assign(J, { stage: st, form: f, namn: 'Juni', born: Date.now() - 864e5 * 3 }); S.forms[f] = Date.now(); S.forms.pip = S.forms.pip || Date.now(); S.seen.guide = 1; G.modal = null; G.queue.length = 0; }, o.kläckt);
   const klar = async () => { console.log(errs.length ? 'FEL:\n' + [...new Set(errs)].join('\n') : 'inga konsolfel'); await br.close(); srv.close?.(); };
-  return { pg, ev, tap, tapR, modal, close, shot, klar, errs };
+  return { pg, ev, tap, tapR, modal, close, shot, klar, errs, stats };
 }
