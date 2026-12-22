@@ -112,6 +112,8 @@ export function drawHome(c) {
 
   // ---- burken ----
   const want = wantNow(J), eggReady = !isEgg(J) && newEggReady(J);
+  // m6: den första möbelönskan kommer med en gratis Mossmatta
+  if (J.wish.gava && !J.wish.gavaSagd && !HT && G.screen === 'home') { J.wish.gavaSagd = 1; persist(); G.show('reward', { icon: 'chair', title: L(['A gift: the Moss rug!', 'En gåva: Mossmattan!']), body: L(['{0} wishes for something new in the jar. Place the Moss rug under Furniture.', '{0} önskar sig något nytt i burken. Ställ in Mossmattan under Möbler.'], J.namn) }); }
   walkStep(t, J.sleep || isEgg(J) || !!HT);
   jarArt(c, B.x, B.y, B.w, B.h, {
     t, theme: J.tema, place: J.place, night, flies: J.sleep ? 5 : 3 + (J.place.hang === 'lykta' || J.place.hang === 'guldlykta' ? 1 : 0),

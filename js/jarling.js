@@ -4,7 +4,7 @@
 // Behoven (0–100): mat (mätt), lek (rolig), ren (ren burk). Varje timme sjunker de, hälften så fort när den sover.
 // Humöret = hjärtan 0–5 av de tre. Jarlingen kan aldrig dö eller rymma: med tomma behov blir den bara ledsen.
 // En omsorgsdag = en dag med minst två olika sorters omsorg (mata, leka, städa, sova, hälsa på).
-import { FORMS, formOf, GROW, GROW_LATER, ADULT_REST, MAX_STAGE, WISHES, WISH_GLIMMER, FOOD } from './data.js';
+import { FORMS, formOf, GROW, GROW_LATER, ADULT_REST, MAX_STAGE, WISHES, WISH_GLIMMER, FOOD, FURN } from './data.js';
 import { S, persist, now, today, jar, bumpStreak, ownsFurn, isNight, randomName, owns, streakNow, winter, hour, dateStr } from './state.js';
 
 const DECAY = { mat: 5.5, lek: 4.5, ren: 3 };   // per timme vaken
@@ -163,7 +163,14 @@ export function wishToday(J = jar()) {
     const born = J.born ? dateStr(new Date(J.born)) : '';
     let keys = Object.keys(WISHES).filter((k) => (k !== 'sova' || born !== t) && (!WISHES[k].vinter || winter(t)));
     if (winter(t)) keys = [...keys, 'snoflinga'];
+    // m6: «något nytt i burken» bara när det går att uppfylla: en möbel att ställa in, råd med den billigaste,
+    // eller (en gång) en gratis Mossmatta
+    const ledig = FURN.some((f) => ownsFurn(f.id) && J.place[f.slot] !== f.id);
+    const billig = Math.min(...FURN.filter((f) => !f.only && !ownsFurn(f.id)).map((f) => f.cost), 1e9);
+    const gratis = !ledig && S.glimmer < billig && !S.seen.gratisMatta && !ownsFurn('matta');
+    if (!ledig && S.glimmer < billig && !gratis) keys = keys.filter((k) => k !== 'mobel');
     J.wish = { d: t, done: false, k: keys[hashStr(t + ':' + J.seed + ':' + J.cycle) % keys.length] };
+    if (J.wish.k === 'mobel' && gratis && J.stage > 0) { S.furn.matta = 1; S.seen.gratisMatta = 1; J.wish.gava = 'matta'; persist(); }
   }
   return J.wish;
 }
