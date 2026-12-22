@@ -316,6 +316,64 @@ export function room(c, V, o) {
     rect(c, 0, ty + 17, V.W, 3, SHADE_);
   }
 }
+// ---------- vinterveckan i rummet (a7) ----------
+// snöflingor som då och då singlar ned framför väggen (mellan y0 och y1), bakom burken
+export function wallSnow(c, x0, x1, y0, y1, t) {
+  for (let i = 0; i < 4; i++) {
+    const per = 11 + i * 3, ph = (t + i * 4.3) % per, len = 7.5;
+    if (ph > len) continue;
+    const u = ph / len, fx = Math.round(x0 + rnd(i * 17 + Math.floor((t + i * 4.3) / per) * 5) * (x1 - x0) + Math.sin(ph * 1.6 + i) * 5), fy = Math.round(y0 + u * (y1 - y0));
+    const a = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1;
+    c.save(); c.globalAlpha = a;
+    rect(c, fx - 1, fy, 3, 1, '#fff8ec'); rect(c, fx, fy - 1, 1, 3, '#fff8ec'); rect(c, fx, fy, 1, 1, '#c8dcf0');
+    if (i % 2) { rect(c, fx - 2, fy - 2, 1, 1, '#e8f4ff'); rect(c, fx + 2, fy + 2, 1, 1, '#e8f4ff'); rect(c, fx + 2, fy - 2, 1, 1, '#e8f4ff'); rect(c, fx - 2, fy + 2, 1, 1, '#e8f4ff'); }
+    c.restore();
+  }
+}
+// en girlang med ljus längs framkanten på bordet/hyllan som burken står på
+export function garland(c, x0, x1, y, t) {
+  const step = 34, sag = 4, bulb = ['#e8604c', '#f6d050', '#6cc4e4', '#86c04a'];
+  for (let x = x0, n = 0; x < x1; x += step, n++) {
+    for (let j = 0; j <= step; j++) {
+      const gy = Math.round(y + Math.sin((j / step) * Math.PI) * sag);
+      rect(c, x + j, gy - 1, 1, 3, '#2f5e2a'); rect(c, x + j, gy - 1, 1, 1, j % 3 ? '#4c8a36' : '#86c04a');
+    }
+    rect(c, x - 1, y - 2, 3, 2, '#7c4a2a');   // knappnålen
+    for (const [u, k] of [[0.3, 0], [0.7, 1]]) {
+      const bx = Math.round(x + u * step), by = Math.round(y + Math.sin(u * Math.PI) * sag) + 2, col = bulb[(n * 2 + k) % 4], on = Math.floor(t * 1.5 + n + k * 2) % 3 !== 0;
+      rect(c, bx, by - 1, 2, 1, '#56321e');
+      rect(c, bx - 1, by, 4, 3, selout(col)); rect(c, bx, by, 2, 3, on ? lighten(col, 0.25) : col); rect(c, bx, by, 1, 1, on ? '#fff8ec' : lighten(col, 0.2));
+      if (on) glow(c, bx + 1, by + 2, 7, col, 0.55);
+    }
+  }
+}
+// frost i glasets hörn (ritas ovanpå burken; x, y, w, h som jarArt)
+export function jarFrost(c, x, y, w, h) {
+  const gx0 = x + 3, gx1 = x + w - 4, gy0 = y + 7, gy1 = y + h - 6;
+  c.save(); c.globalAlpha = 0.92;
+  for (const [cx, cy, sx, sy] of [[gx0, gy0, 1, 1], [gx1, gy0, -1, 1], [gx0, gy1, 1, -1], [gx1, gy1, -1, -1]]) {
+    const r = cy === gy0 ? 24 : 30, P = (dx, dy, col) => rect(c, cx + sx * dx, cy + sy * dy, 1, 1, col);
+    // platt frostfält i tre toner: tätast i hörnet, glesare utåt
+    for (let dy = 0; dy < r; dy++) for (let dx = 0; dx < r; dx++) {
+      const d = dx * 1.15 + dy + Math.floor(rnd(dx * 7 + dy * 13 + cx) * 5);
+      if (d < r * 0.38) P(dx, dy, '#fff8ec');
+      else if (d < r * 0.62) P(dx, dy, '#dceefa');
+      else if (d < r * 0.8 && (dx + dy) % 2 === 0) P(dx, dy, '#b8d6ee');
+    }
+    // isormbunkar: två grenar som växer ut från hörnet med små sidoskott
+    for (const [ax, ay] of [[1, 0.55], [0.5, 1]]) {
+      for (let s = 2; s < r * 0.95; s++) {
+        const px = Math.round(ax * s), py = Math.round(ay * s);
+        P(px, py, '#fff8ec');
+        if (s % 4 === 0 && s < r * 0.8) { P(px + (ay > ax ? 1 : 0), py + (ay > ax ? 0 : 1), '#b8d6ee'); P(px + (ay > ax ? 2 : -1), py + (ay > ax ? -1 : 2), '#dceefa'); P(px - (ay > ax ? 1 : -1), py - 1, '#dceefa'); }
+      }
+    }
+    // en iskristall en bit ut från hörnet
+    for (const [kx, ky] of [[cx + sx * (r + 1), cy + sy * 5], [cx + sx * 6, cy + sy * (r + 2)]]) { rect(c, kx - 2, ky, 5, 1, '#fff8ec'); rect(c, kx, ky - 2, 1, 5, '#fff8ec'); rect(c, kx - 1, ky - 1, 1, 1, '#e8f4ff'); rect(c, kx + 1, ky + 1, 1, 1, '#e8f4ff'); rect(c, kx + 1, ky - 1, 1, 1, '#e8f4ff'); rect(c, kx - 1, ky + 1, 1, 1, '#e8f4ff'); rect(c, kx, ky, 1, 1, '#a8c8e0'); }
+  }
+  c.restore();
+}
+
 // en liten burk med en vuxen Jarling som flyttat ut (står på bordet eller hyllan)
 export function smallJar(c, jx, y, form) {
   rect(c, jx - 9, y - 18, 18, 18, '#7c8a8c'); rect(c, jx - 8, y - 18, 16, 17, '#e8dcc8'); rect(c, jx - 8, y - 4, 16, 3, '#86c04a'); rect(c, jx - 8, y - 4, 16, 1, '#a8d65a');

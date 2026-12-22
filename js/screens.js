@@ -16,7 +16,7 @@ import {
   tick, hearts, isEgg, isAdult, growNeed, growHave, growLeft, newEggReady, hatch, newEgg, feed, cleaned, sleep, wake,
   sleepGlimmer, wantNow, dirt, visited, placedFurniture, sleptEnough,
 } from './jarling.js';
-import { creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite } from './art.js';
+import { creature, silhouette, egg, jarArt, room, smallJar, furnIcon, skyPhase, mini, sparkle, flySprite, wallSnow, garland, jarFrost } from './art.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { vanner } from './vanner.js';
@@ -94,10 +94,10 @@ export function drawHome(c) {
   if (G.drop && G.drop.t0 != null && t - G.drop.t0 > 1.2) G.drop = null;
   if (sleptEnough(J)) { const g = wake(J); G.anim = { kind: 'strack', t0: t, len: 1.4 }; if (g) { play('vakna'); G.show('reward', { icon: 'sun', title: L(['{0} woke up!', '{0} har vaknat!'], J.namn), body: L(['It slept well and gathered {0} glimmer in the night.', 'Den har sovit gott och samlat {0} glimmer i natt.'], g) }); } }
   const ph = J.sleep ? 'natt' : skyPhase(hour()), night = ph === 'natt';
-  const B = jarBox(), pose = animPose();
+  const B = jarBox(), pose = animPose(), vinter = winter();
   // fönstret sitter i väggen ovanför burken, till höger; bordet under
   const winW = Math.min(64, V.cx + V.cw - B.x - B.w + 34), winY = V.top + HUD_H + 10;
-  room(c, V, { t, phase: ph, wx: V.cx + V.cw - winW - 10, wy: winY, ww: winW, wh: Math.min(56, Math.max(36, B.y - winY + 24)), tableY: tableY(), winter: winter() });
+  room(c, V, { t, phase: ph, wx: V.cx + V.cw - winW - 10, wy: winY, ww: winW, wh: Math.min(56, Math.max(36, B.y - winY + 24)), tableY: tableY(), winter: vinter });
   // ett inramat porträtt på väggen till vänster om fönstret (den senaste formen), om det finns plats
   if (B.y - winY > 44 && !isEgg(J)) {
     const fx = V.cx + 16, fy = winY + 8, fw = 34, fh = 30, dark = ph === 'natt';
@@ -107,6 +107,8 @@ export function drawHome(c) {
     mini(c, S.shelf.length ? S.shelf[S.shelf.length - 1].form : J.form, fx + fw / 2, fy + fh - 4);
     rect(c, fx + 1, fy + fh + 1, fw, 2, 'rgba(30,26,20,0.26)');
   }
+  // a7: vinterveckan – snöflingor singlar förbi framför väggen (bakom burken)
+  if (vinter) wallSnow(c, V.cx + 6, V.cx + V.cw - 6, winY - 4, tableY() - 6, t);
   // de vuxna som flyttat ut står i små burkar bredvid (högst två på varje sida)
   S.shelf.slice(-4).forEach((it, i) => { const side = i % 2 ? 1 : -1, k = i >> 1; smallJar(c, side < 0 ? B.x - 14 - k * 22 : B.x + B.w + 14 + k * 22, tableY() + 2, it.form); });
 
@@ -156,6 +158,8 @@ export function drawHome(c) {
       if (G.hjartan != null && t - G.hjartan < 2) { const a = t - G.hjartan; for (let i = 0; i < 5; i++) { const ha = a - i * 0.18; if (ha < 0 || ha > 1.3) continue; icon(cc, 'heart', wx - 22 + i * 10, fy - 30 - ha * 34, { alpha: 1 - ha / 1.3 }); } }
     },
   });
+  // a7: frost i glasets hörn och en girlang med ljus längs bordskanten
+  if (vinter) { jarFrost(c, B.x, B.y, B.w, B.h); garland(c, V.cx - 4, V.cx + V.cw + 4, tableY() + 9, t); }
   // städgnistorna: +3 stiger där smutsen satt
   G.fx = G.fx.filter((f) => t - f.t0 < 0.9);
   for (const f of G.fx) { const a = t - f.t0; sparkle(c, f.x, f.y, a, 12); text(c, '+3', f.x, f.y - 8 - a * 18, { align: 'c', color: PAL.gold1, outline: PAL.ink0 }); }
