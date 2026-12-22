@@ -146,7 +146,7 @@ export function drawHome(c) {
         p = 'glad';
         for (const sd of [-1, 1]) { const sx = wx + sd * (14 + Math.min(6, a * 10)); rect(cc, sx - 4, fy - 4, 8, 4, '#b09070'); rect(cc, sx - 3, fy - 5, 6, 4, '#f6e8d0'); rect(cc, sx - 3 + (sd > 0 ? 3 : 0), fy - 6, 3, 1, '#f6e8d0'); }
       }
-      creature(cc, J.form, wx, fy, { t, pose: p, flip, lift, hatt: hatOf(J) });
+      creature(cc, J.form, wx, fy, { t, pose: p, flip, lift, hatt: hatOf(J), big: true });
       if (pose === 'ata') { const a = G.t - G.anim.t0; if (a < 0.6) icon(cc, G.anim.food === 'bar' ? 'berry' : 'moss', wx - 6, fy - 60 + a * 50); }
       if (!pose && id?.kind === 'vinka') icon(cc, 'heart', wx + 10, fy - 40 - Math.round(ia * 10), { alpha: Math.max(0, 1 - ia / 1.5) });
       if (J.sleep) for (let i = 0; i < 3; i++) { const zt = (t * 0.6 + i / 3) % 1; text(cc, 'z', wx + 12 + zt * 10, fy - 30 - zt * 26, { color: PAL.cream0, outline: PAL.ink2 }); }
@@ -761,7 +761,7 @@ M.besok = (c, d) => {
   const b = f.granne ? neighbourJar() : f.burk || {}, B = { x: r.x + 28, y: r.y + 16, w: r.w - 56, h: 150 };
   jarArt(c, B.x, B.y, B.w, B.h, {
     t: G.t, theme: THEMES[b.tema] ? b.tema : 'glas', place: placeFrom(b.mobler), night: false, flies: 3,
-    inner: (cc, fy) => { if (b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form)) creature(cc, b.form, B.x + B.w / 2 + Math.round(Math.sin(G.t * 0.4) * 14), fy, { t: G.t, hatt: hatFrom(b.mobler) }); else egg(cc, B.x + B.w / 2, fy, { t: G.t }); },
+    inner: (cc, fy) => { if (b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form)) creature(cc, b.form, B.x + B.w / 2 + Math.round(Math.sin(G.t * 0.4) * 14), fy, { t: G.t, hatt: hatFrom(b.mobler), big: true }); else egg(cc, B.x + B.w / 2, fy, { t: G.t }); },
   });
   const who = b.namn ? `${b.namn}${b.form && b.form !== 'agg' && FORMS.some((x) => x.id === b.form) ? ' · ' + formName(b.form) : ''}` : '';
   text(c, who, r.x + r.w / 2, B.y + B.h + 6, { align: 'c', color: PAL.red2 });

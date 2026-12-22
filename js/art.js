@@ -46,8 +46,10 @@ function bodyMask(f, S) {
   const w = f.form === 'bred' ? S * 1.18 : f.form === 'hog' ? S * 0.86 : S, h = f.form === 'bred' ? S * 0.86 : f.form === 'hog' ? S * 1.14 : S * 0.94;
   return { w: Math.round(w), h: Math.round(h), rx: w / 2, ry: h / 2 };
 }
-function drawCreature(id, pose, frame) {
-  const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, S = Math.round(f.size * 2.1);
+// big (u7): i burken ritas kroppen med fler bildpunkter (samma pixelstorlek, ingen uppförstoring): Pip ≈ 43, vuxen ≈ 54–58
+export const bodySize = (f, big) => (big ? Math.round(f.size * 1.8 + 18) : Math.round(f.size * 2.1));
+function drawCreature(id, pose, frame, big) {
+  const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, S = bodySize(f, big);
   const B = bodyMask(f, S), W = B.w + 26, H = B.h + 24;
   const P = new Pix(W, H), cx = W / 2, squash = pose === 'idle' && frame === 1 ? 1 : 0;
   const by = H - 3 - B.ry + squash * 0.5, rx = B.rx + squash * 0.5, ry = B.ry - squash * 0.5;   // kroppens mitt
@@ -56,7 +58,7 @@ function drawCreature(id, pose, frame) {
   if (f.vinge) wings(P, f, cx, by, rx, ry, frame);
   if (f.svans) tail(P, f, R, cx + rx - 1, by + ry * 0.35, frame);
   // ---- öron och horn (bakom huvudets kant) ----
-  if (f.ora) ears(P, f, R, cx, top, rx, frame);
+  if (f.ora) ears(P, f, R, cx, top, rx, frame, S / Math.round(f.size * 2.1));
   // ---- kroppen ----
   const inside = (x, y) => {
     let dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - by) / ry;
@@ -86,14 +88,14 @@ function drawCreature(id, pose, frame) {
   P.kontur();
   // ---- ansiktet och hjärtat (efter konturen, inne i kroppen) ----
   const ey = Math.round(by - ry * 0.18), ex = Math.max(3, Math.round(rx * 0.42));
-  face(P, pose, frame, Math.round(cx), ey, ex, R);
+  face(P, pose, frame, Math.round(cx), ey, ex, R, S >= 44);
   const hy = Math.round(by + ry * 0.28), hcx = Math.round(cx);
   const HS = S >= 26 ? HEART : HEART_S, hw = HS[0].length;
   HS.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') P.px(hcx - (hw >> 1) + i, hy + j, j === 0 && i < 3 ? lighten(f.hjarta, 0.5) : f.hjarta); });
   if (f.monster === 'stjarnor') for (const [u, v] of [[-0.62, 0.15], [0.62, -0.25], [0.5, 0.6]]) { const sx = Math.round(cx + u * rx), sy = Math.round(by + v * ry); P.px(sx, sy, '#fff8ec'); P.px(sx - 1, sy, R[0]); P.px(sx + 1, sy, R[0]); P.px(sx, sy - 1, R[0]); P.px(sx, sy + 1, R[0]); }
   return { k: P.canvas(), ox: Math.round(cx), oy: H - 1, w: W, h: H, heart: { x: hcx, y: hy + 2 }, top: Math.round(top), rx };
 }
-function face(P, pose, frame, cx, ey, ex, R) {
+function face(P, pose, frame, cx, ey, ex, R, stor) {
   const eye = '#2a1c1e', glint = '#fff8ec', cheek = '#ff9ec4';
   const shut = pose === 'sover' || pose === 'gaspar' || (pose === 'blink') || (pose === 'idle' && frame === 3);
   for (const s of [-1, 1]) {
@@ -101,6 +103,7 @@ function face(P, pose, frame, cx, ey, ex, R) {
     if (shut) { P.rect(x, ey + 2, 3, 1, eye); if (pose === 'sover') P.px(x + 1, ey + 3, eye); }
     else if (pose === 'glad') { P.px(x, ey + 2, eye); P.px(x + 1, ey + 1, eye); P.px(x + 2, ey + 2, eye); }
     else if (pose === 'ledsen') { P.rect(x, ey + 1, 3, 3, eye); P.px(x + (s < 0 ? 0 : 2), ey + 1, R[1]); P.px(x + 1, ey + 2, glint); }
+    else if (stor) { P.rect(x, ey - 1, 3, 5, eye); P.rect(x + (s < 0 ? -1 : 3), ey, 1, 3, eye); P.rect(x + (s < 0 ? -1 : 0), ey - 1, 2, 2, glint); P.px(x + 2, ey + 3, mix(eye, R[1], 0.4)); }
     else { P.rect(x, ey, 3, 4, eye); P.px(x, ey, glint); P.px(x + 2, ey + 3, mix(eye, R[1], 0.4)); }
     P.rect(cx + s * (ex + 2) - (s < 0 ? 1 : 0), ey + 4, 2, 1, cheek);
   }
@@ -113,13 +116,13 @@ function face(P, pose, frame, cx, ey, ex, R) {
   else if (pose === 'sover') P.px(cx, my, mix(eye, R[1], 0.5));
   else { P.px(cx - 1, my, eye); P.px(cx, my, eye); }
 }
-function ears(P, f, R, cx, top, rx, frame) {
+function ears(P, f, R, cx, top, rx, frame, kk = 1) {
   const inner = '#ffb8d0';
   for (const s of [-1, 1]) {
     const bx = Math.round(cx + s * rx * 0.55);
     if (f.ora === 'runda') { P.ell(bx, top + 2, 3.4, 3.4, R[1]); P.ell(bx, top + 2, 1.6, 1.6, R[0]); }
     else if (f.ora === 'spetsiga') { for (let j = 0; j < 7; j++) { const w = Math.max(1, 4 - Math.floor(j / 2)); P.rect(bx - (w >> 1) + s * Math.floor(j / 3), top + 3 - j, w, 1, j < 2 ? R[2] : R[1]); } P.px(bx + s, top, inner); }
-    else if (f.ora === 'langa') { const tip = frame === 2 ? s : 0; for (let j = 0; j < 12; j++) { const xx = bx - 2 + s * Math.floor(j / 5) + (j > 8 ? tip : 0); P.rect(xx, top + 3 - j, 4, 1, R[1]); if (j > 1 && j < 10) P.rect(xx + 1, top + 3 - j, 2, 1, inner); } P.rect(bx - 2 + s * 2, top - 9, 4, 1, R[0]); }
+    else if (f.ora === 'langa') { const n = Math.round(12 * kk), tip = frame === 2 ? s : 0; for (let j = 0; j < n; j++) { const xx = bx - 2 + s * Math.floor(j / Math.round(5 * kk)) + (j > n - 4 ? tip : 0); P.rect(xx, top + 3 - j, 4, 1, R[1]); if (j > 1 && j < n - 2) P.rect(xx + 1, top + 3 - j, 2, 1, inner); } P.rect(bx - 2 + s * Math.floor((n - 1) / Math.round(5 * kk)), top + 3 - n, 4, 1, R[0]); }
     else if (f.ora === 'flikar') { for (let j = 0; j < 7; j++) P.rect(Math.round(cx + s * (rx - 1) - (s < 0 ? 2 : 0) + s * Math.floor(j / 3)), top + 3 + j, 3, 1, j < 2 ? R[1] : R[2]); }
   }
 }
@@ -158,10 +161,10 @@ function tail(P, f, R, x, y, frame) {
   if (f.svans === 'blad') { P.ell(x + 4, y - 2 + w, 3.6, 2, '#86c04a'); P.rect(x + 1, y - 2 + w, 6, 1, '#4c8a36'); }
   if (f.svans === 'lykta') { for (let j = 0; j < 5; j++) P.px(x + 1 + j, y - j, '#7c4a2a'); P.rect(x + 5, y - 8 + w, 3, 4, '#f6d050'); P.px(x + 5, y - 8 + w, '#fff4b8'); }
 }
-export function creatureSprite(id, pose = 'idle', frame = 0) {
-  const key = id + pose + frame;
+export function creatureSprite(id, pose = 'idle', frame = 0, big = false) {
+  const key = id + pose + frame + (big ? 'B' : '');
   let s = cache.get(key);
-  if (!s) { s = drawCreature(id, pose, frame); cache.set(key, s); }
+  if (!s) { s = drawCreature(id, pose, frame, big); cache.set(key, s); }
   return s;
 }
 // ritar Jarlingen med fötterna vid (x, y); → spriten (för hjärtats glöd m.m.)
@@ -172,13 +175,13 @@ export function creature(c, id, x, y, o = {}) {
   else if (pose === 'ata') frame = Math.floor(t * 6) % 2 ? 0 : 1;
   else if (pose === 'glad') frame = Math.floor(t * 6) % 2 ? 2 : 0;
   else frame = Math.floor(t * 1.5) % 2;
-  const s = creatureSprite(id, pose, frame), sc = o.scale || 1;
+  const s = creatureSprite(id, pose, frame, !!o.big), sc = o.scale || 1;
   const hop = (pose === 'glad' ? -Math.abs(Math.round(Math.sin(t * 9) * 3)) : 0) - Math.round(o.lift || 0);
   if (!o.noShadow) shadow(c, x, y + 1, Math.round(s.rx * 2 * sc * 0.9), Math.max(2, Math.round(3 * sc)));
   if (o.flip) { c.save(); c.translate(Math.round(x), 0); c.scale(-1, 1); c.drawImage(s.k, -s.ox * sc, Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc); c.restore(); }
   else c.drawImage(s.k, Math.round(x - s.ox * sc), Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc);
   // en mössa eller hatt från garderoben vilar på huvudet
-  if (o.hatt && sc === 1) { const hk = hatSprite(o.hatt); c.drawImage(hk, Math.round(x - 9), Math.round(y - s.oy + s.top + hop - hk.height + 4)); }
+  if (o.hatt && sc === 1) { const hk = hatSprite(o.hatt, o.big ? 1.5 : 1); c.drawImage(hk, Math.round(x - hk.width / 2), Math.round(y - s.oy + s.top + hop - hk.height + (o.big ? 6 : 4))); }
   // hjärtat lyser
   if (!o.noGlow) glow(c, x + (s.heart.x - s.ox) * sc, y - (s.oy - s.heart.y) * sc + hop, 7 * sc, formOf(id).hjarta, pose === 'sover' ? 0.6 : 1);
   if (formOf(id).glans && pose !== 'sover') for (let i = 0; i < 3; i++) { const a = t * 1.3 + i * 2.1, gx = x + Math.cos(a) * (s.rx + 6) * sc, gy = y - s.h * 0.5 * sc + Math.sin(a * 1.3) * s.h * 0.4 * sc; if (Math.floor(t * 4 + i) % 3) { rect(c, gx, gy - 1, 1, 3, '#fff8ec'); rect(c, gx - 1, gy, 3, 1, '#fff8ec'); } }
@@ -451,17 +454,19 @@ export function sparkle(c, x, y, age, r = 20) {
 // ritas på huvudet: fötterna = (8, 11) i en 16×12-buffert
 export const HATS = ['julmossa', 'blomkrans', 'stjarna', 'rosett', 'lovhatt', 'krona'];
 const hcache = new Map();
-export function hatSprite(id) {
-  let k = hcache.get(id);
+export function hatSprite(id, kk = 1) {
+  let k = hcache.get(id + kk);
   if (k) return k;
-  const P = new Pix(18, 14), x = 9, b = 12;
+  // kk > 1 (den stora Jarlingen i burken): samma ritning med förstorade koordinater, bildpunkterna är lika stora
+  const W = Math.ceil(18 * kk), H = Math.ceil(14 * kk), RP = new Pix(W, H), x = 9, b = 12;
+  const P = kk === 1 ? RP : scaled(RP, kk, (xx) => W / 2 + (xx - 9) * kk, (yy) => H + (yy - 14) * kk);
   if (id === 'julmossa') { for (let j = 0; j < 8; j++) P.rect(x - 5 + Math.floor(j / 2), b - 3 - j, 11 - j - Math.floor(j / 2), 1, j < 2 ? '#c23e3a' : j % 3 ? '#e8604c' : '#c23e3a'); P.rect(x + 3, b - 11, 2, 2, '#e8604c'); P.ell(x + 6, b - 11, 2, 2, '#fff8ec'); P.rect(x - 6, b - 2, 13, 3, '#fff8ec'); P.rect(x - 6, b, 13, 1, '#f0e4cc'); }
   if (id === 'blomkrans') { P.rect(x - 6, b - 2, 13, 2, '#76ae44'); P.rect(x - 6, b - 2, 13, 1, '#a8d65a'); [[-5, '#ff9ec4'], [-1, '#fff0a0'], [3, '#a8e4f0'], [6, '#ff9ec4']].forEach(([dx, col]) => { P.ell(x + dx, b - 3, 1.8, 1.8, col); P.px(x + dx, b - 3, '#f6d050'); }); }
   if (id === 'stjarna') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 1, b - 9, 3, 7, g[1]); P.rect(x - 4, b - 7, 9, 3, g[1]); P.rect(x - 2, b - 4, 2, 2, g[2]); P.rect(x + 1, b - 4, 2, 2, g[2]); P.px(x, b - 10, g[0]); P.px(x - 1, b - 8, g[0]); P.px(x - 3, b - 7, g[0]); P.rect(x, b - 2, 1, 2, '#d8a030'); }
   if (id === 'rosett') { P.ell(x - 3, b - 3, 3, 2.6, '#ff9ec4'); P.ell(x + 3, b - 3, 3, 2.6, '#ff9ec4'); P.px(x - 4, b - 4, '#ffd0e0'); P.px(x + 2, b - 4, '#ffd0e0'); P.rect(x - 1, b - 4, 2, 3, '#e070a0'); P.rect(x - 2, b - 1, 1, 2, '#e070a0'); P.rect(x + 1, b - 1, 1, 2, '#e070a0'); }
   if (id === 'lovhatt') { P.ell(x, b - 2, 7, 2.2, '#4c8a36'); P.ell(x, b - 4, 5, 3.2, '#76ae44'); P.ell(x - 1, b - 5, 3, 1.8, '#a8d65a'); P.rect(x, b - 9, 1, 3, '#7c4a2a'); P.ell(x + 2, b - 9, 1.8, 1, '#86c04a'); }
   if (id === 'krona') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 5, b - 4, 11, 4, g[1]); P.rect(x - 5, b - 1, 11, 1, g[2]); for (const dx of [-5, -1, 3]) { P.rect(x + dx, b - 7, 3, 3, g[1]); P.px(x + dx + 1, b - 8, g[0]); } P.rect(x - 5, b - 4, 11, 1, g[0]); P.px(x - 3, b - 2, '#e8604c'); P.px(x + 1, b - 2, '#5a90dc'); P.px(x + 4, b - 2, '#86c04a'); }
-  k = P.kontur().canvas(); hcache.set(id, k);
+  k = RP.kontur().canvas(); hcache.set(id + kk, k);
   return k;
 }
 export { Pix };
