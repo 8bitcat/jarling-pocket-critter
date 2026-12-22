@@ -682,11 +682,15 @@ M.reward = (c, d) => {
   const r = modal(c, 204, 162, null, G.close);
   for (let i = 0; i < 14; i++) { const a = G.t * 2 + i * 0.45; rect(c, r.x + r.w / 2 + Math.cos(a) * (40 + (i % 3) * 6), r.y + 34 + Math.sin(a) * 24, 2, 2, ['#ff9ec4', '#fff0a0', '#a8d65a', '#a8e4f0'][i % 4]); }
   glow(c, r.x + r.w / 2, r.y + 32, 30, '#fff0a0', 1.2);
-  if (d.form) creature(c, d.form, r.x + r.w / 2, r.y + 50, { t: G.t, pose: 'glad' });
+  if (d.form) creature(c, d.form, r.x + r.w / 2, r.y + 50, { t: G.t, pose: d.pose || 'glad' });
   else icon(c, d.icon || 'gift', r.x + r.w / 2 - 8, r.y + 24);
   text(c, d.title || '', r.x + r.w / 2, r.y + 60, { align: 'c', color: PAL.red2 });
   para(c, d.body || '', r.x + 4, r.y + 74, r.w - 8, { color: PAL.ink1, align: 'c' });
-  button(c, r.x + 30, r.y + r.h - 29, r.w - 60, 27, 'OK', G.close, { kind: 'green' });
+  if (d.again) {
+    const bw = (r.w - 6) / 2;
+    button(c, r.x, r.y + r.h - 29, bw, 27, L(['Play again', 'Spela igen']), () => { G.close(); G.queue.length = 0; startLek(d.again); }, { kind: 'red', icon: 'play' });
+    button(c, r.x + bw + 6, r.y + r.h - 29, bw, 27, 'OK', G.close, { kind: 'green' });
+  } else button(c, r.x + 30, r.y + r.h - 29, r.w - 60, 27, 'OK', G.close, { kind: 'green' });
 };
 
 // ---------- butiken ----------

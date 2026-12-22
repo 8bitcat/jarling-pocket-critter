@@ -55,10 +55,17 @@ G.onFed = () => { if (canAsk() && !S.seen.notisFragad) { S.seen.notisFragad = 1;
 // leken är slut (eldflugorna eller bubblorna)
 G.onLekOver = (o) => {
   goHome();
+  // m5: en hel runda ger alltid minst 2 glimmer, och 0 fångster får tröst och en Spela igen-knapp
+  if (!o.avbruten && o.glimmer < 2) o.glimmer = 2;
   S.glimmer += o.glimmer; persist();
   G.st8((o.bubbel ? 'bubbel_' : 'lek_') + (o.avbruten ? 'avbruten' : 'klar'));
   if (o.caught > 0 || !o.avbruten) {
     const r = played(o.bubbel ? 0 : o.caught, jar(), o.snow || 0);
+    if (o.caught === 0) {
+      G.show('reward', { form: jar().form, title: L(['None this time. Try again!', 'Inga den här gången. Försök igen!']), body: L(['+{0} glimmer for trying. {1} still had fun.', '+{0} glimmer för försöket. {1} tyckte ändå att det var roligt.'], o.glimmer, jar().namn), again: o.bubbel ? 'bubbel' : 'flugor' });
+      after(r);
+      return;
+    }
     const title = o.bubbel ? Lp(o.caught, ['{0} bubble!', '{0} bubbla!'], ['{0} bubbles!', '{0} bubblor!'], o.caught) : Lp(o.caught, ['{0} firefly!', '{0} eldfluga!'], ['{0} fireflies!', '{0} eldflugor!'], o.caught);
     G.show('reward', { form: jar().form, title, body: L(['+{0} glimmer. {1} had so much fun.', '+{0} glimmer. {1} hade så roligt.'], o.glimmer, jar().namn) + (o.gold ? ' ' + L(['Golden fireflies: {0}', 'Guldflugor: {0}'], o.gold) : '') + (o.snow ? ' ' + L(['Snowflakes: {0}', 'Snöflingor: {0}'], o.snow) : '') });
     after(r);
