@@ -7,6 +7,8 @@ import { PAL, rect, selout } from './gfx.js';
 import { text, textW } from './font.js';
 import { jarArt, creature } from './art.js';
 import { L } from './i18n.js';
+import { lvStil } from './data.js';
+import { furnLv } from './state.js';
 import { APP_LINK } from './share.js';
 
 export const FW = 150, FH = 200, FSKALA = 6;
@@ -30,7 +32,7 @@ export function fotoCanvas(J, hatt, formNamn, t) {
   // burken med Jarlingen (glad), hatten och möblerna
   const B = { x: 20, y: 51, w: FW - 40, h: 108 };
   jarArt(c, B.x, B.y, B.w, B.h, {
-    t, theme: J.tema, place: J.place, night: false, flies: 3,
+    t, theme: J.tema, place: J.place, stil: (id) => lvStil(furnLv(id)), night: false, flies: 3,
     inner: (cc, fy) => creature(cc, J.form, B.x + B.w / 2, fy, { t, pose: 'glad', hatt, big: true }),
   });
   // namnet och formen, appens namn längst ned

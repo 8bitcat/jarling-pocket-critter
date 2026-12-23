@@ -1,11 +1,11 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server jarling.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: Jarlingen vaknar nästa morgon vid den tid man brukar komma
-//   (texten följer dagens önskemål), «förvandlingen är nära» när en omsorgsdag är kvar, en räddning för sviten på
-//   kvällen och en sista efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, ingenting efter 14 dagar utan appen.
+//   (texten följer dagens önskemål), «förvandlingen är nära» när en omsorgsdag är kvar, ingen om sviten (den
+//   pausar bara) och en sista efter 3 och 7 dagar. Högst 2 per dag, aldrig 21–08, ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter att ägget kläckts och Jarlingen fått mat: först spelets egen ruta (screens.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «Sara hälsade på din Jarling och lämnade en eldfluga».
-import { L, Lp, LANG } from './i18n.js';
-import { S, streakNow, today, nick, jar, addDays } from './state.js';
+import { L, LANG } from './i18n.js';
+import { S, streakNow, nick, jar } from './state.js';
 import { vanner } from './vanner.js';
 import { growLeft, isEgg, isAdult } from './jarling.js';
 import { formOf } from './data.js';
@@ -35,10 +35,9 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], J = jar(), done = S.streak.last === today(), sn = streakNow(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], J = jar(), h = Math.min(20, Math.max(9, N.hour | 0));
   if (isEgg(J)) return [];
   const namn = J.namn || 'Jarling', dayNo = Math.floor(now / DAY);
-  if (sn >= 2) out.push({ id: IDS.streak, prio: 0, t: at(done ? 1 : 0, 19, 30), body: Lp(sn, ['Your streak of {0} days has a few hours left. Feeding and playing with {1} keeps it.', 'Din svit på {0} dagar har några timmar kvar. Mata och lek med {1}, så håller den.'], ['Your streak of {0} days has a few hours left. Feeding and playing with {1} keeps it.', 'Din svit på {0} dagar har några timmar kvar. Mata och lek med {1}, så håller den.'], sn, namn) });
   if (!isAdult(J) && growLeft(J) <= 1) out.push({ id: IDS.forv, prio: 0, t: at(1, h, 0), body: L(['Something is happening in the jar… {0} is about to transform!', 'Något händer i burken… {0} är nära att förvandlas!'], namn) });
   out.push({ id: IDS.knock, prio: 1, t: at(1, h, 5), body: L(KNOCKS[(dayNo + 1) % KNOCKS.length], namn) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: L(['{0} misses you. The jar is quiet without you.', '{0} saknar dig. Det är tyst i burken utan dig.'], namn) });

@@ -1,18 +1,19 @@
-// Leken, två sorter i 30 sekunder:
+// Leken, två sorter i 30 sekunder och en utan klocka:
 //   'flugor'  fånga eldflugor som driver runt i en stor mörk burk (+2 glimmer, guldflugan +6). I vinterveckan
 //             singlar också snöflingor ned (+4, och dagens snöflingeönskan).
 //   'bubbel'  bubblor i fyra färger stiger från mossan; tryck på dem som har samma färg som Jarlingens hjärta (+2).
 //             En bubbla i fel färg spricker utan glimmer.
-// Jarlingen hoppar mot varje fångst. Båda räknas som «leka» (omsorgen, önskemålet och omsorgsdagen).
+//   'par'     tolv kort med sex par av möbler och former man har hittat (+4 per par). Ingen tid och inga avdrag.
+// Jarlingen hoppar mot varje fångst. Alla räknas som «leka» (omsorgen, önskemålet och omsorgsdagen).
 import { V, PAL, rect, glow, selout } from './gfx.js';
 import { text, textW } from './font.js';
 import { G } from './app.js';
 import { L } from './i18n.js';
 import { play, music } from './sound.js';
 import { iconButton } from './ui.js';
-import { creature, sparkle } from './art.js';
-import { jar, winter } from './state.js';
-import { formOf } from './data.js';
+import { creature, sparkle, furnIcon } from './art.js';
+import { S, jar, winter } from './state.js';
+import { formOf, FURN } from './data.js';
 
 const LEN = 30;
 const BUB = ['#ff9ec4', '#a8d65a', '#a8e4f0', '#f6d050'];
@@ -32,8 +33,27 @@ export function startLek(mode = 'flugor') {
   if (mode === 'flugor') for (let i = 0; i < 5; i++) spawn(false);
   // a8: bubbelleken börjar med fyra bubblor utspridda i burken
   if (mode === 'bubbel') { const a = box(); for (let i = 0; i < 4; i++) spawnBub(a.y + 50 + (i / 3) * (a.h - 90) + Math.random() * 14); R.nextBub = 1.2; }
+  if (mode === 'par') R.kort = blanda();
   G.go('lek'); music('lek');
-  G.st8(mode === 'bubbel' ? 'bubbel_start' : 'lek_start');
+  G.st8(mode === 'par' ? 'par_start' : mode === 'bubbel' ? 'bubbel_start' : 'lek_start');
+}
+// paren: högst två former man har hittat, resten möbler; tolv kort i slumpad ordning
+const blandad = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function blanda() {
+  const former = blandad(Object.keys(S.forms).filter((f) => formOf(f).id === f)).slice(0, 2).map((id) => ({ form: id }));
+  const sex = [...former, ...blandad(FURN.filter((f) => !f.only)).slice(0, 6 - former.length).map((f) => ({ mobel: f.id }))];
+  return blandad(sex.flatMap((s, i) => [{ ...s, par: i, upp: false, klar: false, t: -9 }, { ...s, par: i, upp: false, klar: false, t: -9 }]));
+}
+export function kortRuta(i) { const a = box(), kw = Math.min(62, Math.floor((a.w - 24) / 3)), kh = Math.min(60, Math.floor((a.h - 92) / 4)), x0 = Math.round(V.W / 2 - (kw * 3 + 12) / 2); return { x: x0 + (i % 3) * (kw + 6), y: a.y + 22 + Math.floor(i / 3) * (kh + 5), w: kw, h: kh }; }
+function vandKort(x, y) {
+  if (R.vanta) return;   // två olika kort ligger uppe en stund
+  const i = R.kort.findIndex((k, n) => { const q = kortRuta(n); return !k.klar && !k.upp && x >= q.x - 2 && x < q.x + q.w + 3 && y >= q.y - 2 && y < q.y + q.h + 3; });
+  if (i < 0) return;
+  const k = R.kort[i], forra = R.kort.find((q) => q.upp && !q.klar);
+  k.upp = true; k.t = R.t; play('klick', 0.8);
+  if (!forra) return;
+  if (forra.par === k.par) { k.klar = forra.klar = true; R.caught++; R.glimmer += 4; const q = kortRuta(i); catchAt(q.x + q.w / 2, q.y + q.h / 2, 4); play('fanga', 0.8, 0.9 + R.caught * 0.06); if (R.caught >= 6) { R.slutT = R.t + 1; play('glitter'); } }
+  else R.vanta = R.t + 0.9;
 }
 function spawn(gold) {
   const area = box();
@@ -66,6 +86,7 @@ export function initLekInput(cv) {
     if (G.screen !== 'lek' || G.modal || !R || R.over) return;
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * (V.W / r.width), y = (e.clientY - r.top) * (V.H / r.height);
     if (y < V.top + 36) return;   // överst: stäng-knappen
+    if (R.mode === 'par') { vandKort(x, y); return; }
     if (R.mode === 'bubbel') {
       let best = null, bd = 99;
       for (const b of R.bubs) { const d = Math.hypot(b.x - x, b.y - y); if (d < b.r + 7 && d < bd) { bd = d; best = b; } }
@@ -88,12 +109,14 @@ export function initLekInput(cv) {
   });
 }
 
-const over = (avbruten) => { R.over = true; G.onLekOver?.({ caught: R.caught, gold: R.gold, glimmer: R.glimmer, snow: R.snowN, bubbel: R.mode === 'bubbel', avbruten }); };
+const over = (avbruten) => { R.over = true; G.onLekOver?.({ caught: R.caught, gold: R.gold, glimmer: R.glimmer, snow: R.snowN, bubbel: R.mode === 'bubbel', par: R.mode === 'par', avbruten }); };
 export function updateLek(dt) {
   if (!R || R.over) return;
   R.t += dt; R.glad = Math.max(0, R.glad - dt);
   const area = box();
-  if (R.mode === 'bubbel') {
+  if (R.mode === 'par') {
+    if (R.vanta && R.t >= R.vanta) { R.vanta = 0; for (const k of R.kort) if (k.upp && !k.klar) { k.upp = false; k.t = R.t; } }
+  } else if (R.mode === 'bubbel') {
     for (const b of R.bubs) { b.y -= b.sp * dt; b.x += Math.sin(R.t * 2 + b.ph) * 8 * dt; }
     // a8: bubblorna stiger hela vägen upp till halsen och spricker där med en liten puff
     for (const b of R.bubs) if (b.y < area.y + b.r - 2) puff(b, true);
@@ -123,11 +146,11 @@ export function updateLek(dt) {
   R.pops = R.pops.filter((p) => p.t < 0.8);
   for (const p of R.puffs) p.t += dt;
   R.puffs = R.puffs.filter((p) => p.t < (p.liten ? 0.4 : 0.55));
-  if (R.t >= LEN) over(false);
+  if (R.mode === 'par' ? R.slutT && R.t >= R.slutT : R.t >= LEN) over(false);
 }
 
 export function drawLek(c) {
-  const t = G.t, area = box(), bub = R?.mode === 'bubbel';
+  const t = G.t, area = box(), bub = R?.mode === 'bubbel', par = R?.mode === 'par';
   // en stor burk i skymning: varm mörklila, mossa i botten, glasets kanter, halsen och locket
   rect(c, 0, 0, V.W, V.H, bub ? '#2e3a4c' : '#3e2a3c');
   for (let i = 0; i < 40; i++) { const sx = (i * 53) % V.W, sy = (i * 97) % V.H; if ((Math.floor(t * 1.2 + i) % 5)) rect(c, sx, sy, 1, 1, bub ? '#4a5c74' : '#6a4a6c'); }
@@ -141,7 +164,7 @@ export function drawLek(c) {
   for (let i = 0; i < area.w; i += 3) rect(c, area.x + i, floor - 8 - (i * 7) % 3, 2, 2 + (i * 7) % 3, i % 2 ? '#86c04a' : '#a8d65a');
   c.save(); c.globalAlpha = 0.4; rect(c, area.x + 4, area.y + 10, 3, area.h - 40, '#fff8ec'); rect(c, area.x + area.w - 8, area.y + 16, 2, 22, '#fff8ec'); c.restore();
   // eldflugorna: större och med ett tydligt sken
-  if (R && !bub) for (const f of R.flies) {
+  if (R && !bub && !par) for (const f of R.flies) {
     const on = Math.sin(t * 5 + f.ph) > -0.6, col = f.gold ? '#f6d050' : '#fff0a0';
     glow(c, f.x, f.y, f.gold ? 16 : 12, col, on ? 1.4 : 0.5);
     rect(c, f.x - 2, f.y - 1, 5, 4, f.gold ? '#d8a030' : '#a87020'); rect(c, f.x - 1, f.y - 2, 3, 6, f.gold ? '#d8a030' : '#a87020');
@@ -158,6 +181,22 @@ export function drawLek(c) {
     c.save(); c.globalAlpha = 0.55; for (let j = -rr + 2; j <= rr - 2; j++) { const hw = Math.round(Math.sqrt((rr - 2) ** 2 - j * j)); rect(c, x - hw, y + j, hw * 2 + 1, 1, b.col); } c.restore();
     rect(c, x - rr + 3, y - rr + 3, 2, 2, '#fff8ec');
   }
+  // paren: korten vänds (blir smalare och bredare igen) och de hittade paren ligger kvar med ljus kant
+  if (R && par) R.kort.forEach((k, i) => {
+    const q = kortRuta(i), a = Math.min(1, (R.t - k.t) / 0.18), oppen = a < 0.5 ? !k.upp : k.upp, w = Math.max(4, Math.round(q.w * Math.abs(1 - 2 * a))), x = Math.round(q.x + (q.w - w) / 2);
+    const yta = oppen ? '#fff4dc' : '#ff9ec4', kant = selout(k.klar ? '#d8a030' : yta);
+    rect(c, x + 2, q.y + q.h, w - 2, 2, 'rgba(30,26,20,0.3)');
+    rect(c, x + 1, q.y, w - 2, q.h, kant); rect(c, x, q.y + 1, w, q.h - 2, kant);
+    if (w < 8) return;
+    rect(c, x + 1, q.y + 1, w - 2, q.h - 2, k.klar ? '#f6d050' : yta); if (k.klar) rect(c, x + 3, q.y + 3, w - 6, q.h - 6, '#fff4dc');
+    rect(c, x + 2, q.y + 1, w - 4, 1, oppen ? '#fff8ec' : '#ffd0e0'); rect(c, x + 1, q.y + q.h - 3, w - 2, 2, k.klar ? '#d8a030' : oppen ? '#e0c890' : '#e070a0');
+    if (w < q.w - 6) return;
+    const mx = q.x + q.w / 2, my = q.y + q.h / 2;
+    if (!oppen) { bigHeart(c, Math.round(mx - 6), Math.round(my - 5), '#ffd0e0'); return; }
+    c.save(); c.beginPath(); c.rect(q.x + 2, q.y + 2, q.w - 4, q.h - 5); c.clip();
+    if (k.form) creature(c, k.form, mx, q.y + q.h - 8, { t, noGlow: true, noShadow: true, pose: k.klar ? 'glad' : 'idle' }); else furnIcon(c, k.mobel, mx, my + 3);
+    c.restore();
+  });
   // a8: puffarna
   if (R && bub) for (const p of R.puffs) {
     const len = p.liten ? 0.4 : 0.55, u = p.t / len, n = p.liten ? 6 : 10, dist = p.r + (p.liten ? 6 : 12) * Math.sqrt(u);
@@ -177,12 +216,12 @@ export function drawLek(c) {
   }
   // +glimmer som stiger
   if (R) for (const p of R.pops) { sparkle(c, p.x, p.y, p.t, 14); if (p.g) text(c, `+${p.g}`, p.x, p.y - 8 - p.t * 20, { align: 'c', color: p.g > 2 ? PAL.gold1 : PAL.cream0, outline: PAL.ink0 }); }
-  // överst: tiden (sekunder kvar) och fångsten
-  const left = R ? Math.max(0, LEN - R.t) : LEN, bw = V.cw - 82;
+  // överst: tiden (sekunder kvar; för paren hur många som är hittade) och fångsten
+  const left = par ? LEN * R.caught / 6 : R ? Math.max(0, LEN - R.t) : LEN, bw = V.cw - 82;
   rect(c, V.cx + 8, V.top + 12, bw + 2, 9, PAL.ink0); rect(c, V.cx + 9, V.top + 13, bw, 7, '#5c3e5a');
-  rect(c, V.cx + 9, V.top + 13, Math.round(bw * left / LEN), 7, left < 6 ? '#ff9ec4' : '#fff0a0'); rect(c, V.cx + 9, V.top + 13, Math.round(bw * left / LEN), 1, '#fff8ec');
-  text(c, L(['{0} s', '{0} s'], Math.ceil(left)), V.cx + 14 + bw, V.top + 13, { color: left < 6 ? '#ff9ec4' : PAL.cream0, outline: PAL.ink0 });
-  text(c, bub ? L(['Bubbles: {0}', 'Bubblor: {0}'], R ? R.caught : 0) : L(['Fireflies: {0}', 'Eldflugor: {0}'], R ? R.caught : 0), V.cx + 10, V.top + 28, { color: '#fff0a0', outline: PAL.ink0 });
+  rect(c, V.cx + 9, V.top + 13, Math.round(bw * left / LEN), 7, !par && left < 6 ? '#ff9ec4' : '#fff0a0'); rect(c, V.cx + 9, V.top + 13, Math.round(bw * left / LEN), 1, '#fff8ec');
+  text(c, par ? `${R.caught}/6` : L(['{0} s', '{0} s'], Math.ceil(left)), V.cx + 14 + bw, V.top + 13, { color: !par && left < 6 ? '#ff9ec4' : PAL.cream0, outline: PAL.ink0 });
+  text(c, par ? L(['Find the pairs', 'Hitta paren']) : bub ? L(['Bubbles: {0}', 'Bubblor: {0}'], R ? R.caught : 0) : L(['Fireflies: {0}', 'Eldflugor: {0}'], R ? R.caught : 0), V.cx + 10, V.top + 28, { color: '#fff0a0', outline: PAL.ink0 });
   text(c, `+${R ? R.glimmer : 0}`, V.cx + V.cw - 34, V.top + 28, { align: 'r', color: PAL.gold1, outline: PAL.ink0 });
   iconButton(c, V.cx + V.cw - 30, V.top + 6, 'close', () => { if (R && !R.over) over(true); }, { size: 22 });
   // bubbelleken: vilken färg som gäller (hjärtats)
@@ -197,5 +236,5 @@ export function drawLek(c) {
     text(c, lab, V.W / 2, sy + 7, { align: 'c', color: PAL.ink1 });
     text(c, L(["Pop the bubbles in {0}'s heart color", 'Spräck bubblorna i {0}s hjärtfärg'], J.namn), V.W / 2, floor + 8, { align: 'c', color: PAL.cream0, outline: PAL.ink0 });
   }
-  if (R && R.t < 2.5) text(c, bub ? L(['Tap the bubbles that match the heart!', 'Tryck på bubblorna som har hjärtats färg!']) : L(['Tap the fireflies!', 'Tryck på eldflugorna!']), V.W / 2, area.y + area.h / 2 - 20, { align: 'c', color: PAL.cream0, outline: PAL.ink0, scale: 1 });
+  if (R && !par && R.t < 2.5) text(c, bub ? L(['Tap the bubbles that match the heart!', 'Tryck på bubblorna som har hjärtats färg!']) : L(['Tap the fireflies!', 'Tryck på eldflugorna!']), V.W / 2, area.y + area.h / 2 - 20, { align: 'c', color: PAL.cream0, outline: PAL.ink0, scale: 1 });
 }

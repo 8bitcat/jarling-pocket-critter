@@ -8,9 +8,10 @@ const br = await chromium.launch(); const pg = await br.newPage({ viewport: { wi
 const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
 await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
 let fel = 0; const kolla = (ok, msg) => { console.log((ok ? '✓ ' : '✗ ') + msg); if (!ok) fel++; };
+// ett datum utanför vinterveckan (19 dec–6 jan): då blir en Hoppling alltid Snöhopp
 async function kor(plan) {
-  await pg.goto(`http://127.0.0.1:${P}/?notch=1`); await pg.evaluate(() => localStorage.clear());
-  await pg.goto(`http://127.0.0.1:${P}/?notch=1`); await pg.waitForFunction(() => window.__jl?.ready);
+  await pg.goto(`http://127.0.0.1:${P}/?notch=1&prov`); await pg.evaluate(() => { localStorage.clear(); localStorage.setItem('jarling.prov.off', String(new Date(2027, 1, 15, 12).getTime() - Date.now())); });
+  await pg.goto(`http://127.0.0.1:${P}/?notch=1&prov`); await pg.waitForFunction(() => window.__jl?.ready);
   return pg.evaluate(async (plan) => {
     const J8 = await import('/js/jarling.js'), St = await import('/js/state.js');
     const J = St.jar(); J8.hatch(J);

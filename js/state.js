@@ -1,7 +1,7 @@
 // Sparläget (jarling.save) och köpen (jarling.kop, för sig så att inget i spelet kan ta bort ett köp).
 // Tiden: allt räknas i riktig tid (Date.now). Proven kan spola fram tiden med __jl.spola(timmar) och låtsas
 // vara en annan dag med ?dag=ÅÅÅÅ-MM-DD.
-import { GIFTS, FURN, NICK_A, NICK_B, JNAMES } from './data.js';
+import { GIFTS, FURN, NICK_A, NICK_B, JNAMES, LV_MAX, lvCost, STUND } from './data.js';
 
 const KEY = 'jarling.save', KOP_KEY = 'jarling.kop';
 export const freshJar = (fam = 'j') => ({
@@ -81,25 +81,39 @@ export function buyFurn(id) {
   const f = FURN.find((x) => x.id === id); if (!f || ownsFurn(id) || f.only || S.glimmer < f.cost) return false;
   S.glimmer -= f.cost; S.furn[id] = 1; persist(); return true;
 }
+// nivån sparas i S.furn[id] (1–20). Äldre sparfiler har 1; möblerna i Startburken saknar rad och räknas som nivå 1
+export const furnLv = (id) => (ownsFurn(id) ? Math.max(1, Math.min(LV_MAX, S.furn[id] | 0)) : 0);
+export const lvNext = (id) => { const l = furnLv(id); return l && l < LV_MAX ? lvCost(FURN.find((x) => x.id === id), l + 1) : null; };
+export function lvUp(id) {
+  const c = lvNext(id); if (c == null || S.glimmer < c) return false;
+  S.glimmer -= c; S.furn[id] = furnLv(id) + 1; persist(); return true;
+}
 export const ownsTheme = (id) => !!S.themes[id] || (['stjarnnatt', 'korall', 'guldglas'].includes(id) && owns('formlyktan'));
 
-// ---------- sviten (dagar i rad med minst en omsorgsdag). Förlåtande: ett frysskydd i veckan ----------
-export function streakNow() {
-  const t = today(), s = S.streak;
-  if (!s.last) return 0;
-  if (s.last === t || s.last === addDays(t, -1)) return s.n;
-  if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) return s.n;
-  return 0;
-}
+// ---------- sviten (dagar med minst en omsorgsdag). En missad dag pausar den, den börjar aldrig om ----------
+export const streakNow = () => (S.streak.last ? S.streak.n : 0);
 export const caredToday = () => S.streak.last === today();
 export function bumpStreak() {
   const t = today(), s = S.streak;
   if (s.last === t) return { n: s.n };
-  let froze = false;
-  if (s.last === addDays(t, -1)) s.n++;
-  else if (s.last === addDays(t, -2) && s.freeze !== weekOf(t)) { s.n++; s.freeze = weekOf(t); froze = true; } else s.n = 1;
-  s.last = t; s.best = Math.max(s.best, s.n); persist();
-  return { n: s.n, froze, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
+  s.n++; s.last = t; s.best = Math.max(s.best, s.n); persist();
+  return { n: s.n, milestone: [3, 7, 14, 30, 50, 100].includes(s.n) ? s.n : 0 };
+}
+
+// ---------- de små målen i lekarna (STUND): del 0 = före 12, 1 = före 17, 2 = kvällen ----------
+export function stundNu() {
+  const h = hour(), k = today() + '-' + (h < 12 ? 0 : h < 17 ? 1 : 2);
+  if (!S.stund || S.stund.k !== k) S.stund = { k, v: {} };
+  return S.stund.v;
+}
+// n till i en lek → glimmer om målet blev klart nu, annars 0
+export function stundPlus(lek, n) {
+  const m = STUND[lek], v = stundNu(), fore = v[lek] | 0;
+  if (!m || !(n > 0) || fore >= m.n) return 0;
+  v[lek] = Math.min(m.n, fore + n);
+  const g = v[lek] >= m.n ? m.g : 0;
+  S.glimmer += g; persist();
+  return g;
 }
 
 // ---------- dagens gåva: sju kort, ett per dag man kommer. En missad dag tar inte bort något ----------

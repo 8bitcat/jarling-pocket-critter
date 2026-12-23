@@ -4,7 +4,7 @@ import { cv, ctx, V, resize } from './gfx.js';
 import { initInput, begin, end } from './ui.js';
 import { G, drawToast, say1 } from './app.js';
 import { L, Lp } from './i18n.js';
-import { S, isNew, persist, markDay, owns, jar, dayCount, isNight, today, spola, dateStr } from './state.js';
+import { S, isNew, persist, markDay, owns, jar, dayCount, isNight, today, spola, dateStr, stundPlus } from './state.js';
 import { PRESENTS } from './data.js';
 import { tick, played, isEgg } from './jarling.js';
 import { drawHome, drawModal, goHome, productName, after, startLeft } from './screens.js';
@@ -49,27 +49,29 @@ function offerStart() {
 }
 // förvandlingen (efter rutan): betygsfrågan i ett glatt ögonblick, och Startburken
 G.onForv = (f) => {
-  if (f.first) happyMoment('form', dayCount());
+  if (f.first) { happyMoment('form', dayCount()); window.balans8?.niva(Object.keys(S.forms).length); }
   setTimeout(offerStart, 600);
 };
 // efter första matningen: spelets egen ruta om påminnelser (sedan Apples)
 G.onFed = () => { if (canAsk() && !S.seen.notisFragad) { S.seen.notisFragad = 1; persist(); G.show('notis'); } };
-// leken är slut (eldflugorna eller bubblorna)
+// leken är slut (eldflugorna, bubblorna eller paren)
 G.onLekOver = (o) => {
   goHome();
   // m5: en hel runda ger alltid minst 2 glimmer, och 0 fångster får tröst och en Spela igen-knapp
   if (!o.avbruten && o.glimmer < 2) o.glimmer = 2;
   S.glimmer += o.glimmer; persist();
-  G.st8((o.bubbel ? 'bubbel_' : 'lek_') + (o.avbruten ? 'avbruten' : 'klar'));
+  const lek = o.par ? 'par' : o.bubbel ? 'bubbel' : 'flugor', mal = stundPlus(lek, o.caught);   // det lilla målet för leken
+  if (mal) G.st8('litet_mal_' + lek);
+  G.st8((o.par ? 'par_' : o.bubbel ? 'bubbel_' : 'lek_') + (o.avbruten ? 'avbruten' : 'klar'));
   if (o.caught > 0 || !o.avbruten) {
-    const r = played(o.bubbel ? 0 : o.caught, jar(), o.snow || 0);
+    const r = played(o.bubbel || o.par ? 0 : o.caught, jar(), o.snow || 0);
     if (o.caught === 0) {
       G.show('reward', { form: jar().form, title: L(['None this time. Try again!', 'Inga den här gången. Försök igen!']), body: L(['+{0} glimmer for trying. {1} still had fun.', '+{0} glimmer för försöket. {1} tyckte ändå att det var roligt.'], o.glimmer, jar().namn), again: o.bubbel ? 'bubbel' : 'flugor' });
       after(r);
       return;
     }
-    const title = o.bubbel ? Lp(o.caught, ['{0} bubble!', '{0} bubbla!'], ['{0} bubbles!', '{0} bubblor!'], o.caught) : Lp(o.caught, ['{0} firefly!', '{0} eldfluga!'], ['{0} fireflies!', '{0} eldflugor!'], o.caught);
-    G.show('reward', { form: jar().form, title, body: L(['+{0} glimmer. {1} had so much fun.', '+{0} glimmer. {1} hade så roligt.'], o.glimmer, jar().namn) + (o.gold ? ' ' + L(['Golden fireflies: {0}', 'Guldflugor: {0}'], o.gold) : '') + (o.snow ? ' ' + L(['Snowflakes: {0}', 'Snöflingor: {0}'], o.snow) : '') });
+    const title = o.par ? Lp(o.caught, ['{0} pair!', '{0} par!'], ['{0} pairs!', '{0} par!'], o.caught) : o.bubbel ? Lp(o.caught, ['{0} bubble!', '{0} bubbla!'], ['{0} bubbles!', '{0} bubblor!'], o.caught) : Lp(o.caught, ['{0} firefly!', '{0} eldfluga!'], ['{0} fireflies!', '{0} eldflugor!'], o.caught);
+    G.show('reward', { form: jar().form, title, body: L(['+{0} glimmer. {1} had so much fun.', '+{0} glimmer. {1} hade så roligt.'], o.glimmer, jar().namn) + (o.gold ? ' ' + L(['Golden fireflies: {0}', 'Guldflugor: {0}'], o.gold) : '') + (o.snow ? ' ' + L(['Snowflakes: {0}', 'Snöflingor: {0}'], o.snow) : '') + (mal ? ' ' + L(['Little goal reached: +{0} glimmer!', 'Litet mål klart: +{0} glimmer!'], mal) : ''), again: S.tot.lek >= 1 ? 'val' : null });
     after(r);
   }
 };
@@ -126,6 +128,7 @@ function frame(now) {
     else drawModal(ctx);
   }
   drawToast(ctx);
+  window.balans8?.tick(dt);
   end();
   if ((saveT += dt) > 20) { saveT = 0; persist(); }
   requestAnimationFrame(frame);

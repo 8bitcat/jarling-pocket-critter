@@ -236,7 +236,20 @@ function scaled(P, k, X, Y) {
     ell: (cx, cy, rx, ry, c) => P.ell(X(cx), Y(cy), rx * k, ry * k, c),
   };
 }
-function furnPix(id, k = 1) {
+// möbelnivåernas utseende: 1 = blad och blommor längs underkanten, 2 = guldkant, 3 = också gnistor (ritas i furn)
+function kladd(R, stil) {
+  if (stil >= 1) for (let x = 2, i = 0; x < R.w - 2; x += 3) {
+    let y = R.h - 2; while (y > 1 && !R.get(x, y)) y--;
+    if (y <= 1) continue;
+    const blom = i++ % 2 ? ['#ff9ec4', '#ffd0e0'] : ['#86c04a', '#a8d65a'];
+    R.px(x, y, blom[0]); R.px(x + 1, y, blom[0]); R.px(x, y - 1, blom[1]);
+  }
+  if (stil < 2) return R.kontur();
+  const fore = R.a.slice(); R.kontur();
+  R.a = R.a.map((c, i) => (c && !fore[i] ? (i % R.w + Math.floor(i / R.w) < (R.w + R.h) / 2 ? '#d8a030' : '#a87020') : c));   // ljus uppifrån vänster
+  return R;
+}
+function furnPix(id, k = 1, stil = 0) {
   const W = Math.ceil(30 * k), H = Math.ceil(34 * k), R = new Pix(W, H), T = ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'];
   const P = scaled(R, k, (x) => W / 2 + (x - 15) * k, (y) => H + (y - 34) * k);
   const bx = 15, by = 33;   // fötternas mitt
@@ -252,31 +265,33 @@ function furnPix(id, k = 1) {
     case 'teleskop': P.rect(bx - 1, by - 9, 2, 9, T[2]); P.rect(bx - 4, by - 1, 8, 1, T[2]); for (let j = 0; j < 8; j++) P.rect(bx - 6 + j, by - 12 - Math.floor(j / 2), 3, 3, j < 5 ? '#d8a030' : '#f6d050'); P.px(bx + 3, by - 16, '#fff0a0'); break;
     default: break;
   }
-  return R.kontur().canvas();
+  return kladd(R, stil).canvas();
 }
 // hängande saker ritas från taket (x, ytop)
-function hangPix(id, k = 1) {
+function hangPix(id, k = 1, stil = 0) {
   const W = Math.ceil(20 * k), H = Math.ceil(30 * k), R = new Pix(W, H), x = 10;
   const P = scaled(R, k, (xx) => W / 2 + (xx - 10) * k, (yy) => yy * k);
   if (id === 'lykta' || id === 'guldlykta') { const g = id === 'guldlykta'; P.rect(x, 0, 1, 12, '#7c4a2a'); P.rect(x - 4, 12, 9, 2, g ? '#d8a030' : '#a46a3a'); P.rect(x - 3, 14, 7, 8, g ? '#fff4b8' : '#fff0a0'); P.rect(x - 3, 14, 1, 8, '#fff8ec'); P.rect(x - 4, 22, 9, 2, g ? '#d8a030' : '#a46a3a'); P.px(x, 17, '#e8604c'); }
   if (id === 'gunga') { P.rect(x - 6, 0, 1, 20, '#7c4a2a'); P.rect(x + 6, 0, 1, 20, '#7c4a2a'); P.ell(x, 21, 8, 2.4, '#86c04a'); P.rect(x - 7, 21, 15, 1, '#4c8a36'); }
   if (id === 'stjarnmobil') { P.rect(x, 0, 1, 8, '#7c4a2a'); P.rect(x - 8, 8, 17, 1, '#a46a3a'); for (const [dx, l] of [[-8, 6], [0, 10], [8, 4]]) { P.rect(x + dx, 9, 1, l, '#c8a468'); const sy = 9 + l; P.rect(x + dx - 1, sy, 3, 3, '#f6d050'); P.px(x + dx, sy - 1, '#f6d050'); P.px(x + dx, sy + 3, '#f6d050'); P.px(x + dx - 1, sy, '#fff4b8'); } }
-  return R.kontur().canvas();
+  return kladd(R, stil).canvas();
 }
 // o: { t, big } – big = burkens skala (FURN_K), annars 1:1 (möbelrutan)
 export function furn(c, id, x, y, o = {}) {
   const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id), sc = o.big ? FURN_K[id] || 1 : 1;
-  let k = fcache.get(id + sc);
-  if (!k) { k = hangs ? hangPix(id, sc) : furnPix(id, sc); fcache.set(id + sc, k); }
+  const stil = o.stil | 0, key = id + sc + ':' + stil;
+  let k = fcache.get(key);
+  if (!k) { k = hangs ? hangPix(id, sc, stil) : furnPix(id, sc, stil); fcache.set(key, k); }
+  if (stil >= 3) for (let i = 0; i < 3; i++) if (Math.floor((o.t || 0) * 2 + i * 1.7) % 3 === 0) { const gx = x + (i - 1) * k.width * 0.32, gy = (hangs ? y + k.height * 0.55 : y - k.height * 0.35) + (i % 2) * 7 * sc; rect(c, gx, gy - 1, 1, 3, '#fff0a0'); rect(c, gx - 1, gy, 3, 1, '#fff0a0'); }
   const sw = hangs ? Math.round(Math.sin((o.t || 0) * 1.4) * 1) : 0;
   if (hangs) { c.drawImage(k, Math.round(x - k.width / 2 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18 * sc, 16 * sc, '#fff0a0', 0.9); return; }
   if (id !== 'matta') shadow(c, x, y, Math.round((id === 'bokhylla' ? 18 : 14) * sc), 3);
   c.drawImage(k, Math.round(x - k.width / 2), Math.round(y - k.height + 1));
 }
 // en möbel som ikon (butiken): mitten vid (x, y)
-export function furnIcon(c, id, x, y) {
+export function furnIcon(c, id, x, y, stil = 0, t = 0) {
   const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id);
-  if (hangs) furn(c, id, x, y - 16, {}); else furn(c, id, x, y + 12, {});
+  if (hangs) furn(c, id, x, y - 16, { stil, t }); else furn(c, id, x, y + 12, { stil, t });
 }
 
 // ---------- rummet ----------
@@ -475,7 +490,7 @@ export function jarArt(c, x, y, w, h, o) {
   // en ny möbel faller ned, studsar och gnistrar (o.drop = { slot, age })
   const dr = o.drop && o.drop.age < 0.9 ? o.drop : null;
   const fall = (slot) => { if (!dr || dr.slot !== slot) return 0; const a = dr.age; if (a < 0.35) return -Math.round((1 - a / 0.35) ** 2 * 60); return -Math.round(Math.abs(Math.sin((a - 0.35) * 11)) * 6 * Math.max(0, 1 - (a - 0.35) / 0.55)); };
-  const F = (slot, fx, fy) => { if (P[slot]) furn(c, P[slot], fx, fy + fall(slot), { t, big: true }); };
+  const F = (slot, fx, fy) => { if (P[slot]) furn(c, P[slot], fx, fy + fall(slot), { t, big: true, stil: o.stil?.(P[slot]) }); };
   F('bak', cxj + 30, floorY + 2);
   F('hang', x + 26, y + 6);
   // mossgolvet med tuvor
