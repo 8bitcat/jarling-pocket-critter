@@ -2,8 +2,8 @@
 // rutorna byggs av. Duken är en canvas i heltalsskala med logisk bredd 216–264 punkter, stående.
 // Allt ritas i kod (ikonerna i js/sprites.js, figurerna, burken och rummet i js/art.js), så det finns inga bildfiler att vänta på.
 // Stilen är Drömgårdens: ljus uppifrån vänster, kontur i brunlila (sel-out, aldrig svart), platta ytor och varma skuggor.
-import { text, textW } from './font.js';
-import { SPR } from './sprites.js';
+import { textW } from './font.js';
+import { IKONER, ikonBild } from './sprites.js';
 
 // ---------- färger ----------
 // Ramperna går från ljus till mörk. PAL får nycklarna <ramp><index> (ink0 … ink4, gold0 … gold4 osv.).
@@ -34,7 +34,6 @@ export const lighten = (col, u = 0.22) => per(col, (v) => v + (255 - v) * 0.96 *
 export const darken = (col, u = 0.18) => per(col, (v, i) => v - (v - MORK[i]) * u);
 // blandar två färger (u = 0 → a, 1 → b)
 export function mix(a, b, u) { const A = tillRGB(a), B = tillRGB(b); return tillHex(A.map((v, i) => v + (B[i] - v) * u)); }
-const ljushet = (col) => { const c = tillRGB(col); return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; };
 // ett tal i [0, 1) som alltid blir detsamma för samma n (prickar, stjärnor, fläckar)
 export function rnd(n) {
   let x = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b);
@@ -128,39 +127,12 @@ export function sky(c, x, y, w, h, cols) {
 }
 
 // ---------- ikonerna ----------
-// En ikon är teckenrader + palett i js/sprites.js. 'k' är kontur och tar färg efter den vanligaste grannen (sel-out);
-// ytorna får en ljus kant uppe/vänster och en skuggkant nere/höger.
-const NARA = [[[0, 1], [-1, 0], [1, 0], [0, -1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[0, 2], [-2, 0], [2, 0], [0, -2]]];
-function konturFarg(farg, x, y) {
-  for (const ring of NARA) {
-    const antal = new Map();
-    for (const [dx, dy] of ring) { const f = farg(x + dx, y + dy); if (f) antal.set(f, (antal.get(f) || 0) + 1); }
-    if (antal.size) return selout([...antal].sort((a, b) => b[1] - a[1] || ljushet(a[0]) - ljushet(b[0]))[0][0]);
-  }
-  return PAL.ink0;
-}
-function ritaIkon(g, def) {
-  const rader = def.f[0], h = rader.length, w = Math.max(...rader.map((r) => r.length));
-  const tecken = (x, y) => (x >= 0 && y >= 0 && x < w && y < h ? rader[y][x] || '.' : '.');
-  const farg = (x, y) => { const t = tecken(x, y); return t === '.' || t === ' ' || t === 'k' ? null : def.p[t] || null; };
-  const tom = (x, y) => { const t = tecken(x, y); return t === 'k' || !(farg(x, y) || t === 'k'); };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let f = farg(x, y);
-    if (tecken(x, y) === 'k') f = konturFarg(farg, x, y);
-    else if (f && !def.flat && [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => farg(x + dx, y + dy) === f)) {
-      const upp = tom(x, y - 1), vanster = tom(x - 1, y), ner = tom(x, y + 1), hoger = tom(x + 1, y);
-      if ((upp || vanster) && !(upp && ner)) f = lighten(f, 0.2);
-      else if ((ner || hoger) && !(upp || vanster)) f = darken(f, 0.16);
-    }
-    if (f) { g.fillStyle = f; g.fillRect(x, y, 1, 1); }
-  }
-}
-// en ikon ur ikonarket (16×16), o.alpha = genomskinlighet; saknas den ritas första bokstaven på en platta
+// en ikon ur js/sprites.js: 16×16 bildpunkter, eller 22×22 med o.stor. o.alpha = genomskinlighet
 export function icon(c, name, x, y, o = {}) {
-  const def = SPR['i_' + name];
-  if (!def) { rect(c, x + 2, y + 2, 12, 12, PAL.ink3); text(c, name[0].toUpperCase(), x + 8, y + 4, { align: 'c', color: PAL.gold1 }); return; }
-  const rader = def.f[0];
-  const k = stampel('ikon' + name, Math.max(...rader.map((r) => r.length)), rader.length, (g) => ritaIkon(g, def));
+  if (!IKONER[name]) return;
+  const nyckel = 'ikon' + name + (o.stor ? 'S' : '');
+  let k = stamplar.get(nyckel);
+  if (!k) { k = ikonBild(name, o.stor ? 1.375 : 1); stamplar.set(nyckel, k); }
   if (o.alpha == null) { c.drawImage(k, Math.round(x), Math.round(y)); return; }
   const a = c.globalAlpha; c.globalAlpha = a * o.alpha; c.drawImage(k, Math.round(x), Math.round(y)); c.globalAlpha = a;
 }

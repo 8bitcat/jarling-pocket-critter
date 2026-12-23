@@ -9,162 +9,17 @@
 //   egg(c, x, y, o)              det lysande ägget
 import { PAL, rect, selout, lighten, darken, shadow, glow, disc, mix, rnd } from './gfx.js';
 import { formOf, RAMP, THEMES } from './data.js';
-
-const K0 = '#2a1c1e';
-// ---------- pixelbuffert med sel-out (som ARK.Pix i Drömgården) ----------
-class Pix {
-  constructor(w, h) { this.w = w; this.h = h; this.a = new Array(w * h).fill(null); }
-  px(x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < this.w && y < this.h && c) this.a[y * this.w + x] = c; }
-  get(x, y) { return x < 0 || y < 0 || x >= this.w || y >= this.h ? null : this.a[y * this.w + x]; }
-  rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, c); }
-  ell(cx, cy, rx, ry, c) { for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1) this.px(x, y, c); }
-  // sel-out: varje tom bildpunkt som gränsar till en fylld får en mörkare ton av grannen
-  kontur(skip = null) {
-    const out = this.a.slice();
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
-      if (this.a[y * this.w + x]) continue;
-      let n = null;
-      for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const g = this.get(x + dx, y + dy); if (g && g !== skip) { n = g; break; } }
-      if (n) out[y * this.w + x] = selout(n);
-    }
-    this.a = out;
-    return this;
-  }
-  canvas() {
-    const k = document.createElement('canvas'); k.width = this.w; k.height = this.h;
-    const g = k.getContext('2d');
-    for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const c = this.a[y * this.w + x]; if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } }
-    return k;
-  }
-}
+import { ritaVarelse, ritaMini } from './varelse.js';
+import { HANGER, ritaMobel, ritaHatt, ritaAgg, ritaFluga } from './mobler.js';
+import { IKONER } from './sprites.js';
 
 // ---------- Jarlingen ----------
 const cache = new Map();
-const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
-const HEART_S = ['##.##', '#####', '.###.', '..#..'];
-function bodyMask(f, S) {
-  const w = f.form === 'bred' ? S * 1.18 : f.form === 'hog' ? S * 0.86 : S, h = f.form === 'bred' ? S * 0.86 : f.form === 'hog' ? S * 1.14 : S * 0.94;
-  return { w: Math.round(w), h: Math.round(h), rx: w / 2, ry: h / 2 };
-}
-// big (u7): i burken ritas kroppen med fler bildpunkter (samma pixelstorlek, ingen uppförstoring): Pip ≈ 43, vuxen ≈ 54–58
-export const bodySize = (f, big) => (big ? Math.round(f.size * 1.8 + 18) : Math.round(f.size * 2.1));
-function drawCreature(id, pose, frame, big) {
-  const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, S = bodySize(f, big);
-  const B = bodyMask(f, S), W = B.w + 26, H = B.h + 24;
-  const P = new Pix(W, H), cx = W / 2, squash = pose === 'idle' && frame === 1 ? 1 : 0;
-  const by = H - 3 - B.ry + squash * 0.5, rx = B.rx + squash * 0.5, ry = B.ry - squash * 0.5;   // kroppens mitt
-  const top = by - ry;
-  // ---- bakom kroppen: vingar och svans ----
-  if (f.vinge) wings(P, f, cx, by, rx, ry, frame);
-  if (f.svans) tail(P, f, R, cx + rx - 1, by + ry * 0.35, frame);
-  // ---- öron och horn (bakom huvudets kant) ----
-  if (f.ora) ears(P, f, R, cx, top, rx, frame, S / Math.round(f.size * 2.1));
-  // ---- kroppen ----
-  const inside = (x, y) => {
-    let dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - by) / ry;
-    if (f.form === 'droppe' && dy < 0) dx *= 1 + (-dy) * 0.55;   // spetsigare upptill
-    return dx * dx + dy * dy <= 1;
-  };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (!inside(x, y)) continue;
-    const dx = (x + 0.5 - cx) / rx, dy = (y + 0.5 - by) / ry;
-    let col = R[1];
-    const l = dx * 0.7 + dy;                        // ljus uppifrån vänster
-    if (l < -0.78) col = R[0]; else if (l > 0.62) col = R[2];
-    if (!inside(x + 1, y + 1) && inside(x, y)) col = R[2];          // skuggkant nere till höger
-    if (!inside(x - 1, y - 1) && l < 0.2) col = R[0];               // ljus kant uppe till vänster
-    P.px(x, y, col);
-  }
-  // mönster
-  if (f.monster === 'mage' || f.form === 'bred') P.ell(cx, by + ry * 0.42, rx * 0.55, ry * 0.42, mix(R[0], '#fff8ec', 0.4));
-  if (f.monster === 'prickar') for (const [u, v] of [[-0.55, -0.1], [0.6, 0.05], [-0.3, 0.55], [0.4, 0.55], [0.05, -0.7]]) P.rect(Math.round(cx + u * rx), Math.round(by + v * ry), 2, 2, R[0]);
-  if (f.monster === 'rander') for (let i = -1; i <= 1; i++) P.rect(Math.round(cx + i * rx * 0.45), Math.round(top + 2), 1, Math.round(ry * 0.5), R[2]);
-  // fötter
-  const fy = Math.round(by + ry - 1);
-  for (const s of [-1, 1]) { const fx = Math.round(cx + s * rx * 0.45 - 2); P.rect(fx, fy, 4, 2, R[2]); P.rect(fx, fy, 4, 1, R[1]); }
-  // huvudet: det mesta saker på toppen
-  if (f.topp) topp(P, f, R, cx, top, frame);
-  if (f.horn) horns(P, f, cx, top, rx);
-  P.kontur();
-  // ---- ansiktet och hjärtat (efter konturen, inne i kroppen) ----
-  const ey = Math.round(by - ry * 0.18), ex = Math.max(3, Math.round(rx * 0.42));
-  face(P, pose, frame, Math.round(cx), ey, ex, R, S >= 44);
-  const hy = Math.round(by + ry * 0.28), hcx = Math.round(cx);
-  const HS = S >= 26 ? HEART : HEART_S, hw = HS[0].length;
-  HS.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') P.px(hcx - (hw >> 1) + i, hy + j, j === 0 && i < 3 ? lighten(f.hjarta, 0.5) : f.hjarta); });
-  if (f.monster === 'stjarnor') for (const [u, v] of [[-0.62, 0.15], [0.62, -0.25], [0.5, 0.6]]) { const sx = Math.round(cx + u * rx), sy = Math.round(by + v * ry); P.px(sx, sy, '#fff8ec'); P.px(sx - 1, sy, R[0]); P.px(sx + 1, sy, R[0]); P.px(sx, sy - 1, R[0]); P.px(sx, sy + 1, R[0]); }
-  return { k: P.canvas(), ox: Math.round(cx), oy: H - 1, w: W, h: H, heart: { x: hcx, y: hy + 2 }, top: Math.round(top), rx };
-}
-function face(P, pose, frame, cx, ey, ex, R, stor) {
-  const eye = '#2a1c1e', glint = '#fff8ec', cheek = '#ff9ec4';
-  const shut = pose === 'sover' || pose === 'gaspar' || (pose === 'blink') || (pose === 'idle' && frame === 3);
-  for (const s of [-1, 1]) {
-    const x = cx + s * ex - (s < 0 ? 2 : 0);
-    if (shut) { P.rect(x, ey + 2, 3, 1, eye); if (pose === 'sover') P.px(x + 1, ey + 3, eye); }
-    else if (pose === 'glad') { P.px(x, ey + 2, eye); P.px(x + 1, ey + 1, eye); P.px(x + 2, ey + 2, eye); }
-    else if (pose === 'ledsen') { P.rect(x, ey + 1, 3, 3, eye); P.px(x + (s < 0 ? 0 : 2), ey + 1, R[1]); P.px(x + 1, ey + 2, glint); }
-    else if (stor) { P.rect(x, ey - 1, 3, 5, eye); P.rect(x + (s < 0 ? -1 : 3), ey, 1, 3, eye); P.rect(x + (s < 0 ? -1 : 0), ey - 1, 2, 2, glint); P.px(x + 2, ey + 3, mix(eye, R[1], 0.4)); }
-    else { P.rect(x, ey, 3, 4, eye); P.px(x, ey, glint); P.px(x + 2, ey + 3, mix(eye, R[1], 0.4)); }
-    P.rect(cx + s * (ex + 2) - (s < 0 ? 1 : 0), ey + 4, 2, 1, cheek);
-  }
-  // munnen
-  const my = ey + 5;
-  if (pose === 'gaspar') { P.rect(cx - 1, my - 1, 3, 3, '#8c2636'); P.px(cx, my + 1, '#e8604c'); P.px(cx - 2, my, eye); P.px(cx + 2, my, eye); }
-  else if (pose === 'ata' && frame % 2 === 0) { P.rect(cx - 1, my, 3, 2, '#8c2636'); P.px(cx, my + 1, '#e8604c'); }
-  else if (pose === 'glad' || pose === 'ata') { P.px(cx - 1, my, eye); P.px(cx, my + 1, eye); P.px(cx + 1, my, eye); }
-  else if (pose === 'ledsen') { P.px(cx - 1, my + 1, eye); P.px(cx, my, eye); P.px(cx + 1, my + 1, eye); }
-  else if (pose === 'sover') P.px(cx, my, mix(eye, R[1], 0.5));
-  else { P.px(cx - 1, my, eye); P.px(cx, my, eye); }
-}
-function ears(P, f, R, cx, top, rx, frame, kk = 1) {
-  const inner = '#ffb8d0';
-  for (const s of [-1, 1]) {
-    const bx = Math.round(cx + s * rx * 0.55);
-    if (f.ora === 'runda') { P.ell(bx, top + 2, 3.4, 3.4, R[1]); P.ell(bx, top + 2, 1.6, 1.6, R[0]); }
-    else if (f.ora === 'spetsiga') { for (let j = 0; j < 7; j++) { const w = Math.max(1, 4 - Math.floor(j / 2)); P.rect(bx - (w >> 1) + s * Math.floor(j / 3), top + 3 - j, w, 1, j < 2 ? R[2] : R[1]); } P.px(bx + s, top, inner); }
-    else if (f.ora === 'langa') { const n = Math.round(12 * kk), tip = frame === 2 ? s : 0; for (let j = 0; j < n; j++) { const xx = bx - 2 + s * Math.floor(j / Math.round(5 * kk)) + (j > n - 4 ? tip : 0); P.rect(xx, top + 3 - j, 4, 1, R[1]); if (j > 1 && j < n - 2) P.rect(xx + 1, top + 3 - j, 2, 1, inner); } P.rect(bx - 2 + s * Math.floor((n - 1) / Math.round(5 * kk)), top + 3 - n, 4, 1, R[0]); }
-    else if (f.ora === 'flikar') { for (let j = 0; j < 7; j++) P.rect(Math.round(cx + s * (rx - 1) - (s < 0 ? 2 : 0) + s * Math.floor(j / 3)), top + 3 + j, 3, 1, j < 2 ? R[1] : R[2]); }
-  }
-}
-function horns(P, f, cx, top, rx) {
-  const bone = ['#fff8ec', '#f0e4cc', '#d8c8ac'], wood = ['#c98e52', '#a46a3a', '#7c4a2a'];
-  if (f.horn === 'sma') for (const s of [-1, 1]) { const x = Math.round(cx + s * rx * 0.35); P.rect(x - 1, top - 1, 2, 3, bone[1]); P.px(x - 1, top - 2, bone[0]); }
-  if (f.horn === 'gevir') for (const s of [-1, 1]) { const x = Math.round(cx + s * rx * 0.4); for (let j = 0; j < 7; j++) P.px(x + s * Math.floor(j / 3), top + 1 - j, wood[j < 3 ? 1 : 0]); P.px(x + s * 3, top - 4, wood[0]); P.px(x + s * 4, top - 5, wood[0]); P.px(x - s, top - 5, wood[0]); }
-  if (f.horn === 'stjarna') { const y = top - 5, x = Math.round(cx); const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 1, y - 2, 3, 5, g[1]); P.rect(x - 3, y, 7, 1, g[1]); P.px(x, y - 3, g[0]); P.px(x - 1, y - 1, g[0]); P.px(x + 1, y + 1, g[2]); P.rect(x, y + 3, 1, 2, '#d8a030'); }
-  if (f.horn === 'spiral') { const x = Math.round(cx); for (let j = 0; j < 8; j++) P.rect(x - (j < 3 ? 1 : 0), top + 1 - j, j < 3 ? 3 : j < 6 ? 2 : 1, 1, j % 2 ? '#ecd4f8' : '#fff8ec'); }
-}
-function topp(P, f, R, cx, top, frame) {
-  const x = Math.round(cx), sw = frame === 2 ? 1 : 0;
-  if (f.topp === 'grodd' || f.topp === 'bar' || f.topp === 'blomma') { P.rect(x, top - 4, 1, 5, '#67a63e'); P.rect(x - 3, top - 4, 3, 2, '#86c04a'); P.px(x - 3, top - 4, '#a8d65a'); }
-  if (f.topp === 'bar') { P.ell(x + 1 + sw, top - 6, 2.6, 2.6, '#c23e3a'); P.px(x + sw, top - 7, '#ff9a84'); P.ell(x + 4 + sw, top - 4, 1.8, 1.8, '#e8604c'); }
-  if (f.topp === 'blomma') { const y = top - 6; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.ell(x + dx + sw, y + dy, 1.6, 1.6, '#fff8ec'); P.px(x + sw, y, '#f6d050'); P.px(x + sw + 1, y, '#f6d050'); }
-  if (f.topp === 'mossa') { for (let i = -4; i <= 4; i++) { const hh = 2 + ((i * 7 + 3) % 3); P.rect(x + i, top + 1 - hh, 1, hh + 1, i % 2 ? '#76ae44' : '#a8d65a'); } P.px(x - 2, top - 3, '#fff0a0'); }
-  if (f.topp === 'svamp') { P.ell(x, top - 2, 7, 3.4, '#e8604c'); P.rect(x - 6, top - 1, 13, 1, '#c23e3a'); P.px(x - 3, top - 4, '#fff8ec'); P.px(x + 2, top - 3, '#fff8ec'); P.px(x + 4, top - 2, '#fff8ec'); P.px(x - 2, top - 4, '#ff9a84'); }
-  if (f.topp === 'antenn') for (const s of [-1, 1]) { for (let j = 0; j < 5; j++) P.px(x + s * (2 + Math.floor(j / 2)), top - j, '#7c4a2a'); P.rect(x + s * 4 - 1 + sw, top - 7, 2, 2, '#fff0a0'); }
-  if (f.topp === 'krona') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 3, top - 2, 7, 2, g[1]); for (const dx of [-3, 0, 3]) P.rect(x + dx, top - 4, 1, 2, g[1]); P.px(x, top - 3, '#e8604c'); }
-  if (f.topp === 'luva') { for (let j = 0; j < 6; j++) P.rect(x - 4 + j + sw * (j > 3 ? 1 : 0), top - j, 9 - j * 2 + 2, 1, j % 2 ? '#5a90dc' : '#3d6cb8'); P.rect(x - 5, top + 1, 11, 2, '#fff8ec'); P.ell(x + 4 + sw, top - 6, 1.6, 1.6, '#fff8ec'); }
-}
-function wings(P, f, cx, by, rx, ry, frame) {
-  const flap = frame === 1 || frame === 2 ? 1 : 0;
-  const C = { blad: ['#a8d65a', '#76ae44'], fjaril: ['#ffd0e0', '#c8a0e8'], mal: ['#f0e4cc', '#c8a468'], drake: ['#9ce0c0', '#38866c'] }[f.vinge];
-  for (const s of [-1, 1]) {
-    const wx = cx + s * (rx + 2), wy = by - ry * 0.35 - flap;
-    if (f.vinge === 'drake') { for (let j = 0; j < 6; j++) P.rect(Math.round(wx + s * j * 0.8 - 2), Math.round(wy - 4 + j), 4, 1, C[j % 2]); P.rect(Math.round(wx + s * 4 - 1), Math.round(wy - 5), 2, 1, C[1]); }
-    else { P.ell(wx + s, wy - 2, 4.4, 4.2 + flap * 0.4, C[0]); P.ell(wx, wy + 4, 3.2, 2.8, C[1]); if (f.vinge === 'mal') P.rect(Math.round(wx), Math.round(wy - 3), 2, 2, '#a46a3a'); if (f.vinge === 'fjaril') P.px(Math.round(wx + s), Math.round(wy - 3), '#fff8ec'); }
-  }
-}
-function tail(P, f, R, x, y, frame) {
-  const w = frame === 2 ? 1 : 0;
-  if (f.svans === 'kort') P.ell(x + 2, y, 2.4, 2.2, R[0]);
-  if (f.svans === 'fluff') { P.ell(x + 3, y - 1, 3.6, 3.4, mix(R[0], '#fff8ec', 0.5)); P.px(x + 2, y - 3, '#fff8ec'); }
-  if (f.svans === 'krull') { for (const [dx, dy] of [[1, 0], [2, 0], [3, -1], [4, -2], [4, -3], [3, -4], [2, -4], [1, -3], [2, -2]]) P.px(x + dx + w, y + dy, R[1]); }
-  if (f.svans === 'blad') { P.ell(x + 4, y - 2 + w, 3.6, 2, '#86c04a'); P.rect(x + 1, y - 2 + w, 6, 1, '#4c8a36'); }
-  if (f.svans === 'lykta') { for (let j = 0; j < 5; j++) P.px(x + 1 + j, y - j, '#7c4a2a'); P.rect(x + 5, y - 8 + w, 3, 4, '#f6d050'); P.px(x + 5, y - 8 + w, '#fff4b8'); }
-}
-export function creatureSprite(id, pose = 'idle', frame = 0, big = false) {
-  const key = id + pose + frame + (big ? 'B' : '');
+export { bodySize } from './varelse.js';
+export function creatureSprite(id, pose = 'idle', frame = 0, big = false, bar = false) {
+  const key = id + pose + frame + (big ? 'B' : '') + (bar ? 'h' : '');
   let s = cache.get(key);
-  if (!s) { s = drawCreature(id, pose, frame, big); cache.set(key, s); }
+  if (!s) { s = ritaVarelse(id, pose, frame, big, bar); cache.set(key, s); }
   return s;
 }
 // ritar Jarlingen med fötterna vid (x, y); → spriten (för hjärtats glöd m.m.)
@@ -175,13 +30,13 @@ export function creature(c, id, x, y, o = {}) {
   else if (pose === 'ata') frame = Math.floor(t * 6) % 2 ? 0 : 1;
   else if (pose === 'glad') frame = Math.floor(t * 6) % 2 ? 2 : 0;
   else frame = Math.floor(t * 1.5) % 2;
-  const s = creatureSprite(id, pose, frame, !!o.big), sc = o.scale || 1;
+  const s = creatureSprite(id, pose, frame, !!o.big, !!o.hatt), sc = o.scale || 1;
   const hop = (pose === 'glad' ? -Math.abs(Math.round(Math.sin(t * 9) * 3)) : 0) - Math.round(o.lift || 0);
   if (!o.noShadow) shadow(c, x, y + 1, Math.round(s.rx * 2 * sc * 0.9), Math.max(2, Math.round(3 * sc)));
   if (o.flip) { c.save(); c.translate(Math.round(x), 0); c.scale(-1, 1); c.drawImage(s.k, -s.ox * sc, Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc); c.restore(); }
   else c.drawImage(s.k, Math.round(x - s.ox * sc), Math.round(y - s.oy * sc + hop), s.w * sc, s.h * sc);
   // en mössa eller hatt från garderoben vilar på huvudet
-  if (o.hatt && sc === 1) { const hk = hatSprite(o.hatt, o.big ? 1.5 : 1); c.drawImage(hk, Math.round(x - hk.width / 2), Math.round(y - s.oy + s.top + hop - hk.height + (o.big ? 6 : 4))); }
+  if (o.hatt && sc === 1) { const hk = hatSprite(o.hatt, o.big ? 1.45 : 1); c.drawImage(hk, Math.round(x - hk.mitt), Math.round(y - s.oy + s.top + hop - hk.fot + (o.big ? 6 : 4))); }
   // hjärtat lyser
   if (!o.noGlow) glow(c, x + (s.heart.x - s.ox) * sc, y - (s.oy - s.heart.y) * sc + hop, 7 * sc, formOf(id).hjarta, pose === 'sover' ? 0.6 : 1);
   if (formOf(id).glans && pose !== 'sover') for (let i = 0; i < 3; i++) { const a = t * 1.3 + i * 2.1, gx = x + Math.cos(a) * (s.rx + 6) * sc, gy = y - s.h * 0.5 * sc + Math.sin(a * 1.3) * s.h * 0.4 * sc; if (Math.floor(t * 4 + i) % 3) { rect(c, gx, gy - 1, 1, 3, '#fff8ec'); rect(c, gx - 1, gy, 3, 1, '#fff8ec'); } }
@@ -204,79 +59,31 @@ export function egg(c, x, y, o = {}) {
   const t = o.t || 0, crack = Math.min(5, o.crack | 0), wob = crack ? Math.round(Math.sin(t * 30) * crack * 0.6) : Math.round(Math.sin(t * 2) * 0.6);
   const key = 'egg' + (o.fam || 'j') + crack;
   let k = cache.get(key);
-  if (!k) {
-    const P = new Pix(22, 26), R = o.fam === 's' ? RAMP.natt : ['#fff8ec', '#f6e8d0', '#e0c8a0', '#b09070'];
-    for (let yy = 0; yy < 26; yy++) for (let xx = 0; xx < 22; xx++) {
-      const dx = (xx + 0.5 - 11) / 9, dy = (yy + 0.5 - 14) / 11 * (yy < 14 ? 0.92 : 1), r = dx * dx * (1 + (yy < 14 ? (14 - yy) / 30 : 0)) + dy * dy;
-      if (r > 1) continue;
-      const l = dx * 0.7 + dy; P.px(xx, yy, l < -0.7 ? R[0] : l > 0.55 ? R[2] : R[1]);
-    }
-    // prickar som lyser
-    for (const [px, py] of [[7, 9], [14, 12], [9, 18], [15, 19], [11, 6]]) { P.px(px, py, o.fam === 's' ? '#fff0a0' : '#ff9ec4'); P.px(px + 1, py, o.fam === 's' ? '#f6d050' : '#ffd0e0'); }
-    if (crack) { const zz = [[11, 4], [10, 5], [11, 6], [12, 7], [11, 8], [10, 9], [11, 10]]; zz.slice(0, 2 + crack * 2).forEach(([a, b]) => P.px(a, b, '#74482c')); }
-    if (crack >= 4) for (const [a, b] of [[12, 10], [13, 11], [14, 12], [15, 13], [9, 10], [8, 11], [7, 12], [6, 13]]) P.px(a, b, '#74482c');
-    if (crack >= 5) for (const [a, b] of [[9, 7], [8, 8], [7, 8], [13, 5], [14, 6], [15, 6]]) P.px(a, b, '#74482c');
-    P.kontur(); k = P.canvas(); cache.set(key, k);
-  }
-  shadow(c, x, y + 1, 18, 4);
-  glow(c, x, y - 12, 18, o.fam === 's' ? '#c8c4f0' : '#ffd0e0', 0.8 + Math.sin(t * 2) * 0.3);
-  c.drawImage(k, Math.round(x - 11 + wob), Math.round(y - 25));
+  if (!k) { k = ritaAgg(o.fam || 'j', crack); cache.set(key, k); }
+  shadow(c, x, y + 1, 24, 5);
+  glow(c, x, y - 16, 25, o.fam === 's' ? '#c8c4f0' : '#ffd0e0', 0.8 + Math.sin(t * 2) * 0.3);
+  c.drawImage(k, Math.round(x - 17 + wob), Math.round(y - 37));
 }
 
 // ---------- möblerna ----------
 const fcache = new Map();
 // k = skalan i burken (u3): samma ritning, men koordinaterna förstoras innan de blir bildpunkter, så att varje
 // bildpunkt är lika stor som allt annat (inga uppförstorade block). k = 1 i möbelrutan.
-export const FURN_K = { matta: 2, boll: 2, sten: 2, blomma: 2, svampbord: 2, teleskop: 2, svampsang: 1.5, bokhylla: 1.5, tekopp: 1.5, lykta: 1.5, guldlykta: 1.5, gunga: 1.5, stjarnmobil: 1.5 };
-function scaled(P, k, X, Y) {
-  const d = Math.max(1, Math.floor(k));
-  return {
-    px: (x, y, c) => P.rect(Math.round(X(x)), Math.round(Y(y)), d, d, c),
-    rect: (x, y, w, h, c) => { const x0 = Math.round(X(x)), y0 = Math.round(Y(y)); P.rect(x0, y0, Math.max(1, Math.round(X(x + w)) - x0), Math.max(1, Math.round(Y(y + h)) - y0), c); },
-    ell: (cx, cy, rx, ry, c) => P.ell(X(cx), Y(cy), rx * k, ry * k, c),
-  };
-}
-function furnPix(id, k = 1) {
-  const W = Math.ceil(30 * k), H = Math.ceil(34 * k), R = new Pix(W, H), T = ['#e8b878', '#c98e52', '#a46a3a', '#7c4a2a'];
-  const P = scaled(R, k, (x) => W / 2 + (x - 15) * k, (y) => H + (y - 34) * k);
-  const bx = 15, by = 33;   // fötternas mitt
-  switch (id) {
-    case 'matta': P.ell(bx, by - 2, 13, 2.6, '#c98e52'); P.ell(bx, by - 2, 12, 2.1, '#e8b878'); P.ell(bx, by - 2, 10.5, 1.7, '#ffd0e0'); P.ell(bx, by - 2, 8, 1.2, '#ff9ec4'); P.px(bx - 5, by - 3, '#fff0a0'); P.px(bx + 6, by - 2, '#ff9ec4'); break;
-    case 'boll': P.ell(bx, by - 5, 5, 5, '#76ae44'); P.ell(bx - 1, by - 6, 3, 3, '#a8d65a'); P.px(bx - 2, by - 8, '#d8f0a0'); P.px(bx + 2, by - 3, '#4c8a36'); break;
-    case 'sten': P.ell(bx, by - 4, 6, 4, '#b0a898'); P.ell(bx - 1, by - 5, 4, 2.4, '#d8d0c0'); P.px(bx - 2, by - 6, '#a8e4f0'); P.px(bx + 2, by - 4, '#ff9ec4'); P.px(bx, by - 3, '#fff0a0'); break;
-    case 'blomma': P.rect(bx, by - 10, 1, 10, '#67a63e'); P.ell(bx - 2, by - 5, 2, 1, '#86c04a'); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) P.ell(bx + dx, by - 13 + dy, 1.8, 1.8, '#a8e4f0'); P.rect(bx - 1, by - 14, 2, 2, '#fff0a0'); break;
-    case 'svampsang': P.rect(bx - 2, by - 8, 4, 8, '#f0e4cc'); P.ell(bx, by - 10, 11, 4, '#e8604c'); P.rect(bx - 10, by - 9, 21, 2, '#c23e3a'); for (const [dx, dy] of [[-5, -12], [2, -12], [6, -10], [-1, -10]]) P.px(bx + dx, by + dy, '#fff8ec'); P.rect(bx - 8, by - 2, 16, 2, '#f0e4cc'); P.rect(bx - 8, by - 3, 16, 1, '#ff9ec4'); break;
-    case 'svampbord': P.rect(bx - 1, by - 7, 3, 7, '#f0e4cc'); P.ell(bx, by - 8, 7, 2.6, '#c98e52'); P.rect(bx - 6, by - 8, 13, 1, '#e8b878'); P.rect(bx + 2, by - 12, 3, 3, '#fff8ec'); P.px(bx + 3, by - 13, '#d8c8ac'); break;
-    case 'tekopp': P.rect(bx - 7, by - 8, 14, 7, '#fff8ec'); P.ell(bx, by - 2, 7, 2, '#f0e4cc'); P.rect(bx - 6, by - 8, 12, 1, '#a8e4f0'); P.rect(bx + 7, by - 7, 2, 4, '#f0e4cc'); P.px(bx - 3, by - 5, '#ff9ec4'); P.px(bx + 2, by - 5, '#ff9ec4'); P.ell(bx, by - 1, 9, 1.4, '#d8c8ac'); break;
-    case 'bokhylla': P.rect(bx - 8, by - 22, 16, 22, T[2]); P.rect(bx - 7, by - 21, 14, 20, T[3]); for (const yy of [by - 14, by - 7]) P.rect(bx - 7, yy, 14, 1, T[1]); [['#e8604c', 3], ['#5a90dc', 2], ['#86c04a', 3], ['#f6d050', 2]].forEach(([cc, w], i) => { P.rect(bx - 6 + i * 3, by - 20, w, 6, cc); P.rect(bx - 5 + i * 3, by - 13, w, 6, ['#a874d0', '#ff9a84', '#6cc4e4', '#e8b878'][i]); }); P.rect(bx - 8, by - 23, 16, 1, T[0]); break;
-    case 'teleskop': P.rect(bx - 1, by - 9, 2, 9, T[2]); P.rect(bx - 4, by - 1, 8, 1, T[2]); for (let j = 0; j < 8; j++) P.rect(bx - 6 + j, by - 12 - Math.floor(j / 2), 3, 3, j < 5 ? '#d8a030' : '#f6d050'); P.px(bx + 3, by - 16, '#fff0a0'); break;
-    default: break;
-  }
-  return R.kontur().canvas();
-}
-// hängande saker ritas från taket (x, ytop)
-function hangPix(id, k = 1) {
-  const W = Math.ceil(20 * k), H = Math.ceil(30 * k), R = new Pix(W, H), x = 10;
-  const P = scaled(R, k, (xx) => W / 2 + (xx - 10) * k, (yy) => yy * k);
-  if (id === 'lykta' || id === 'guldlykta') { const g = id === 'guldlykta'; P.rect(x, 0, 1, 12, '#7c4a2a'); P.rect(x - 4, 12, 9, 2, g ? '#d8a030' : '#a46a3a'); P.rect(x - 3, 14, 7, 8, g ? '#fff4b8' : '#fff0a0'); P.rect(x - 3, 14, 1, 8, '#fff8ec'); P.rect(x - 4, 22, 9, 2, g ? '#d8a030' : '#a46a3a'); P.px(x, 17, '#e8604c'); }
-  if (id === 'gunga') { P.rect(x - 6, 0, 1, 20, '#7c4a2a'); P.rect(x + 6, 0, 1, 20, '#7c4a2a'); P.ell(x, 21, 8, 2.4, '#86c04a'); P.rect(x - 7, 21, 15, 1, '#4c8a36'); }
-  if (id === 'stjarnmobil') { P.rect(x, 0, 1, 8, '#7c4a2a'); P.rect(x - 8, 8, 17, 1, '#a46a3a'); for (const [dx, l] of [[-8, 6], [0, 10], [8, 4]]) { P.rect(x + dx, 9, 1, l, '#c8a468'); const sy = 9 + l; P.rect(x + dx - 1, sy, 3, 3, '#f6d050'); P.px(x + dx, sy - 1, '#f6d050'); P.px(x + dx, sy + 3, '#f6d050'); P.px(x + dx - 1, sy, '#fff4b8'); } }
-  return R.kontur().canvas();
-}
+export const FURN_K = { matta: 2.6, boll: 2, sten: 2, blomma: 2.1, svampbord: 2, teleskop: 2, svampsang: 1.7, bokhylla: 1.9, tekopp: 1.7, lykta: 1.6, guldlykta: 1.6, gunga: 1.6, stjarnmobil: 1.6 };
 // o: { t, big } – big = burkens skala (FURN_K), annars 1:1 (möbelrutan)
 export function furn(c, id, x, y, o = {}) {
-  const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id), sc = o.big ? FURN_K[id] || 1 : 1;
+  const hangs = HANGER.includes(id), sc = o.big ? FURN_K[id] || 1 : 1;
   let k = fcache.get(id + sc);
-  if (!k) { k = hangs ? hangPix(id, sc) : furnPix(id, sc); fcache.set(id + sc, k); }
+  if (!k) { k = ritaMobel(id, sc); fcache.set(id + sc, k); }
   const sw = hangs ? Math.round(Math.sin((o.t || 0) * 1.4) * 1) : 0;
-  if (hangs) { c.drawImage(k, Math.round(x - k.width / 2 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18 * sc, 16 * sc, '#fff0a0', 0.9); return; }
+  if (hangs) { c.drawImage(k, Math.round(x - k.width / 2 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18 * sc, 17 * sc, '#fff0a0', 0.9); return; }
   if (id !== 'matta') shadow(c, x, y, Math.round((id === 'bokhylla' ? 18 : 14) * sc), 3);
   c.drawImage(k, Math.round(x - k.width / 2), Math.round(y - k.height + 1));
 }
 // en möbel som ikon (butiken): mitten vid (x, y)
 export function furnIcon(c, id, x, y) {
-  const hangs = ['lykta', 'guldlykta', 'gunga', 'stjarnmobil'].includes(id);
-  if (hangs) furn(c, id, x, y - 16, {}); else furn(c, id, x, y + 12, {});
+  const hangs = HANGER.includes(id);
+  if (hangs) furn(c, id, x, y - 15, {}); else furn(c, id, x, y + 14, {});
 }
 
 // ---------- rummet ----------
@@ -436,24 +243,8 @@ export function shelf(c, x, y, w, list, t) {
 // en liten Jarling (12 bildpunkter) i formens färger: hyllan och små platser. Ritas 1:1, aldrig nedskalad.
 export function mini(c, id, x, y) {
   let k = cache.get('mini' + id);
-  if (!k) {
-    const f = formOf(id), R = RAMP[f.ramp] || RAMP.creme, P = new Pix(16, 16);
-    if (f.ora === 'langa') for (const s of [-1, 1]) P.rect(8 + s * 2 - (s < 0 ? 1 : 0), 1, 2, 5, R[1]);
-    if (f.ora === 'spetsiga' || f.ora === 'runda') for (const s of [-1, 1]) P.rect(8 + s * 3 - (s < 0 ? 1 : 0), 4, 2, 2, R[1]);
-    if (f.topp === 'bar') P.rect(7, 2, 3, 3, '#c23e3a');
-    if (f.topp === 'mossa' || f.topp === 'blomma') P.rect(6, 4, 5, 2, '#86c04a');
-    if (f.topp === 'svamp') P.rect(4, 3, 9, 3, '#e8604c');
-    if (f.horn === 'stjarna' || f.topp === 'krona') P.rect(7, 2, 3, 3, '#f6d050');
-    if (f.horn === 'gevir') for (const s of [-1, 1]) P.rect(8 + s * 3, 2, 1, 4, '#a46a3a');
-    P.ell(8, 10.5, f.form === 'bred' ? 6.4 : 5.2, f.form === 'hog' ? 5.4 : 4.8, R[1]);
-    P.ell(7, 9.5, 3, 2.4, R[0]);
-    if (f.vinge) for (const s of [-1, 1]) P.rect(8 + s * 6 - (s < 0 ? 1 : 0), 8, 2, 3, R[0]);
-    P.kontur();
-    P.rect(5, 9, 2, 2, K0); P.rect(10, 9, 2, 2, K0); P.px(5, 9, '#fff8ec'); P.px(10, 9, '#fff8ec');
-    P.px(8, 13, f.hjarta); P.px(7, 12, f.hjarta); P.px(9, 12, f.hjarta);
-    k = P.canvas(); cache.set('mini' + id, k);
-  }
-  c.drawImage(k, Math.round(x - 8), Math.round(y - 15));
+  if (!k) { k = ritaMini(id); cache.set('mini' + id, k); }
+  c.drawImage(k, Math.round(x - k.width / 2), Math.round(y - k.height + 1));
 }
 
 // ---------- burken ----------
@@ -553,37 +344,14 @@ export const HATS = ['julmossa', 'blomkrans', 'stjarna', 'rosett', 'lovhatt', 'k
 const hcache = new Map();
 export function hatSprite(id, kk = 1) {
   let k = hcache.get(id + kk);
-  if (k) return k;
-  // kk > 1 (den stora Jarlingen i burken): samma ritning med förstorade koordinater, bildpunkterna är lika stora
-  const W = Math.ceil(18 * kk), H = Math.ceil(14 * kk), RP = new Pix(W, H), x = 9, b = 12;
-  const P = kk === 1 ? RP : scaled(RP, kk, (xx) => W / 2 + (xx - 9) * kk, (yy) => H + (yy - 14) * kk);
-  if (id === 'julmossa') { for (let j = 0; j < 8; j++) P.rect(x - 5 + Math.floor(j / 2), b - 3 - j, 11 - j - Math.floor(j / 2), 1, j < 2 ? '#c23e3a' : j % 3 ? '#e8604c' : '#c23e3a'); P.rect(x + 3, b - 11, 2, 2, '#e8604c'); P.ell(x + 6, b - 11, 2, 2, '#fff8ec'); P.rect(x - 6, b - 2, 13, 3, '#fff8ec'); P.rect(x - 6, b, 13, 1, '#f0e4cc'); }
-  if (id === 'blomkrans') { P.rect(x - 6, b - 2, 13, 2, '#76ae44'); P.rect(x - 6, b - 2, 13, 1, '#a8d65a'); [[-5, '#ff9ec4'], [-1, '#fff0a0'], [3, '#a8e4f0'], [6, '#ff9ec4']].forEach(([dx, col]) => { P.ell(x + dx, b - 3, 1.8, 1.8, col); P.px(x + dx, b - 3, '#f6d050'); }); }
-  if (id === 'stjarna') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 1, b - 9, 3, 7, g[1]); P.rect(x - 4, b - 7, 9, 3, g[1]); P.rect(x - 2, b - 4, 2, 2, g[2]); P.rect(x + 1, b - 4, 2, 2, g[2]); P.px(x, b - 10, g[0]); P.px(x - 1, b - 8, g[0]); P.px(x - 3, b - 7, g[0]); P.rect(x, b - 2, 1, 2, '#d8a030'); }
-  if (id === 'rosett') { P.ell(x - 3, b - 3, 3, 2.6, '#ff9ec4'); P.ell(x + 3, b - 3, 3, 2.6, '#ff9ec4'); P.px(x - 4, b - 4, '#ffd0e0'); P.px(x + 2, b - 4, '#ffd0e0'); P.rect(x - 1, b - 4, 2, 3, '#e070a0'); P.rect(x - 2, b - 1, 1, 2, '#e070a0'); P.rect(x + 1, b - 1, 1, 2, '#e070a0'); }
-  if (id === 'lovhatt') { P.ell(x, b - 2, 7, 2.2, '#4c8a36'); P.ell(x, b - 4, 5, 3.2, '#76ae44'); P.ell(x - 1, b - 5, 3, 1.8, '#a8d65a'); P.rect(x, b - 9, 1, 3, '#7c4a2a'); P.ell(x + 2, b - 9, 1.8, 1, '#86c04a'); }
-  if (id === 'krona') { const g = ['#fff4b8', '#f6d870', '#e0aa40']; P.rect(x - 5, b - 4, 11, 4, g[1]); P.rect(x - 5, b - 1, 11, 1, g[2]); for (const dx of [-5, -1, 3]) { P.rect(x + dx, b - 7, 3, 3, g[1]); P.px(x + dx + 1, b - 8, g[0]); } P.rect(x - 5, b - 4, 11, 1, g[0]); P.px(x - 3, b - 2, '#e8604c'); P.px(x + 1, b - 2, '#5a90dc'); P.px(x + 4, b - 2, '#86c04a'); }
-  k = RP.kontur().canvas(); hcache.set(id + kk, k);
+  if (!k) { k = ritaHatt(id, kk); hcache.set(id + kk, k); }
   return k;
 }
 // u9: en stor eldfluga (lekvalets kort): on = bakkroppen lyser, w = vingarna uppe/nere. Mitten av kroppen vid (12, 10).
-export function flySprite(on, w) {
-  const key = 'fluga' + on + w;
+export function flySprite(on, w, stor = true, guld = false) {
+  const key = 'fluga' + on + w + stor + guld;
   let k = cache.get(key);
-  if (k) return k;
-  const P = new Pix(26, 22);
-  // vingarna (genomskinligt ljusblå med vit kant), bakom kroppen
-  P.ell(9, 6 - w, 4.6, 3, '#d8ecf0'); P.ell(16, 6 - w, 4.6, 3, '#d8ecf0'); P.ell(8, 5 - w, 2.4, 1.4, '#fff8ec'); P.ell(15, 5 - w, 2.4, 1.4, '#fff8ec');
-  // bakkroppen som lyser, mellankroppen och huvudet
-  P.ell(17, 12, 5.4, 4.6, on ? '#fff0a0' : '#d8a030'); P.ell(16, 11, 3, 2.4, on ? '#fff8ec' : '#f6d050');
-  P.ell(11, 11, 3.6, 3.4, '#a87020'); P.ell(10, 10, 1.8, 1.4, '#d8a030');
-  P.ell(6, 11, 3, 3, '#74482c'); P.px(5, 10, '#a87020');
-  // antennerna och benen
-  P.px(4, 7, '#74482c'); P.px(3, 6, '#74482c'); P.px(6, 7, '#74482c'); P.px(6, 6, '#74482c'); P.px(5, 5, '#74482c');
-  for (const x of [9, 12, 15]) P.px(x, 15, '#74482c');
-  P.kontur();
-  P.px(5, 11, '#2a1c1e'); P.px(4, 10, '#fff8ec');
-  k = P.canvas(); cache.set(key, k);
+  if (!k) { k = ritaFluga(on, w, stor, guld); cache.set(key, k); }
   return k;
 }
-export { Pix };
+export const IKONNAMN = Object.keys(IKONER);
