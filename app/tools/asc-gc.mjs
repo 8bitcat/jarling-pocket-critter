@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Game Center i App Store Connect: topplistor och prestationer, med språk och bilder. JARLING HAR INGET GAME CENTER I 1.0
 // (beslut 2026-12-15) – verktyget är kvar från förlagan Kitebell Tower och pekar på Jarlings app, men js/data.js har
 // inga ACH/BOARDS för Jarling än. Kör det inte förrän spelet har prestationer och App ID:t har GAME_CENTER.

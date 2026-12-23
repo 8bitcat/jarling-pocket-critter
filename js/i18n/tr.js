@@ -192,7 +192,7 @@ export default {
     "rare": "nadir",
     "Form Lantern: show exactly how": "Form Feneri: tam olarak göster",
     "Second Egg: a second jar · {0}": "İkinci Yumurta: ikinci kavanoz · {0}",
-    "Jar themes": "Kavanoz temaları",
+    "Jar themes": "Kavanozlar",
     "{0} is in the jar!": "{0} kavanozda!",
     "{0} glimmer needed. Play to earn more!": "{0} parıltı gerekiyor. Daha fazla kazanmak için oyna!",
     "Glimmer Jar: 500 glimmer · {0}": "Parıltı Kavanozu: 500 parıltı · {0}",

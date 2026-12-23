@@ -50,11 +50,11 @@ uovo,carino,curare,evolvere,forme,pixel,lucciola,giornaliero,barattolo,cappelli,
 
 **What's New**
 ```
-Novità della 1.2:
-- Accarezza e fai il solletico al tuo Jarling: tieni premuto per accarezzarlo, scorri avanti e indietro per il solletico
-- Il Libro dei ricordi conserva il giorno della schiusa, le forme, il cibo preferito e gli amici di ogni Jarling
-- Fai una foto al tuo Jarling in una cornice e condividila
-- Nevesalto: una rara forma invernale, solo da un uovo schiuso dal 19 dic al 6 gen
-- L’inverno nella stanza, i fuochi a Capodanno, un fiocco a San Valentino e la caccia alle uova a Pasqua
-- Un Jarling più grande, obiettivi più chiari e un gioco delle bolle migliore
+Novità della 1.3:
+- Tutto ridisegnato: i Jarling, i barattoli, la stanza, i mobili, i cappelli e le icone
+- Nuovo gioco delle coppie: trova due immagini uguali, con calma
+- Livelli dei mobili: migliora i tuoi oggetti e ottieni foglie, bordi dorati e scintille
+- Tre nuovi temi per il barattolo: mare, felce e bacche
+- Nuovi piccoli obiettivi ogni mattina, a mezzogiorno e la sera
+- La tua serie ora va in pausa invece di ricominciare
 ```

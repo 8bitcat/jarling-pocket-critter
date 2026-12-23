@@ -141,3 +141,10 @@
 - 2026-12-22 1.2 (bygge 4) är READY_FOR_SALE. Fotodelning i appen, Stats8Brygga och den alternativa ikonen är ute.
 - 2026-12-22 p10 Ikontestet (Product Page Optimization) är skapat med `app/tools/asc-ppo.mjs`: testet `9bf752aa-f7ca-4209-8b15-bfc0f1b5396e` «Ikon: Jarlingen nära», AppIcon mot AppIconNara, 50 % av trafiken. Det är inskickat till App Review för sig i `296d9fd9-1853-4efc-b766-d22ab87afdce` (WAITING_FOR_REVIEW). Rekommenderade val: 50 % trafik (snabbast svar med två ikoner), inga nya bilder. När testet är godkänt startas det med `node app/tools/asc-ppo.mjs starta`.
 - 2026-12-23 Balansrundan (gren `balans`): allt var köpt dag 6–7 och glimmer samlades på hög. Möblerna fick 20 nivåer (nytt utseende vid 4, 7 och 10), tre burkteman till (havsglas 500, ormbunke 700, barglas 900), en lugn tredje lek (Para ihop), små mål per lek morgon/dag/kväll (15 glimmer) och «Spela igen» till lekvalet. Sviten pausar i stället för att börja om, och notisen om att sviten tar slut är borta. Priset på köpen är oförändrat. Prov: `tools/balansprov.mjs`. progprov räknar nu från 15 feb, eftersom ett ägg i vinterveckan blir Snöhopp.
+
+## 23 dec: omritningen (1.3.0)
+- 2026-12-23 All grafik är omritad i spelets egen stil med en gemensam pensel (`js/rit.js`): 24 former, ägg, möbler, hattar, burkar, rum, lekar, ikoner, mätare, appikonen, ikon nummer två, startbilden och App Store-bilderna. Inget förstoras längre efteråt, så alla bildpunkter är lika stora.
+- 2026-12-23 Balansrundan 1.2.0 släpptes medan omritningen pågick. Den är ihopslagen, och möbelnivåernas utseende, Para ihop, lekvalet och de tre nya burktemana är också omritade. Inga balanssiffror eller priser är ändrade.
+- 2026-12-23 Bara incheckat ljud följer med i paketet (`app/build.mjs`). Alla 24 ljudfiler finns i git.
+- 2026-12-23 Proven: rok, guideprov, köpprov, progprov, balansprov, ljudprov, utan-nat och i18n-koll utan fel. Likhetskollen: högst 13 % (Kitebell Tower).
+- 2026-12-23 Före och efter: https://kingensdator.taildec823.ts.net/rapport/jarling-pocket-critter-omritning/

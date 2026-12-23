@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Jarling: Pocket Critter (pekar på Jarlings app sedan 2026-12-15; ingen händelse i 1.0) via API (kopierad från Frostline Anglers verktyg 2026-12-15, E5 i
 // «Expandera Kitebell Tower»). Händelsen syns på produktsidan och i sökresultaten på engelska och svenska.
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.

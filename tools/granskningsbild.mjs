@@ -8,7 +8,7 @@ import { startServer } from './serve.mjs';
 
 const PORT = 8981 + Math.floor(Math.random() * 500);
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage({ viewport: { width: 414, height: 736 }, deviceScaleFactor: 3 });
 const errs = [];
 pg.on('pageerror', (e) => errs.push(e.message));

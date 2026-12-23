@@ -24,7 +24,7 @@ function pngRGB(w, h, rgb) {
 
 const PORT = 8993;
 const srv = await startServer(PORT);
-const b = await chromium.launch(); const pg = await b.newPage();
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); const pg = await b.newPage();
 await pg.goto(`http://127.0.0.1:${PORT}/tools/ikon.html`); await pg.waitForFunction(() => window.__ut);
 fs.mkdirSync('assets/ui', { recursive: true });
 for (const [n, f] of [['appicon', 'ikon'], ['appicon2', 'ikon2'], ['splash', 'splash']]) {

@@ -4,6 +4,7 @@
 //   node build.mjs       (körs av "npm run sync", av app/paket.mjs och av ios-linux/bygg.sh)
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const APP = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(APP, '..'), WWW = path.join(APP, 'www');
@@ -12,6 +13,12 @@ fs.mkdirSync(WWW, { recursive: true });
 for (const f of ['index.html', 'js', 'img', 'audio', 'assets']) {
   if (!fs.existsSync(path.join(ROOT, f))) { if (f === 'audio' || f === 'img') continue; throw new Error(`saknas i spelet: ${f}`); }
   fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
+}
+// bara ljud som är incheckat i git får följa med (OMRITNING.md 23 dec: ljud Carl inte godkänt får aldrig hamna i paketet)
+{
+  const med = new Set(execFileSync('git', ['ls-files', 'audio'], { cwd: ROOT, encoding: 'utf8' }).split('\n').map((s) => s.trim()).filter(Boolean));
+  if (!med.size) throw new Error('git ls-files audio gav inget – ljuden kan inte kontrolleras');
+  (function ga(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) ga(p); else if (!med.has(path.relative(WWW, p).split(path.sep).join('/'))) { fs.rmSync(p); console.warn(`⚠ inte incheckat, tas inte med: ${path.relative(WWW, p)}`); } } })(path.join(WWW, 'audio'));
 }
 if (fs.existsSync(path.join(ROOT, 'privacy.html'))) fs.copyFileSync(path.join(ROOT, 'privacy.html'), path.join(WWW, 'privacy.html'));
 

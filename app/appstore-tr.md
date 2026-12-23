@@ -50,11 +50,11 @@ yaratık,sevimli,bakım,evrim,form,piksel,ateş böceği,günlük,kavanoz,topla,
 
 **What's New**
 ```
-1.2'deki yenilikler:
-- Jarling'ini sev ve gıdıkla: sevmek için basılı tut, gıdıklamak için ileri geri kaydır
-- Anı defteri her Jarling'in çatlama gününü, formlarını, en sevdiği yemeği ve arkadaşlarını saklar
-- Jarling'inin çerçeveli bir fotoğrafını çek ve paylaş
-- Karzıp: nadir bir kış formu, sadece 19 Ara–6 Oca arasında çatlayan bir yumurtadan
-- Odada kış, yılbaşında havai fişek, Sevgililer Günü'nde fiyonk ve Paskalya'da yumurta avı
-- Daha büyük bir Jarling, daha net hedefler ve daha iyi bir baloncuk oyunu
+1.3 sürümünde yeni:
+- Her şey yeniden çizildi: tüm Jarling’ler, kavanozlar, oda, mobilyalar, şapkalar ve simgeler
+- Yeni eşleştirme oyunu: aynı olan iki resmi bul, acele etme
+- Mobilya seviyeleri: eşyalarını geliştir; yapraklar, altın kenarlar ve ışıltılar kazan
+- Üç yeni kavanoz teması: deniz, eğrelti otu ve meyve
+- Her sabah, öğle ve akşam yeni küçük hedefler
+- Serin artık baştan başlamak yerine duraklıyor
 ```

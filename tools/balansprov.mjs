@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { startServer } from './serve.mjs';
 const PORT = 9000 + Math.floor(Math.random() * 900), MAPP = process.argv[2];
 fs.mkdirSync('shots', { recursive: true });
-const srv = await startServer(PORT), br = await chromium.launch();
+const srv = await startServer(PORT), br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 let fel = 0; const ok = (b, s) => { console.log((b ? '✓ ' : '✗ ') + s); if (!b) fel++; };
 const errs = [];
 async function ny(q, spar) {
@@ -16,7 +16,7 @@ async function ny(q, spar) {
   await pg.goto(`http://127.0.0.1:${PORT}/?prov&notch=1&${q}`); await pg.waitForFunction(() => window.__jl?.ready, null, { timeout: 30000 });
   const ev = (f, a) => pg.evaluate(f, a);
   const tap = async (x, y, w = 120) => { const p = await ev(([x, y]) => { const v = window.__jl.V, r = document.getElementById('game').getBoundingClientRect(); return [x * r.width / v.W, y * r.height / v.H]; }, [x, y]); await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(w); };
-  const tapR = async (k) => { const R = await ev((k) => window.__jl.G.rects[k], k); await tap(R.x + R.w / 2, R.y + R.h / 2, 250); };
+  const tapR = async (k) => { await pg.waitForFunction((k) => window.__jl.G.rects[k], k, { timeout: 15000 }); const R = await ev((k) => window.__jl.G.rects[k], k); await tap(R.x + R.w / 2, R.y + R.h / 2, 250); };
   const shot = (n) => pg.screenshot({ path: `shots/bal-${n}.png` });
   const st = () => ev(() => { const { G, S } = window.__jl; return { m: G.modal, s: G.screen, g: S.glimmer, step: G.guideStep, md: G.mdata && { title: G.mdata.title, body: G.mdata.body, again: G.mdata.again } }; });
   const ut = () => ev(() => { const G = window.__jl.G; G.modal = null; G.queue.length = 0; });

@@ -7,7 +7,7 @@ const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 393), H = +(proce
 const PORT = 8981 + Math.floor(Math.random() * 500);
 mkdirSync('shots', { recursive: true });
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: D });
 const errs = [];
 pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });

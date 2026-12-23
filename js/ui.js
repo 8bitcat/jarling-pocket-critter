@@ -109,9 +109,9 @@ export function button(c, x, y, w, h, label, fn, o = {}) {
   if (!nere) rect(c, x + 1, y + h - 4, w - 2, 2, P.lapp);
   if (!av && !(o.noDeco && P.bild !== 'glas')) detalj(c, P, x, y + d, w, h);
   // ikon och text centrerade tillsammans
-  const ikonB = o.icon ? (label ? 18 : 16) : 0, x0 = x + Math.round((w - textW(label) - ikonB) / 2);
+  const ikonB = o.icon ? (label ? 20 : 16) : 0, x0 = x + Math.round((w - textW(label) - ikonB) / 2);
   if (o.icon) icon(c, o.icon, x0, y + d + Math.round((h - 16) / 2));
-  if (label) text(c, label, x0 + (o.icon ? 18 : 0), y + d + Math.round((h - 8) / 2), { color: av ? PAL.st1 : P.text || PAL.ink0, outline: !av && P.ram ? kant : null });
+  if (label) text(c, label, x0 + (o.icon ? 20 : 0), y + d + Math.round((h - 8) / 2), { color: av ? PAL.st1 : P.text || PAL.ink0, outline: !av && P.ram ? kant : null });
   if (o.dot) dot(c, x + w - 5, y - 2);
 }
 // röd prick: något nytt finns bakom knappen

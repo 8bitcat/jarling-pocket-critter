@@ -50,11 +50,11 @@ ei,pflegen,großziehen,formen,pixel,glühwürmchen,täglich,gemütlich,glas,samm
 
 **What's New**
 ```
-Neu in 1.2:
-- Streichle und kitzle deinen Jarling: halten zum Streicheln, hin und her wischen zum Kitzeln
-- Das Erinnerungsbuch hält Schlüpftag, Formen, Lieblingsessen und Freunde jedes Jarlings fest
-- Mach ein Foto von deinem Jarling im Rahmen und teile es
-- Schneehüpf: eine seltene Winterform, nur aus einem Ei, das vom 19. Dez. bis 6. Jan. schlüpft
-- Winter im Zimmer, Feuerwerk zu Neujahr, eine Schleife am Valentinstag und Ostereiersuche
-- Ein größerer Jarling, klarere Ziele und ein besseres Blasenspiel
+Neu in 1.3:
+- Alles neu gezeichnet: alle Jarlinge, die Gläser, das Zimmer, Möbel, Hüte und Symbole
+- Neues Spiel Paare: Finde zwei gleiche, ganz in Ruhe
+- Möbelstufen: Werte deine Sachen auf und bekomme Blätter, Goldränder und Funkeln
+- Drei neue Glasthemen: Meer, Farn und Beere
+- Neue kleine Ziele jeden Morgen, Mittag und Abend
+- Deine Serie pausiert jetzt, statt neu zu beginnen
 ```

@@ -11,7 +11,8 @@ import { G } from './app.js';
 import { L } from './i18n.js';
 import { play, music } from './sound.js';
 import { iconButton } from './ui.js';
-import { creature, sparkle, furnIcon } from './art.js';
+import { creature, sparkle, jarArt, lekBakgrund, flySprite, furnIcon } from './art.js';
+import { bubbla, ritaKort } from './mobler.js';
 import { S, jar, winter } from './state.js';
 import { formOf, FURN } from './data.js';
 
@@ -78,7 +79,7 @@ function nearest(hex) {
   for (const c of BUB) { const b = p(c), d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < bd) { bd = d; best = c; } }
   return best;
 }
-const box = () => ({ x: V.cx + 10, y: V.top + 54, w: V.cw - 20, h: V.H - V.top - V.bot - 120 });
+const box = () => ({ x: V.cx + 10, y: V.top + 64, w: V.cw - 20, h: V.H - V.top - V.bot - 130 });
 const catchAt = (x, y, g) => { R.pops.push({ x, y, t: 0, g }); R.glad = 0.6; R.jx = x; R.jt = R.t; };
 
 export function initLekInput(cv) {
@@ -151,50 +152,31 @@ export function updateLek(dt) {
 
 export function drawLek(c) {
   const t = G.t, area = box(), bub = R?.mode === 'bubbel', par = R?.mode === 'par';
-  // en stor burk i skymning: varm mörklila, mossa i botten, glasets kanter, halsen och locket
-  rect(c, 0, 0, V.W, V.H, bub ? '#2e3a4c' : '#3e2a3c');
-  for (let i = 0; i < 40; i++) { const sx = (i * 53) % V.W, sy = (i * 97) % V.H; if ((Math.floor(t * 1.2 + i) % 5)) rect(c, sx, sy, 1, 1, bub ? '#4a5c74' : '#6a4a6c'); }
-  const kant = '#a8c8d0';
-  rect(c, area.x - 4, area.y - 8, area.w + 8, area.h + 30, selout(kant));
-  rect(c, area.x - 3, area.y - 7, area.w + 6, area.h + 28, bub ? '#3a4a60' : '#4e3654');
-  rect(c, area.x - 3, area.y - 7, 2, area.h + 28, kant); rect(c, area.x + area.w + 1, area.y - 7, 2, area.h + 28, kant);
-  rect(c, area.x + 4, area.y - 13, area.w - 8, 6, selout(kant)); rect(c, area.x + 5, area.y - 12, area.w - 10, 4, kant); rect(c, area.x + 5, area.y - 12, area.w - 10, 1, '#fff8ec');
+  // en stor burk ute i det gröna: skymning för eldflugorna och paren, gryning för bubblorna
   const floor = area.y + area.h;
-  rect(c, area.x - 1, floor - 6, area.w + 2, 26, '#4c8a36'); rect(c, area.x - 1, floor - 6, area.w + 2, 2, '#76ae44');
-  for (let i = 0; i < area.w; i += 3) rect(c, area.x + i, floor - 8 - (i * 7) % 3, 2, 2 + (i * 7) % 3, i % 2 ? '#86c04a' : '#a8d65a');
-  c.save(); c.globalAlpha = 0.4; rect(c, area.x + 4, area.y + 10, 3, area.h - 40, '#fff8ec'); rect(c, area.x + area.w - 8, area.y + 16, 2, 22, '#fff8ec'); c.restore();
+  lekBakgrund(c, V.W, V.H, bub, t, V.bot);
+  jarArt(c, area.x - 3, area.y - 9, area.w + 6, area.h + 25, { t, lage: bub ? 'bubbel' : 'flugor', theme: 'glas', flies: 0 });
   // eldflugorna: större och med ett tydligt sken
   if (R && !bub && !par) for (const f of R.flies) {
-    const on = Math.sin(t * 5 + f.ph) > -0.6, col = f.gold ? '#f6d050' : '#fff0a0';
-    glow(c, f.x, f.y, f.gold ? 16 : 12, col, on ? 1.4 : 0.5);
-    rect(c, f.x - 2, f.y - 1, 5, 4, f.gold ? '#d8a030' : '#a87020'); rect(c, f.x - 1, f.y - 2, 3, 6, f.gold ? '#d8a030' : '#a87020');
-    rect(c, f.x - 1, f.y - 1, 3, 3, on ? col : '#c8a062'); rect(c, f.x - 1, f.y - 1, 1, 1, '#fff8ec');
-    const w = Math.floor(t * 12 + f.ph) % 2; rect(c, f.x - 4, f.y - 3 - w, 3, 1, '#fff8ec'); rect(c, f.x + 2, f.y - 3 - w, 3, 1, '#fff8ec');
+    const on = Math.sin(t * 5 + f.ph) > -0.6, k = flySprite(on, Math.floor(t * 12 + f.ph) % 2, false, !!f.gold);
+    glow(c, f.x, f.y, f.gold ? 18 : 14, f.gold ? '#f6d050' : '#fff0a0', on ? 1.5 : 0.5);
+    c.drawImage(k, Math.round(f.x - k.width / 2), Math.round(f.y - k.height / 2));
   }
   // snöflingorna
   if (R && !bub) for (const s of R.snow) { glow(c, s.x, s.y, 9, '#e8f4ff', 1); rect(c, s.x - 3, s.y, 7, 1, '#fff8ec'); rect(c, s.x, s.y - 3, 1, 7, '#fff8ec'); rect(c, s.x - 2, s.y - 2, 1, 1, '#c8dcf0'); rect(c, s.x + 2, s.y - 2, 1, 1, '#c8dcf0'); rect(c, s.x - 2, s.y + 2, 1, 1, '#c8dcf0'); rect(c, s.x + 2, s.y + 2, 1, 1, '#c8dcf0'); }
   // bubblorna
   if (R && bub) for (const b of R.bubs) {
-    const x = Math.round(b.x), y = Math.round(b.y), rr = b.r;
-    for (let j = -rr; j <= rr; j++) { const hw = Math.round(Math.sqrt(rr * rr - j * j)); rect(c, x - hw, y + j, hw * 2 + 1, 1, b.col); }
-    for (let j = -rr + 2; j <= rr - 2; j++) { const hw = Math.round(Math.sqrt((rr - 2) ** 2 - j * j)); rect(c, x - hw, y + j, hw * 2 + 1, 1, '#fff8ec'); }
-    c.save(); c.globalAlpha = 0.55; for (let j = -rr + 2; j <= rr - 2; j++) { const hw = Math.round(Math.sqrt((rr - 2) ** 2 - j * j)); rect(c, x - hw, y + j, hw * 2 + 1, 1, b.col); } c.restore();
-    rect(c, x - rr + 3, y - rr + 3, 2, 2, '#fff8ec');
+    const k = bubbla(b.r, b.col); c.drawImage(k, Math.round(b.x - k.width / 2), Math.round(b.y - k.height / 2));
   }
   // paren: korten vänds (blir smalare och bredare igen) och de hittade paren ligger kvar med ljus kant
   if (R && par) R.kort.forEach((k, i) => {
     const q = kortRuta(i), a = Math.min(1, (R.t - k.t) / 0.18), oppen = a < 0.5 ? !k.upp : k.upp, w = Math.max(4, Math.round(q.w * Math.abs(1 - 2 * a))), x = Math.round(q.x + (q.w - w) / 2);
-    const yta = oppen ? '#fff4dc' : '#ff9ec4', kant = selout(k.klar ? '#d8a030' : yta);
-    rect(c, x + 2, q.y + q.h, w - 2, 2, 'rgba(30,26,20,0.3)');
-    rect(c, x + 1, q.y, w - 2, q.h, kant); rect(c, x, q.y + 1, w, q.h - 2, kant);
-    if (w < 8) return;
-    rect(c, x + 1, q.y + 1, w - 2, q.h - 2, k.klar ? '#f6d050' : yta); if (k.klar) rect(c, x + 3, q.y + 3, w - 6, q.h - 6, '#fff4dc');
-    rect(c, x + 2, q.y + 1, w - 4, 1, oppen ? '#fff8ec' : '#ffd0e0'); rect(c, x + 1, q.y + q.h - 3, w - 2, 2, k.klar ? '#d8a030' : oppen ? '#e0c890' : '#e070a0');
-    if (w < q.w - 6) return;
+    rect(c, x + 2, q.y + q.h - 1, w - 3, 2, 'rgba(20,16,32,0.35)');
+    c.drawImage(ritaKort(oppen ? (k.klar ? 'klar' : 'fram') : 'bak', w, q.h), x, q.y);
+    if (!oppen || w < q.w - 6) return;
     const mx = q.x + q.w / 2, my = q.y + q.h / 2;
-    if (!oppen) { bigHeart(c, Math.round(mx - 6), Math.round(my - 5), '#ffd0e0'); return; }
     c.save(); c.beginPath(); c.rect(q.x + 2, q.y + 2, q.w - 4, q.h - 5); c.clip();
-    if (k.form) creature(c, k.form, mx, q.y + q.h - 8, { t, noGlow: true, noShadow: true, pose: k.klar ? 'glad' : 'idle' }); else furnIcon(c, k.mobel, mx, my + 3);
+    if (k.form) creature(c, k.form, mx, q.y + q.h - 8, { t, noGlow: true, noShadow: true, pose: k.klar ? 'glad' : 'idle' }); else furnIcon(c, k.mobel, mx, my + (k.mobel === 'matta' ? -10 : ['boll', 'sten'].includes(k.mobel) ? -3 : 3));
     c.restore();
   });
   // a8: puffarna
@@ -234,7 +216,7 @@ export function drawLek(c) {
     const pulse = 0.8 + Math.sin(t * 5) * 0.3;
     for (const hx of [sx + 6, sx + sw - 17]) { glow(c, hx + 5, sy + 10, 10, hc, pulse); bigHeart(c, hx, sy + 6, hc); }
     text(c, lab, V.W / 2, sy + 7, { align: 'c', color: PAL.ink1 });
-    text(c, L(["Pop the bubbles in {0}'s heart color", 'Spräck bubblorna i {0}s hjärtfärg'], J.namn), V.W / 2, floor + 8, { align: 'c', color: PAL.cream0, outline: PAL.ink0 });
+    text(c, L(["Pop the bubbles in {0}'s heart color", 'Spräck bubblorna i {0}s hjärtfärg'], J.namn), V.W / 2, floor + 26, { align: 'c', color: PAL.cream0, outline: PAL.ink0 });
   }
   if (R && !par && R.t < 2.5) text(c, bub ? L(['Tap the bubbles that match the heart!', 'Tryck på bubblorna som har hjärtats färg!']) : L(['Tap the fireflies!', 'Tryck på eldflugorna!']), V.W / 2, area.y + area.h / 2 - 20, { align: 'c', color: PAL.cream0, outline: PAL.ink0, scale: 1 });
 }

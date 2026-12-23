@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Jarling: Pocket Critter köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad
 // från Kitebell Tower och anpassad efter Tinker Lane (2026-12-15): Sverige är basland och kronpriset sätts exakt
 // (KONCEPT.md: 19, 49, 39 kr; startburken 12 kr = $0.99 i USA). Alla länder utom Kina.

@@ -50,11 +50,11 @@ ei,verzorgen,evolueren,vormen,pixel,vuurvlieg,dagelijks,pot,knus,verzamelen,hoed
 
 **What's New**
 ```
-Nieuw in 1.2:
-- Aai en kietel je Jarling: houd vast om te aaien, veeg heen en weer om te kietelen
-- Het Herinneringsboek bewaart van elke Jarling de uitkomstdag, vormen, lievelingseten en vrienden
-- Maak een foto van je Jarling in een lijstje en deel hem
-- Sneeuwhuppel: een zeldzame wintervorm, alleen uit een ei dat uitkomt tussen 19 dec en 6 jan
-- Winter in de kamer, vuurwerk met oud en nieuw, een strik op Valentijnsdag en eieren zoeken met Pasen
-- Een grotere Jarling, duidelijkere doelen en een beter bellenspel
+Nieuw in 1.3:
+- Alles is opnieuw getekend: alle Jarlings, de potten, de kamer, de meubels, hoeden en iconen
+- Nieuw spel met paren: zoek twee dezelfde, rustig aan
+- Meubelniveaus: verbeter je spullen voor blaadjes, gouden randen en glinsters
+- Drie nieuwe potthema’s: zee, varen en bessen
+- Elke ochtend, middag en avond nieuwe kleine doelen
+- Je reeks pauzeert nu in plaats van opnieuw te beginnen
 ```

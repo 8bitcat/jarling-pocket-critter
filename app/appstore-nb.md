@@ -50,11 +50,11 @@ egg,vesen,vokse,former,piksel,ildflue,daglig,samle,rolig,krukke,koselig,hatter,b
 
 **What's New**
 ```
-Nytt i 1.2:
-- Klapp og kil Jarlingen din: hold fingeren for å klappe, dra fram og tilbake for å kile
-- Minneboka tar vare på klekkedagen, formene, favorittmaten og vennene til hver Jarling
-- Ta et bilde av Jarlingen din i en ramme og del det
-- Snøhopp: en sjelden vinterform, bare fra et egg som klekkes 19. des.–6. jan.
-- Vinter i rommet, fyrverkeri på nyttår, sløyfe på valentinsdagen og eggjakt i påsken
-- En større Jarling, tydeligere mål og en bedre bobleleik
+Nytt i 1.3:
+- Alt er tegnet på nytt: alle Jarlingene, krukkene, rommet, møblene, hattene og ikonene
+- Ny lek med par: finn to like i ditt eget tempo
+- Møbelnivåer: oppgrader tingene dine og få blader, gullkanter og glitter
+- Tre nye krukketemaer: hav, bregne og bær
+- Nye små mål hver morgen, midt på dagen og om kvelden
+- Rekken din tar nå pause i stedet for å begynne på nytt
 ```
