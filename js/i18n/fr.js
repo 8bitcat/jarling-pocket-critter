@@ -192,7 +192,7 @@ export default {
     "rare": "rare",
     "Form Lantern: show exactly how": "Lanterne des formes : tout voir",
     "Second Egg: a second jar · {0}": "Deuxième œuf : un 2e bocal · {0}",
-    "Jar themes": "Thèmes du bocal",
+    "Jar themes": "Bocaux",
     "{0} is in the jar!": "{0} est dans le bocal !",
     "{0} glimmer needed. Play to earn more!": "Il faut {0} éclats. Joue pour en gagner !",
     "Glimmer Jar: 500 glimmer · {0}": "Bocal d’éclats : 500 éclats · {0}",
