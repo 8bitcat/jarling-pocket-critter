@@ -115,6 +115,14 @@ export const FURN = [
   { id: 'guldlykta', slot: 'hang', cost: 0, name: ['Golden lantern', 'Guldlykta'], only: 'startpaket' },
 ];
 export const furnOf = (id) => FURN.find((f) => f.id === id);
+// möbelnivåerna 1–20 (balansrundan 23 dec): små steg med glimmer på möbler man redan har. Nivå 4, 7 och 10 ger nytt utseende, 11–20 är för den som vill samla vidare
+// (art.js: blad och blommor, guldkant, gnistor), och varje nivå på en möbel i burken gör att glädjen håller längre.
+export const LV_MAX = 20;
+export const lvCost = (f, n) => 5 * Math.round((20 + 0.12 * (f.cost || 200)) * (1 + 0.5 * (n - 2)) / 5);   // priset för att nå nivå n
+export const lvStil = (lv) => (lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0);
+
+// ---------- små mål i lekarna: ett per lek, nya varje morgon, mitt på dagen och på kvällen. Missade mål kostar inget ----------
+export const STUND = { flugor: { n: 30, g: 15 }, bubbel: { n: 24, g: 15 }, par: { n: 6, g: 15 } };
 export const SLOTS = ['golvV', 'golvM', 'golvH', 'bak', 'hang', 'sang'];
 
 // ---------- burktemana (glasets ton, kanten, mossan) ----------
@@ -123,6 +131,9 @@ export const THEMES = {
   barnsten: { name: ['Amber', 'Bärnsten'], cost: 300, glas: '#f6d8a0', kant: '#d8a860', lock: '#a46a3a', moss: 'moss' },
   frost: { name: ['Frost', 'Frost'], cost: 300, glas: '#e8f4ff', kant: '#b8d0ec', lock: '#8cb0c0', moss: 'mynta' },
   rosa: { name: ['Rose glass', 'Rosenglas'], cost: 400, glas: '#ffe0ec', kant: '#f0b0c8', lock: '#c8503e', moss: 'moss' },
+  havsglas: { name: ['Sea glass', 'Havsglas'], cost: 500, glas: '#c8f0e8', kant: '#7cc4bc', lock: '#3d6cb8', moss: 'mynta' },
+  ormbunke: { name: ['Fern glass', 'Ormbunksglas'], cost: 700, glas: '#e0f0c0', kant: '#a0c878', lock: '#4c8a36', moss: 'moss' },
+  barglas: { name: ['Berry glass', 'Bärglas'], cost: 900, glas: '#f4d0ec', kant: '#c888c0', lock: '#74305e', moss: 'moss' },
   // de tre sällsynta temana följer med Formlyktan
   stjarnnatt: { name: ['Starry night', 'Stjärnnatt'], rare: true, glas: '#c8c4f0', kant: '#8c88d0', lock: '#52307c', moss: 'mynta', stjarnor: true },
   korall: { name: ['Coral', 'Korall'], rare: true, glas: '#ffd8cc', kant: '#ff9a84', lock: '#a8403a', moss: 'moss' },
@@ -130,7 +141,7 @@ export const THEMES = {
   // vinterveckans tema: kommer med dagens gåva 19 dec–6 jan och finns kvar sedan
   snoglas: { name: ['Snow globe', 'Snöglas'], vinter: true, glas: '#f0f8ff', kant: '#c8dcf0', lock: '#c23e3a', moss: 'mynta', stjarnor: true },
 };
-export const THEME_ORDER = ['glas', 'barnsten', 'frost', 'rosa', 'stjarnnatt', 'korall', 'guldglas', 'snoglas'];
+export const THEME_ORDER = ['glas', 'barnsten', 'frost', 'rosa', 'havsglas', 'ormbunke', 'barglas', 'stjarnnatt', 'korall', 'guldglas', 'snoglas'];
 
 // ---------- dagens önskemål (ett nytt varje morgon; blir det tomt i magen går maten före) ----------
 export const WISHES = {
@@ -193,9 +204,9 @@ export const MAL = [
   { id: 'f3', v: 'former', n: 3, g: 30, t: ['Find {0} forms', 'Hitta {0} former'] },
   { id: 'f5', v: 'former', n: 5, g: 60, t: ['Find {0} forms', 'Hitta {0} former'] },
   { id: 'f10', v: 'former', n: 10, g: 150, t: ['Find {0} forms', 'Hitta {0} former'] },
-  { id: 's3', v: 'svit', n: 3, g: 30, t: ['Care {0} days in a row', 'Sköt den {0} dagar i rad'] },
-  { id: 's7', v: 'svit', n: 7, g: 80, t: ['Care {0} days in a row', 'Sköt den {0} dagar i rad'] },
-  { id: 's14', v: 'svit', n: 14, g: 150, t: ['Care {0} days in a row', 'Sköt den {0} dagar i rad'] },
+  { id: 's3', v: 'svit', n: 3, g: 30, t: ['Reach a streak of {0} days', 'Nå en svit på {0} dagar'] },
+  { id: 's7', v: 'svit', n: 7, g: 80, t: ['Reach a streak of {0} days', 'Nå en svit på {0} dagar'] },
+  { id: 's14', v: 'svit', n: 14, g: 150, t: ['Reach a streak of {0} days', 'Nå en svit på {0} dagar'] },
   { id: 'm3', v: 'mobler', n: 3, g: 40, t: ['Own {0} pieces of furniture', 'Ha {0} möbler'] },
   { id: 'm6', v: 'mobler', n: 6, g: 80, t: ['Own {0} pieces of furniture', 'Ha {0} möbler'] },
   { id: 'v1', v: 'vanner', n: 1, g: 40, t: ['Add {0} friend', 'Lägg till {0} vän'] },

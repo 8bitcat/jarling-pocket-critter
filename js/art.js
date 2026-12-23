@@ -75,17 +75,27 @@ export const FURN_K = { matta: 2.6, boll: 2, sten: 2, blomma: 2.1, svampbord: 2,
 // o: { t, big } – big = burkens skala (FURN_K), annars 1:1 (möbelrutan)
 export function furn(c, id, x, y, o = {}) {
   const hangs = HANGER.includes(id), sc = o.big ? FURN_K[id] || 1 : o.k || 1;
-  let k = fcache.get(id + sc);
-  if (!k) { k = ritaMobel(id, sc); fcache.set(id + sc, k); }
+  const stil = o.stil | 0, key = id + sc + ':' + stil;
+  let k = fcache.get(key);
+  if (!k) { k = ritaMobel(id, sc, stil); fcache.set(key, k); }
   const sw = hangs ? Math.round(Math.sin((o.t || 0) * 1.4) * 1) : 0;
-  if (hangs) { c.drawImage(k, Math.round(x - k.width / 2 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18 * sc, 17 * sc, '#fff0a0', 0.9); return; }
+  if (hangs) { c.drawImage(k, Math.round(x - k.width / 2 + sw), Math.round(y)); if (id === 'lykta' || id === 'guldlykta') glow(c, x + sw, y + 18 * sc, 17 * sc, '#fff0a0', 0.9); if (stil >= 3) gnistor(c, x, y + k.height * 0.55, k, o.t); return; }
   if (id !== 'matta') shadow(c, x, y, Math.round((id === 'bokhylla' ? 18 : 14) * sc), 3);
   c.drawImage(k, Math.round(x - k.width / 2), Math.round(y - k.height + 1));
+  if (stil >= 3) gnistor(c, x, y - k.height * 0.42, k, o.t);
+}
+// möbelnivå 10: tre små gnistor som tänds i tur och ordning runt möbeln
+function gnistor(c, x, y, k, t = 0) {
+  for (let i = 0; i < 3; i++) {
+    const u = (t * 0.9 + i / 3) % 1; if (u > 0.55) continue;
+    const gx = Math.round(x + [-0.4, 0.38, 0.06][i] * k.width), gy = Math.round(y + [-0.1, 0.12, -0.36][i] * k.height), r = u < 0.12 || u > 0.42 ? 1 : 2;
+    rect(c, gx, gy - r, 1, r * 2 + 1, '#fff0a0'); rect(c, gx - r, gy, r * 2 + 1, 1, '#fff0a0'); rect(c, gx, gy, 1, 1, '#fff8ec');
+  }
 }
 // en möbel som ikon (butiken): mitten vid (x, y)
-export function furnIcon(c, id, x, y) {
+export function furnIcon(c, id, x, y, stil = 0, t = 0) {
   const hangs = HANGER.includes(id);
-  if (hangs) furn(c, id, x, y - 19, { k: 1.35 }); else furn(c, id, x, y + 16, { k: id === 'bokhylla' ? 1.25 : 1.35 });
+  if (hangs) furn(c, id, x, y - 19, { k: 1.35, stil, t }); else furn(c, id, x, y + 16, { k: id === 'bokhylla' ? 1.25 : 1.35, stil, t });
 }
 
 // ---------- vinterveckan i rummet (a7) ----------

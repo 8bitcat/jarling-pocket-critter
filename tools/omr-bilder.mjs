@@ -81,6 +81,18 @@ const GRUPPER = [
     await pg.evaluate(async () => { const L = await import('/js/lek.js'); L.lekNu().over = true; window.__jl.goHome(); L.startLek('bubbel'); }); await bild(pg, 'lek-bubblor', 3600);
     await pg.close();
   },
+  // 1.2.0: möbelnivåernas utseende och Para ihop
+  async () => {
+    const pg = await sida(D), niva = (n) => pg.evaluate((n) => { const S = window.__jl.S; for (const k of ['matta', 'boll', 'lykta', 'blomma', 'sten', 'svampsang', 'svampbord', 'gunga', 'bokhylla', 'stjarnmobil', 'tekopp', 'teleskop']) S.furn[k] = n; }, n);
+    await mata(pg, { place: FULL, tema: 'havsglas' }); await niva(4); await bild(pg, 'niva4');
+    await mata(pg, { place: { ...FULL, hang: 'lykta', golvH: 'svampbord', golvV: 'boll' }, tema: 'ormbunke' }); await niva(7); await bild(pg, 'niva7');
+    await mata(pg, { place: FULL, tema: 'barglas' }); await niva(10); await bild(pg, 'niva10');
+    await satt(pg, { mbTab: 'mobel' }); await modal(pg, 'mobler'); await bild(pg, 'mobler-niva10');
+    await modal(pg, 'nystil', { id: 'svampsang', lv: 7, stil: 2 }); await bild(pg, 'nystil');
+    await satt(pg, { modal: null });
+    await pg.evaluate(async () => { const L = await import('/js/lek.js'); L.startLek('par'); const K = L.lekNu().kort; for (const i of [0, 1, 4, 6, 7, 11]) { const k = K[i]; k.upp = true; k.t = 0; } const p = K[0].par; K.forEach((k) => { if (k.par === p) { k.upp = k.klar = true; k.t = 0; } }); L.lekNu().caught = 1; }); await bild(pg, 'par', 600);
+    await pg.close();
+  },
   async () => {
     const pg = await sida('2026-12-23'); await mata(pg, { form: 'snohopp', hatt: 'julmossa', tema: 'snoglas', place: { hang: 'stjarnmobil', golvH: 'blomma' } }); await bild(pg, 'vinter'); await pg.close();
     const p2 = await sida(D, 23); await mata(p2, { form: 'stjarnjarling', place: { hang: 'lykta', sang: 'svampsang' } }); await bild(p2, 'natt'); await p2.close();

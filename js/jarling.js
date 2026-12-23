@@ -5,7 +5,7 @@
 // Humöret = hjärtan 0–5 av de tre. Jarlingen kan aldrig dö eller rymma: med tomma behov blir den bara ledsen.
 // En omsorgsdag = en dag med minst två olika sorters omsorg (mata, leka, städa, sova, hälsa på).
 import { FORMS, formOf, GROW, GROW_LATER, ADULT_REST, MAX_STAGE, WISHES, WISH_GLIMMER, FOOD, FURN } from './data.js';
-import { S, persist, now, today, jar, bumpStreak, ownsFurn, isNight, randomName, owns, streakNow, winter, hour, dateStr } from './state.js';
+import { S, persist, now, today, jar, bumpStreak, ownsFurn, isNight, furnLv, lvNext, randomName, owns, streakNow, winter, hour, dateStr } from './state.js';
 
 const DECAY = { mat: 5.5, lek: 4.5, ren: 3 };   // per timme vaken
 const SLEEP_MAX_H = 9;
@@ -16,7 +16,7 @@ export function tick(J = jar(), t = now()) {
   if (!J.t) J.t = t;
   const h = Math.max(0, (t - J.t) / 3600e3);
   if (h <= 0) return;
-  const cozy = Math.min(0.3, Object.keys(J.place).length * 0.05);   // möblerna gör att humöret håller längre
+  const cozy = Math.min(0.45, Object.values(J.place).reduce((a, id) => a + 0.05 + 0.005 * Math.max(0, furnLv(id) - 1), 0));   // möblerna gör att humöret håller längre
   if (J.stage > 0) {
     const f = (J.sleep ? 0.5 : 1) * (1 - cozy);
     J.mat = clamp(J.mat - DECAY.mat * h * f);
@@ -191,7 +191,7 @@ export function wishToday(J = jar()) {
     // m6: «något nytt i burken» bara när det går att uppfylla: en möbel att ställa in, råd med den billigaste,
     // eller (en gång) en gratis Mossmatta
     const ledig = FURN.some((f) => ownsFurn(f.id) && J.place[f.slot] !== f.id);
-    const billig = Math.min(...FURN.filter((f) => !f.only && !ownsFurn(f.id)).map((f) => f.cost), 1e9);
+    const billig = Math.min(...FURN.map((f) => (ownsFurn(f.id) ? lvNext(f.id) ?? 1e9 : f.only ? 1e9 : f.cost)), 1e9);
     const gratis = !ledig && S.glimmer < billig && !S.seen.gratisMatta && !ownsFurn('matta');
     if (!ledig && S.glimmer < billig && !gratis) keys = keys.filter((k) => k !== 'mobel');
     J.wish = { d: t, done: false, k: keys[hashStr(t + ':' + J.seed + ':' + J.cycle) % keys.length] };

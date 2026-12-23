@@ -42,10 +42,29 @@ function lykta(P, R, guld) {
   P.yta([[-3, 10.6], [3, 10.6], [5.4, 13.4], [-5.4, 13.4]], R); P.rect(-4.2, 13.2, 8.4, 9.2, guld ? '#fff8c8' : '#fff0a0'); P.klot(0, 18, 2.4, 3.4, [V, '#fff8c8', '#f6d050', '#e8a040']);
   for (const x of [-4.4, 3.4]) P.rect(x, 13.2, 1, 9.2, R[x < 0 ? 1 : 2]); P.lada(-5.4, 22, 10.8, 2.4, R); if (guld) { P.klot(0, 25.4, 1.2, 1.2, R); stjarna(P, 0, 12, 1.8, [V, '#fff0a0', '#f6d050']); }
 }
-export function ritaMobel(id, k) {
+// stil = möbelnivåns utseende: 1 (nivå 4) blad och blommor längs underkanten, 2 (nivå 7) också guldkant, 3 (nivå 10) också gnistor (art.js)
+export function ritaMobel(id, k, stil = 0) {
   const h = HANGER.includes(id), P = h ? new Rit(30, 30, k, 15, 0) : new Rit(32, 30, k, 16, 29);
   (h ? TAK : STAR)[id]?.(P);
-  return P.kontur().canvas();
+  if (stil >= 1) girland(P);
+  if (stil < 2) return P.kontur().canvas();
+  const fore = P.a.slice(); P.kontur();
+  P.a = P.a.map((c, i) => (c && !fore[i] ? ((i % P.w) / P.w + Math.floor(i / P.w) / P.h < 0.95 ? F.guld[2] : F.guld[3]) : c));   // guldkanten: ljusast uppe till vänster
+  return P.canvas();
+}
+// nederkanten av möbeln kläs med blad, och med en liten blomma på vart tredje ställe
+function girland(P) {
+  const bas = P.a.slice(), under = (i) => { for (let j = P.h - 1; j > 0; j--) if (bas[j * P.w + i]) return j; return -1; };
+  const xs = []; for (let i = 0; i < P.w; i++) if (under(i) > 0) xs.push(i);
+  if (!xs.length) return;
+  const steg = Math.max(3, Math.round(2.6 * P.k)), v = xs[0] + 1, n = Math.max(2, Math.floor((xs[xs.length - 1] - v) / steg));
+  for (let q = 0; q <= n; q++) {
+    const i = Math.min(xs[xs.length - 1], v + q * steg), j = under(i); if (j < 0) continue;
+    if (q % 3 !== 1) { P.satt(i - 1, j, F.gron[2]); P.satt(i, j, F.gron[1]); P.satt(i, j - 1, F.gron[0]); P.satt(i + 1, j - 1, F.gron[1]); continue; }
+    const R = q % 2 ? F.rosa : F.vit;
+    for (const [dx, dy] of [[0, -2], [-1, -1], [1, -1], [0, 0]]) P.satt(i + dx, j + dy, dy < -1 || dx < 0 ? R[0] : R[1]);
+    P.satt(i, j - 1, F.guld[1]);
+  }
 }
 
 // ---------- hattarna: brättet vilar på y = 0 ----------
@@ -80,6 +99,27 @@ export function ritaFluga(on, w, stor, guld) {
 }
 // en såpbubbla (bubbelleken och lekvalets kort): ringen i färgen, ljust innandöme och två reflexer
 const bubb = new Map();
+// korten i Para ihop: 'bak' (rosa med hjärta), 'fram' (gräddvit) eller 'klar' (gräddvit med guldram). w ändras när kortet vänds.
+const kort = new Map();
+export function ritaKort(sort, w, h) {
+  const key = sort + w + 'x' + h; let k = kort.get(key);
+  if (!k) {
+    const P = new Rit(w, h, 1), R = sort === 'bak' ? F.rosa : sort === 'klar' ? F.guld : F.vit;
+    const runt = (x0, y0, x1, y1, r) => (x, y) => { const dx = Math.max(x0 + r - x, x - (x1 - r), 0), dy = Math.max(y0 + r - y, y - (y1 - r), 0); return x >= x0 && x <= x1 && y >= y0 && y <= y1 && dx * dx + dy * dy <= r * r; };
+    P.kanta(1, 1, w - 1, h - 1, runt(1, 1, w - 1, h - 1, 4), R); P.rect(5, h - 3, w - 10, 1, R[2]);
+    if (w > 16) {
+      if (sort === 'klar') P.fyll(4, 4, w - 4, h - 5, runt(4, 4, w - 4, h - 5, 3), F.vit[1]);
+      if (sort === 'bak') { const i = runt(4, 4, w - 4, h - 5, 3), u = runt(5, 5, w - 5, h - 6, 2); P.fyll(4, 4, w - 4, h - 5, (x, y) => i(x, y) && !u(x, y), F.rosa[0]); }
+    }
+    if (sort === 'bak' && w > 44) {
+      const cx = w / 2, cy = h / 2, inne = (x, y) => { const a = (x - cx) / 9.5, b = -(y - cy - 0.5) / 9.5; return (a * a + b * b - 0.6) ** 3 - a * a * b ** 3 * 1.6 < 0; };
+      P.del(() => P.kanta(cx - 11, cy - 11, cx + 11, cy + 11, inne, F.vit));
+      for (const [x, y] of [[9, 9], [w - 10, 9], [9, h - 11], [w - 10, h - 11]]) { P.rect(x - 1, y, 3, 1, F.rosa[0]); P.rect(x, y - 1, 1, 3, F.rosa[0]); }
+    }
+    k = P.kontur().canvas(); kort.set(key, k);
+  }
+  return k;
+}
 export function bubbla(r, col) {
   let k = bubb.get(r + col);
   if (!k) {

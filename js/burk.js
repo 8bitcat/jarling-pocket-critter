@@ -147,7 +147,7 @@ export function jarArt(c, x, y, w, h, o) {
     if (a < 0.35) return -Math.round((1 - a / 0.35) ** 2 * 60);
     return -Math.round(Math.abs(Math.sin((a - 0.35) * 11)) * 6 * Math.max(0, 1 - (a - 0.35) / 0.55));
   };
-  const stall = (slot, fx, fy) => { if (P[slot]) furn(c, P[slot], fx, fy + fall(slot), { t, big: true }); };
+  const stall = (slot, fx, fy) => { if (P[slot]) furn(c, P[slot], fx, fy + fall(slot), { t, big: true, stil: o.stil?.(P[slot]) }); };
   stall('hang', hx, y + 7);
   c.drawImage(Lg.golv, x - MX, y - MY);
   stall('bak', cxj + 32, floorY + 1); stall('golvM', cxj, floorY + 5); stall('sang', cxj - 28, floorY + 3); stall('golvV', x + 22, floorY + 6); stall('golvH', x + w - 24, floorY + 6);
