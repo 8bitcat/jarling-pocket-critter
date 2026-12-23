@@ -148,3 +148,6 @@
 - 2026-12-23 Bara incheckat ljud följer med i paketet (`app/build.mjs`). Alla 24 ljudfiler finns i git.
 - 2026-12-23 Proven: rok, guideprov, köpprov, progprov, balansprov, ljudprov, utan-nat och i18n-koll utan fel. Likhetskollen: högst 13 % (Kitebell Tower).
 - 2026-12-23 Före och efter: https://kingensdator.taildec823.ts.net/rapport/jarling-pocket-critter-omritning/
+- 2026-12-23 **Självuppdatering 1.3.0 släppt** (`4c900e1`, tagg v1.3.0). version.json och paketet svarar på webben med rätt sha256.
+- 2026-12-23 **1.3 inskickad** med bygge 5 i inskicket `f05aefd7`, WAITING_FOR_REVIEW, AFTER_APPROVAL. Nya ikoner, App Store-bilder (bara 6,9") och What's New på 15 språk. inskickskoll 0 fel. Kampanjtexten om vinterveckan är satt. Ordet tamagotchi (varumärke) är borttaget ur de polska nyckelorden.
+- 2026-12-23 Ikontestet fortsätter orört. App Store-bilderna och ikonerna byts när 1.3 går ut, så siffrorna före och efter går inte att jämföra rakt av.

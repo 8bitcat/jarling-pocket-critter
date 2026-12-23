@@ -45,7 +45,7 @@ Zakupy opcjonalne: Słoik blasku, Drugie jajo, Latarnia form i Słoik startowy.
 
 **Keywords**
 ```
-jajo,słodki,opieka,ewolucja,formy,piksel,świetlik,codzienny,słoik,czapki,bańki,zima,tamagotchi
+jajo,słodki,opieka,ewolucja,formy,piksel,świetlik,codzienny,słoik,czapki,bańki,zima,stworek
 ```
 
 **What's New**
