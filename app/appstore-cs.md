@@ -50,11 +50,11 @@ vejce,roztomilý,péče,podoby,pixel,světluška,denní,sklenice,sbírat,čepice
 
 **What's New**
 ```
-Novinky ve verzi 1.2:
-- Hlaď a lechtej svého Jarlinga: podrž prst pro hlazení, přejížděj sem a tam pro lechtání
-- Kniha vzpomínek uchová den vylíhnutí, podoby, oblíbené jídlo a přátele každého Jarlinga
-- Vyfoť svého Jarlinga v rámečku a sdílej fotku
-- Sněhohop: vzácná zimní podoba, jen z vajíčka vylíhnutého 19. 12.–6. 1.
-- Zima v pokoji, ohňostroj na Nový rok, mašle na Valentýna a hledání vajíček o Velikonocích
-- Větší Jarling, jasnější cíle a lepší hra s bublinami
+Novinky ve verzi 1.3:
+- Vše je překreslené: všichni Jarlingové, sklenice, pokoj, nábytek, čepice i ikony
+- Nová hra s dvojicemi: najdi dva stejné obrázky, bez spěchu
+- Úrovně nábytku: vylepšuj své věci a získej lístky, zlaté okraje a jiskry
+- Tři nové motivy sklenice: moře, kapradí a bobule
+- Nové malé cíle každé ráno, v poledne a večer
+- Tvoje série se teď pozastaví, místo aby začala znovu
 ```

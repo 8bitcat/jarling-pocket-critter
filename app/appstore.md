@@ -53,13 +53,13 @@ Frivilliga köp: Glimmerburk, Andra ägget, Formlyktan och Startburken.
 
 **What's New**
 ```
-Nytt i 1.2:
-- Klappa och kittla din Jarling: håll fingret för att klappa, dra fram och tillbaka för att kittla
-- Minnesboken sparar varje Jarlings kläckningsdag, former, favoritmat och vänner
-- Ta ett foto av din Jarling i en ram och dela det
-- Snöhopp: en sällsynt vinterform, bara ur ett ägg som kläcks 19 dec–6 jan
-- Vinter i rummet, fyrverkeri på nyår, rosett på alla hjärtans dag och äggjakt i påsk
-- En större Jarling, tydligare mål och en bättre bubbellek
+Nytt i 1.3:
+- Allt är omritat: alla Jarlingar, burkarna, rummet, möblerna, hattarna och ikonerna
+- Ny lek, Para ihop: hitta två likadana i lugn takt
+- Möbelnivåer: höj dina saker och få blad, guldkanter och gnistor
+- Tre nya burkteman: Havsglas, Ormbunksglas och Bärglas
+- Nya små mål varje morgon, mitt på dagen och på kvällen
+- Sviten pausar i stället för att börja om
 ```
 
 **Support URL**

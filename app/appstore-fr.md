@@ -50,11 +50,11 @@ Achats facultatifs : le Bocal d’éclats, le Deuxième œuf, la Lanterne des fo
 
 **What's New**
 ```
-Nouveautés de la 1.2 :
-- Caresse et chatouille ton Jarling : maintiens pour caresser, glisse d’un côté à l’autre pour chatouiller
-- Le Livre des souvenirs garde le jour d’éclosion, les formes, le plat préféré et les amis de chaque Jarling
-- Prends ton Jarling en photo dans un cadre et partage-la
-- Sautneige : une forme d’hiver rare, seulement d’un œuf éclos du 19 déc. au 6 janv.
-- L’hiver dans la pièce, un feu d’artifice au Nouvel An, un nœud à la Saint-Valentin et une chasse aux œufs à Pâques
-- Un Jarling plus grand, des objectifs plus clairs et un meilleur jeu de bulles
+Nouveautés de la 1.3 :
+- Tout est redessiné : les Jarlings, les bocaux, la chambre, les meubles, les chapeaux et les icônes
+- Nouveau jeu Paires : trouve deux images pareilles, à ton rythme
+- Niveaux des meubles : améliore tes objets et gagne des feuilles, des bords dorés et des étincelles
+- Trois nouveaux bocaux : mer, fougère et baies
+- De nouveaux petits objectifs chaque matin, midi et soir
+- Ta série se met en pause au lieu de repartir de zéro
 ```

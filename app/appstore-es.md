@@ -50,11 +50,11 @@ huevo,eclosionar,tierno,cuidar,formas,pixel,luciérnaga,diario,tarro,sombreros,b
 
 **What's New**
 ```
-Novedades de la 1.2:
-- Acaricia y hazle cosquillas a tu Jarling: mantén pulsado para acariciar y desliza de lado a lado para hacer cosquillas
-- El Libro de recuerdos guarda el día en que nació cada Jarling, sus formas, su comida favorita y sus amigos
-- Hazle una foto a tu Jarling en un marco y compártela
-- Saltinieve: una forma rara de invierno, solo de un huevo que eclosione del 19 dic. al 6 ene.
-- Invierno en la habitación, fuegos artificiales en Año Nuevo, un lazo en San Valentín y búsqueda de huevos en Pascua
-- Un Jarling más grande, metas más claras y un mejor juego de burbujas
+Novedades de la 1.3:
+- Todo está redibujado: los Jarlings, los tarros, la habitación, los muebles, los sombreros y los iconos
+- Nuevo juego de parejas: encuentra dos iguales, sin prisa
+- Niveles de muebles: mejora tus cosas y consigue hojas, bordes dorados y destellos
+- Tres nuevos temas de tarro: mar, helecho y bayas
+- Nuevos objetivos pequeños cada mañana, mediodía y noche
+- Tu racha ahora se pausa en vez de empezar de cero
 ```

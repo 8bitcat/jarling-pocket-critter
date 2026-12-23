@@ -50,11 +50,11 @@ pet virtual,ovo,fofo,cuidar,formas,pixel,vaga-lume,diário,pote,colecionar,chap�
 
 **What's New**
 ```
-Novidades da 1.2:
-- Faça carinho e cócegas no seu Jarling: segure para fazer carinho, deslize de um lado para o outro para fazer cócegas
-- O Livro de memórias guarda o dia em que cada Jarling chocou, as formas, a comida favorita e os amigos
-- Tire uma foto do seu Jarling numa moldura e compartilhe
-- Puloneve: uma forma rara de inverno, só de um ovo chocado entre 19 dez e 6 jan
-- Inverno no quarto, fogos no Ano Novo, um laço no Dia dos Namorados e caça aos ovos na Páscoa
-- Um Jarling maior, metas mais claras e um jogo de bolhas melhor
+Novidades da 1.3:
+- Tudo foi redesenhado: os Jarlings, os potes, o quarto, os móveis, os chapéus e os ícones
+- Novo jogo de pares: encontre dois iguais, sem pressa
+- Níveis dos móveis: melhore suas coisas e ganhe folhas, bordas douradas e brilhos
+- Três novos temas de pote: mar, samambaia e frutas
+- Novas metas pequenas toda manhã, ao meio-dia e à noite
+- Sua sequência agora pausa em vez de recomeçar
 ```

@@ -50,11 +50,11 @@ jajo,słodki,opieka,ewolucja,formy,piksel,świetlik,codzienny,słoik,czapki,bań
 
 **What's New**
 ```
-Nowości w 1.2:
-- Głaszcz i łaskocz swojego Jarlinga: przytrzymaj, by głaskać, przesuwaj tam i z powrotem, by łaskotać
-- Księga wspomnień zapisuje dzień wyklucia, formy, ulubione jedzenie i przyjaciół każdego Jarlinga
-- Zrób zdjęcie Jarlinga w ramce i udostępnij je
-- Śnieżskok: rzadka zimowa forma, tylko z jajka wyklutego od 19 gru do 6 sty
-- Zima w pokoju, fajerwerki w Nowy Rok, kokarda w Walentynki i szukanie jajek na Wielkanoc
-- Większy Jarling, jaśniejsze cele i lepsza gra w bańki
+Nowości w 1.3:
+- Wszystko narysowane od nowa: Jarlingi, słoiki, pokój, meble, czapki i ikony
+- Nowa gra w pary: znajdź dwa takie same obrazki, bez pośpiechu
+- Poziomy mebli: ulepszaj swoje rzeczy i zdobywaj listki, złote brzegi i iskierki
+- Trzy nowe motywy słoika: morze, paproć i jagody
+- Nowe małe cele każdego ranka, w południe i wieczorem
+- Twoja seria teraz się zatrzymuje, zamiast zaczynać od nowa
 ```

@@ -50,11 +50,11 @@ Valgfrie køb: Glimmerkrukke, Det andet æg, Formlygten og Startkrukken.
 
 **What's New**
 ```
-Nyt i 1.2:
-- Ae og kild din Jarling: hold fingeren for at ae, stryg frem og tilbage for at kilde
-- Mindebogen gemmer hver Jarlings klækkedag, former, livret og venner
-- Tag et billede af din Jarling i en ramme og del det
-- Snehop: en sjælden vinterform, kun fra et æg, der klækkes 19. dec.–6. jan.
-- Vinter i stuen, fyrværkeri nytårsaften, en sløjfe på valentinsdag og æggejagt i påsken
-- En større Jarling, tydeligere mål og et bedre boblespil
+Nyt i 1.3:
+- Alt er tegnet om: alle Jarlingerne, krukkerne, værelset, møblerne, hattene og ikonerne
+- Ny leg med par: find to ens i dit eget tempo
+- Møbelniveauer: opgrader dine ting og få blade, guldkanter og glimt
+- Tre nye krukketemaer: hav, bregne og bær
+- Nye små mål hver morgen, midt på dagen og om aftenen
+- Din stribe holder nu pause i stedet for at begynde forfra
 ```

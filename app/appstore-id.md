@@ -50,11 +50,11 @@ telur,berevolusi,wujud,piksel,kunang-kunang,harian,toples,koleksi,topi,gelembung
 
 **What's New**
 ```
-Baru di 1.2:
-- Elus dan gelitik Jarling-mu: tahan untuk mengelus, geser bolak-balik untuk menggelitik
-- Buku kenangan menyimpan hari menetas, bentuk, makanan favorit, dan teman setiap Jarling
-- Foto Jarling-mu dalam bingkai lalu bagikan
-- Lonci Salju: bentuk musim dingin yang langka, hanya dari telur yang menetas 19 Des–6 Jan
-- Musim dingin di kamar, kembang api Tahun Baru, pita di Hari Valentine, dan berburu telur Paskah
-- Jarling yang lebih besar, target yang lebih jelas, dan permainan gelembung yang lebih seru
+Baru di 1.3:
+- Semuanya digambar ulang: semua Jarling, toples, kamar, perabot, topi, dan ikon
+- Permainan baru mencari pasangan: temukan dua yang sama dengan santai
+- Level perabot: tingkatkan barangmu untuk mendapat daun, tepi emas, dan kilauan
+- Tiga tema toples baru: laut, pakis, dan beri
+- Target kecil baru setiap pagi, siang, dan malam
+- Rentetanmu kini dijeda, bukan mulai dari awal
 ```

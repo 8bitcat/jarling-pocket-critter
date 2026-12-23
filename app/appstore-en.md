@@ -54,13 +54,13 @@ egg,raise,forms,pixel,firefly,cozy,jar,critter,daily,collect,kawaii,hats,dress u
 
 **What's New**
 ```
-New in 1.2:
-- Pet and tickle your Jarling: hold to pet, swipe back and forth to tickle
-- The Memory Book keeps each Jarling's hatch day, forms, favourite food and friends
-- Take a photo of your Jarling in a frame and share it
-- Snowhop: a rare winter form, only from an egg hatched 19 Dec–6 Jan
-- Winter in the room, fireworks at New Year, a bow on Valentine's Day and an Easter egg hunt
-- A bigger Jarling, clearer goals and a better bubble game
+New in 1.3:
+- Everything is redrawn: every Jarling, the jars, the room, furniture, hats and icons
+- New game Pairs: find two of the same, take your time
+- Furniture levels: raise the things you own for leaves, gold edges and sparkles
+- Three new jar themes: Sea Glass, Fern Glass and Berry Glass
+- New little goals every morning, midday and evening
+- Your streak now pauses instead of starting over
 ```
 
 **Support URL**

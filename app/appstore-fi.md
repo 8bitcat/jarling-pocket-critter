@@ -50,11 +50,11 @@ muna,söpö,hoitaa,muodot,pikseli,tulikärpänen,päivittäin,purkki,kerätä,ha
 
 **What's New**
 ```
-Uutta versiossa 1.2:
-- Silitä ja kutita Jarlingiasi: silitä painamalla pitkään, kutita pyyhkäisemällä edestakaisin
-- Muistokirja tallentaa jokaisen Jarlingin kuoriutumispäivän, muodot, lempiruoan ja ystävät
-- Ota Jarlingistasi kuva kehyksessä ja jaa se
-- Lumihyppy: harvinainen talvimuoto, vain munasta, joka kuoriutuu 19.12.–6.1.
-- Talvi huoneessa, ilotulitus uutenavuotena, rusetti ystävänpäivänä ja munajahti pääsiäisenä
-- Isompi Jarling, selkeämmät tavoitteet ja parempi kuplapeli
+Uutta versiossa 1.3:
+- Kaikki on piirretty uudelleen: Jarlingit, purkit, huone, huonekalut, hatut ja kuvakkeet
+- Uusi parileikki: etsi kaksi samanlaista omaan tahtiin
+- Huonekalujen tasot: paranna tavaroitasi ja saat lehtiä, kultareunoja ja kimallusta
+- Kolme uutta purkkiteemaa: meri, saniainen ja marja
+- Uusia pieniä tavoitteita joka aamu, päivä ja ilta
+- Putkesi pysähtyy nyt tauolle eikä ala alusta
 ```
