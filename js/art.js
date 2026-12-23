@@ -74,7 +74,7 @@ const fcache = new Map();
 export const FURN_K = { matta: 2.6, boll: 2, sten: 2, blomma: 2.1, svampbord: 2, teleskop: 2, svampsang: 1.7, bokhylla: 1.9, tekopp: 1.7, lykta: 1.6, guldlykta: 1.6, gunga: 1.6, stjarnmobil: 1.6 };
 // o: { t, big } – big = burkens skala (FURN_K), annars 1:1 (möbelrutan)
 export function furn(c, id, x, y, o = {}) {
-  const hangs = HANGER.includes(id), sc = o.big ? FURN_K[id] || 1 : 1;
+  const hangs = HANGER.includes(id), sc = o.big ? FURN_K[id] || 1 : o.k || 1;
   let k = fcache.get(id + sc);
   if (!k) { k = ritaMobel(id, sc); fcache.set(id + sc, k); }
   const sw = hangs ? Math.round(Math.sin((o.t || 0) * 1.4) * 1) : 0;
@@ -85,7 +85,7 @@ export function furn(c, id, x, y, o = {}) {
 // en möbel som ikon (butiken): mitten vid (x, y)
 export function furnIcon(c, id, x, y) {
   const hangs = HANGER.includes(id);
-  if (hangs) furn(c, id, x, y - 15, {}); else furn(c, id, x, y + 14, {});
+  if (hangs) furn(c, id, x, y - 19, { k: 1.35 }); else furn(c, id, x, y + 16, { k: id === 'bokhylla' ? 1.25 : 1.35 });
 }
 
 // ---------- vinterveckan i rummet (a7) ----------

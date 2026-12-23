@@ -3,7 +3,7 @@
 //   → app/store/skarmbilder/<språk>/iphone69-N.png (1320×2868) och iphone65-N.png (1242×2688)
 // Varje bild: rubrik överst i spelets eget typsnitt, en riktig skärmbild ur spelet (aldrig startbilden, APPLE-FEL B 2.3.3)
 // i en ram, och en stor Jarling som sitter på ramen. Allt i heltalsskala utan utjämning: en bildpunkt är lika stor som i
-// spelet (3 skärmpixlar), rubriken är 4× och Jarlingen 3× spelets storlek.
+// spelet (3 skärmpixlar), rubriken är 4× och Jarlingen 2× burkens storlek.
 // Bilderna: 1 burken, 2 kläckningen, 3 förvandlingen, 4 formboken, 5 hattarna, 6 bubbelleken, 7 besöket hos en vän.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'nb', 'da', 'fi', 
 const SPRAK = process.argv[2] ? process.argv[2].split(',') : ALLA;
 // vp = spelets skärm (dpr 2), P = skärmpixlar per bildpunkt (= spelets V.S), W×H = App Stores mått
 const ENHET = { iphone69: { vp: [400, 870], P: 3, W: 1320, H: 2868 }, iphone65: { vp: [376, 814], P: 3, W: 1242, H: 2688 } };
-const ENHETER = process.argv[3] ? [process.argv[3]] : Object.keys(ENHET);
+const ENHETER = [process.argv[3] || 'iphone69'];
 
 // rubrikerna (Fireflies/Bubbles/hattarna med spelets egna ord)
 const RUB = {
@@ -86,7 +86,7 @@ async function rakor(E, lang) {
     const S = St.S, J = St.jar();
     J8.hatch(J);
     const h = new Date().getHours(); St.spola(((14 - h) + 24) % 24);
-    Object.assign(J, { form: 'rosenglans', stage: 4, namn: 'Lumi', mat: 96, lek: 94, ren: 97, tema: 'barnsten', hatt: 'rosett', place: { hang: 'stjarnmobil', sang: 'svampsang', golvH: 'teleskop', golvV: 'blomma', golvM: 'matta', bak: 'bokhylla' } });
+    J.t = St.now(); Object.assign(J, { form: 'rosenglans', stage: 4, namn: 'Lumi', mat: 96, lek: 94, ren: 97, tema: 'barnsten', hatt: 'rosett', place: { hang: 'stjarnmobil', sang: 'svampsang', golvH: 'teleskop', golvV: 'blomma', golvM: 'matta', bak: 'bokhylla' } });
     for (const f of ['matta', 'boll', 'lykta', 'blomma', 'svampsang', 'bokhylla', 'stjarnmobil', 'teleskop']) S.furn[f] = 1;
     S.themes.barnsten = 1; S.themes.frost = 1;
     S.hattar = { rosett: 1, krona: 1, blomkrans: 1 };
@@ -151,16 +151,16 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
       rader.forEach((ln, i) => F.text(c, ln, w / 2, ty + i * lh, { scale: sc, color: Gx.PAL.ink0, align: 'c', shadow: '#fff8ec' }));
       const textSlut = ty + rader.length * lh;
       // den stora Jarlingen (3×) sitter på ramens överkant till höger
-      const J = document.createElement('canvas'); J.width = 60; J.height = 60;
+      const J = document.createElement('canvas'); J.width = 110; J.height = 100;
       const jc = J.getContext('2d'); jc.imageSmoothingEnabled = false;
-      A.creature(jc, stor[0], 30, 54, { pose: stor[1], t: stor[1] === 'glad' ? 0.05 : 0, hatt: stor[2] || undefined, noShadow: true, noGlow: false });
-      const K = 3, jx = fx + Math.ceil(sw) - 30 * K - 6, jy = fy - 4 - 54 * K;
-      c.drawImage(J, jx, jy, 60 * K, 60 * K);
+      A.creature(jc, stor[0], 55, 94, { pose: stor[1], t: stor[1] === 'glad' ? 0.05 : 0, hatt: stor[2] || undefined, noShadow: true, noGlow: false, big: true });
+      const K = 2, jx = Math.min(w - 104 * K, fx + Math.ceil(sw) - 55 * K - 60), jy = fy - 4 - 94 * K;
+      c.drawImage(J, jx, jy, 110 * K, 100 * K);
       const ut = document.createElement('canvas'); ut.width = W; ut.height = H;
       const u = ut.getContext('2d'); u.imageSmoothingEnabled = false;
       u.drawImage(L, 0, 0, W, H);
       u.drawImage(im, fx * P, fy * P);
-      return { png: ut.toDataURL('image/png').split(',')[1], textSlut, jTopp: jy + 54 * K - 30 * K, okand: !F.known(rub) };
+      return { png: ut.toDataURL('image/png').split(',')[1], textSlut, jTopp: jy + 94 * K - 50 * K, okand: !F.known(rub) };
     }, [E, raka[i], RUB[lang][i], STOR[i], BG[i]]);
     if (png.okand) fel.push(`${lang} ${i + 1}: tecken som typsnittet saknar i «${RUB[lang][i]}»`);
     fs.writeFileSync(path.join(mapp, `${enh}-${i + 1}.png`), Buffer.from(png.png, 'base64'));

@@ -11,7 +11,7 @@ const UT = path.join(ROOT, 'app', 'store', 'event', 'vinterveckan');
 fs.mkdirSync(UT, { recursive: true });
 const PORT = 9700 + Math.floor(Math.random() * 200);
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage({ viewport: { width: 400, height: 400 } });
 await pg.route('**/*8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=en&dag=2026-12-20`);

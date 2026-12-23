@@ -4,7 +4,7 @@
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const P = 9000 + Math.floor(Math.random() * 900); await startServer(P);
-const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 393, height: 852 } });
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); const pg = await br.newPage({ viewport: { width: 393, height: 852 } });
 const errs = []; pg.on('pageerror', (e) => errs.push(e.message));
 await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"kod":"482915","vanner":[]}' }));
 let fel = 0; const kolla = (ok, msg) => { console.log((ok ? '✓ ' : '✗ ') + msg); if (!ok) fel++; };

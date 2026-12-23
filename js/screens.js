@@ -471,7 +471,7 @@ M.vaxt = (c) => {
   const adult = isAdult(J);
   creature(c, J.form, r.x + 30, r.y + 58, { t: G.t });
   para(c, adult ? (newEggReady(J) ? L(['{0} is all grown up. A new egg glows in the jar: start it from the Form book.', '{0} är fullvuxen. Ett nytt ägg lyser i burken: väck det från Formboken.'], J.namn) : Lp(growLeft(J), ['{0} is all grown up. After {1} more care day a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdag till börjar ett nytt ägg lysa.'], ['{0} is all grown up. After {1} more care days a new egg starts to glow.', '{0} är fullvuxen. Efter {1} omsorgsdagar till börjar ett nytt ägg lysa.'], J.namn, growLeft(J)))
-    : Lp(growLeft(J), ['{0} care day left until {1} transforms.', '{0} omsorgsdag kvar tills {1} förvandlas.'], ['{0} care days left until {1} transforms.', '{0} omsorgsdagar kvar tills {1} förvandlas.'], growLeft(J), J.namn), r.x + 62, r.y + 4, r.w - 64, { color: PAL.ink1 });
+    : Lp(growLeft(J), ['{0} care day left until {1} transforms.', '{0} omsorgsdag kvar tills {1} förvandlas.'], ['{0} care days left until {1} transforms.', '{0} omsorgsdagar kvar tills {1} förvandlas.'], growLeft(J), J.namn), r.x + 66, r.y + 4, r.w - 68, { color: PAL.ink1 });
   para(c, L(['A care day is a day with two kinds of care: feed, play, clean, sleep or visit. Which form it becomes depends on how you care for it.', 'En omsorgsdag är en dag med två sorters omsorg: mata, leka, städa, sova eller hälsa på. Vilken form den blir beror på hur du sköter den.']), r.x + 2, r.y + 74, r.w - 4, { color: PAL.ink3 });
 };
 
@@ -750,7 +750,7 @@ function malLista(c, r, top) {
     text(c, fit(m.t1 && m.n === 1 ? L(m.t1, m.n) : Lp(m.n, m.t1 || m.t, m.t, m.n), r.w - 92), r.x + 22, yy + 5, { color: took ? PAL.st3 : PAL.ink1 });
     text(c, `${v}/${m.n}`, r.x + 22, yy + 15, { color: took ? PAL.st3 : PAL.ink3 });
     if (ready) button(c, r.x + r.w - 62, yy + 1, 56, 25, `+${m.g}`, () => { S.mal[m.id] = 1; S.glimmer += m.g; persist(); play('gava'); G.st8('mal_' + m.id); say1(L(['Goal reached! +{0} glimmer', 'Målet nått! +{0} glimmer'], m.g)); }, { kind: 'green', icon: 'glimmer', noDeco: true });
-    else if (!took) { icon(c, 'glimmer', r.x + r.w - 50, yy + 5, { alpha: 0.6 }); text(c, `+${m.g}`, r.x + r.w - 34, yy + 9, { color: PAL.st4 }); }
+    else if (!took) { icon(c, 'glimmer', r.x + r.w - 50, yy + 5, { alpha: 0.6 }); text(c, `+${m.g}`, r.x + r.w - 32, yy + 9, { color: PAL.st4 }); }
   });
   endScroll(c);
 }
@@ -850,7 +850,7 @@ M.shop = (c, d) => {
     if (mark) { rect(c, r.x - 1, y - 1, r.w, 1, '#ff9ec4'); rect(c, r.x - 1, y + h, r.w, 1, '#ff9ec4'); }
     if (k === 'andraagget') egg(c, r.x + 18, y + 40, { t: G.t, fam: 's' });
     else if (k === 'startpaket') { icon(c, 'gift', r.x + 7, y + 6, { stor: true }); icon(c, 'glimmer', r.x + 12, y + 30); }
-    else if (k === 'helaburken') { egg(c, r.x + 14, y + 50, { t: G.t, fam: 's' }); icon(c, 'lantern', r.x + 14, y + 8); icon(c, 'glimmer', r.x + 4, y + 26); }
+    else if (k === 'helaburken') { egg(c, r.x + 14, y + 50, { t: G.t, fam: 's' }); icon(c, 'lantern', r.x + 14, y + 8); icon(c, 'glimmer', r.x + 7, y + 64, { stor: true }); }
     else icon(c, PRODUCTS[k].icon, r.x + 7, y + 12, { stor: true });
     if (PRODUCTS[k].best && !own) { const bt = L(['Best value', 'Bäst värde']), bw = textW(bt) + 8; rect(c, r.x + r.w - bw - 6, y + 3, bw, 11, selout('#e070a0')); rect(c, r.x + r.w - bw - 5, y + 4, bw - 2, 9, '#ff9ec4'); text(c, bt, r.x + r.w - bw - 2, y + 5, { color: PAL.ink0 }); }
     if (k === 'startpaket' && !own) { const left = startLeft(); if (left > 0) text(c, L(['{0} h left', '{0} h kvar'], left), r.x + r.w - 8, y + 6, { align: 'r', color: PAL.red1 }); }
@@ -874,7 +874,7 @@ M.friends = (c) => {
   if (G.t - fr.t > 20 && !fr.busy) { fr.t = G.t; fr.busy = true; G.tellServer?.(); vanner.lista(today()).then((l) => { fr.list = l?.vanner || vanner.cachad?.()?.vanner || fr.list || []; fr.busy = false; }).catch(() => { fr.busy = false; }); G.hamtaPresenter?.(); }
   const kod = vanner.kod();
   let y = r.y;
-  panel(c, r.x, y, r.w, 54, 'dark', false);
+  panel(c, r.x, y, r.w, 54, 'hud', false);
   text(c, L(['Your friend code', 'Din vänkod']), r.x + 8, y + 5, { color: PAL.st1 });
   text(c, kod ? kod.slice(0, 3) + ' ' + kod.slice(3) : '· · ·', r.x + 8, y + 17, { scale: 2, color: PAL.gold1 });
   text(c, nick(), r.x + 8, y + 40, { color: PAL.cream0 });
@@ -1008,8 +1008,9 @@ function toggle(c, x, y, w, label, on, fn, ic) {
   text(c, label, x + 20, y + 6, { color: PAL.ink1 });
   const bx = x + w - 30;
   hit(x, y - 3, w, 26, fn);
-  rect(c, bx, y + 4, 30, 13, PAL.ink0); rect(c, bx + 1, y + 5, 28, 11, on ? PAL.grn1 : PAL.st2);
-  rect(c, bx + (on ? 17 : 1), y + 5, 12, 11, PAL.ink0); rect(c, bx + (on ? 18 : 2), y + 6, 10, 9, PAL.cream0);
+  const yta = on ? PAL.grn1 : PAL.st2, k = selout(on ? PAL.grn3 : PAL.st3), kx = bx + (on ? 16 : 0);
+  rect(c, bx + 1, y + 3, 28, 14, k); rect(c, bx, y + 4, 30, 12, k); rect(c, bx + 1, y + 4, 28, 12, yta); rect(c, bx + 1, y + 4, 28, 2, on ? PAL.grn3 : PAL.st3);
+  rect(c, kx + 1, y + 2, 12, 16, selout(PAL.cream4)); rect(c, kx, y + 3, 14, 14, selout(PAL.cream4)); rect(c, kx + 1, y + 3, 12, 14, PAL.cream); rect(c, kx + 1, y + 3, 12, 1, PAL.cream0); rect(c, kx + 1, y + 3, 1, 13, PAL.cream0); rect(c, kx + 1, y + 15, 12, 2, PAL.cream3);
 }
 M.settings = (c) => {
   const foto = !isEgg() && kanFota(), r = modal(c, 232, foto ? 430 : 400, L(['Settings', 'Inställningar']), G.close);
@@ -1154,8 +1155,8 @@ M.more = (c) => {
 // spelets egen ruta före Apples fråga om notiser (efter första matningen)
 M.notis = (c) => {
   const J = jar(), r = modal(c, 220, 206, L(['Sleeps and wakes in real time', 'Sover och vaknar i riktig tid']), null);
-  creature(c, J.form, r.x + 18, r.y + 44, { t: G.t, pose: 'glad' });
-  para(c, L(['{0} wakes up every morning with a new wish, and friends can leave presents. Shall I tell you when?', '{0} vaknar varje morgon med ett nytt önskemål, och vänner kan lämna presenter. Ska jag säga till när?'], J.namn), r.x + 38, r.y + 2, r.w - 40, { color: PAL.ink1 });
+  creature(c, J.form, r.x + 30, r.y + 56, { t: G.t, pose: 'glad' });
+  para(c, L(['{0} wakes up every morning with a new wish, and friends can leave presents. Shall I tell you when?', '{0} vaknar varje morgon med ett nytt önskemål, och vänner kan lämna presenter. Ska jag säga till när?'], J.namn), r.x + 66, r.y + 2, r.w - 68, { color: PAL.ink1 });
   para(c, L(['At most two reminders a day. Turn them off in the settings.', 'Högst två påminnelser om dagen. Stäng av i inställningarna.']), r.x + 2, r.y + 88, r.w - 4, { color: PAL.ink3, align: 'c' });
   button(c, r.x, r.y + r.h - 60, r.w, 27, L(['Yes, remind me', 'Ja, påminn mig']), () => { G.close(); askOnce(); }, { kind: 'red', icon: 'bell' });
   button(c, r.x + 30, r.y + r.h - 29, r.w - 60, 27, L(['Not now', 'Inte nu']), () => { declineAsk(); G.close(); }, { kind: 'cream' });

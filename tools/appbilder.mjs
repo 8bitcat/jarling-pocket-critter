@@ -19,7 +19,7 @@ const VANNER = { ok: true, kod: '482915', vanner: [
 ] };
 const PORT = 9300 + Math.floor(Math.random() * 300);
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fel = [];
 for (const lang of SPRAK) for (const enh of ENHETER) {
   const E = ENHET[enh];

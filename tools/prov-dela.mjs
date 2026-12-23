@@ -7,7 +7,7 @@ import fs from 'fs';
 const PORT = 9000 + Math.floor(Math.random() * 900);
 const srv = await startServer(PORT);
 fs.mkdirSync('shots', { recursive: true });
-const b = await chromium.launch();
+const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const fel = [], ok = [];
 const kolla = (v, t) => { (v ? ok : fel).push(t); console.log(v ? '✓' : '✗', t); };
 async function sida(online) {

@@ -59,7 +59,7 @@ function nearest(hex) {
   for (const c of BUB) { const b = p(c), d = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (d < bd) { bd = d; best = c; } }
   return best;
 }
-const box = () => ({ x: V.cx + 10, y: V.top + 54, w: V.cw - 20, h: V.H - V.top - V.bot - 120 });
+const box = () => ({ x: V.cx + 10, y: V.top + 64, w: V.cw - 20, h: V.H - V.top - V.bot - 130 });
 const catchAt = (x, y, g) => { R.pops.push({ x, y, t: 0, g }); R.glad = 0.6; R.jx = x; R.jt = R.t; };
 
 export function initLekInput(cv) {

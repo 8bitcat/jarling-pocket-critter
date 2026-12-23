@@ -62,7 +62,7 @@ const GRUPPER = [
     await satt(pg, { stad: { spots: [{ k: 0, u: 0.2, v: 0.3 }, { k: 1, u: 0.7, v: 0.5 }, { k: 2, u: 0.4, v: 0.8 }, { k: 0, u: 0.85, v: 0.2 }] } });
     await bild(pg, 'stada'); await satt(pg, { stad: null });
     await mata(pg, { form: 'daggdrake', place: { hang: 'guldlykta', golvM: 'matta' }, tema: 'stjarnnatt' });
-    await pg.evaluate(() => { window.__jl.jar().sleep = { from: Date.now() }; }); await bild(pg, 'sover');
+    await pg.evaluate(() => { window.__jl.jar().sleep = { from: Date.now() + Number(localStorage.getItem('jarling.prov.off') || 0) }; }); await bild(pg, 'sover');
     await pg.close();
   },
   async () => {
