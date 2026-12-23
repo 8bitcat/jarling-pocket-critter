@@ -8,6 +8,11 @@
   22 dec 19:54 (Apples tid). Läget: `node app/tools/asc-ppo.mjs koll`.
   **App Store-bilderna och båda ikonerna byts med 1.3 (inskickad 23 dec).** Siffrorna före och efter att 1.3 går ut går inte att jämföra rakt av.
 
+## Väntar
+- **På Apple:** granskningen av 1.3. Kontrollerat 23 dec efter att byggjobbet job-000524 blev klart: inget mer att göra i kön.
+- Blir 1.3 godkänd: inget att göra, den går ut själv. Blir den avvisad: läs skälet, rätta och skicka in igen.
+- job-000120 (nytt ljud på grafikkortet) är pausat sedan tidigare och behövs inte för 1.3.
+
 ## Så är grafiken byggd
 - `js/rit.js` penseln och ramperna, `js/varelse.js` och `js/mobler.js` motiven, `js/burk.js` burken, `js/rum.js` rummet och lekarnas bakgrunder.
   `js/art.js` samlar allt. Allt rastreras i rätt storlek direkt. Förstora aldrig en färdig bild.
