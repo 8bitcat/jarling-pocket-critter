@@ -127,12 +127,12 @@ export function sky(c, x, y, w, h, cols) {
 }
 
 // ---------- ikonerna ----------
-// en ikon ur js/sprites.js: 16×16 bildpunkter, eller 22×22 med o.stor. o.alpha = genomskinlighet
+// en ikon ur js/sprites.js: 16×16 bildpunkter, 22×22 med o.stor eller 12×12 med o.liten. o.alpha = genomskinlighet
 export function icon(c, name, x, y, o = {}) {
   if (!IKONER[name]) return;
-  const nyckel = 'ikon' + name + (o.stor ? 'S' : '');
+  const nyckel = 'ikon' + name + (o.stor ? 'S' : o.liten ? 'L' : '');
   let k = stamplar.get(nyckel);
-  if (!k) { k = ikonBild(name, o.stor ? 1.375 : 1); stamplar.set(nyckel, k); }
+  if (!k) { k = ikonBild(name, o.stor ? 1.375 : o.liten ? 0.75 : 1); stamplar.set(nyckel, k); }
   if (o.alpha == null) { c.drawImage(k, Math.round(x), Math.round(y)); return; }
   const a = c.globalAlpha; c.globalAlpha = a * o.alpha; c.drawImage(k, Math.round(x), Math.round(y)); c.globalAlpha = a;
 }
@@ -142,6 +142,7 @@ export function icon(c, name, x, y, o = {}) {
 const RUTOR = {
   stone: { yta: PAL.tra2, fog: PAL.tra3, kant: PAL.ink0, ljus: PAL.tra1, skugg: PAL.tra3, brador: true },
   dark: { yta: PAL.tra3, fog: PAL.tra4, kant: PAL.ink0, ljus: PAL.tra2, skugg: PAL.tra4, brador: true },
+  hud: { yta: PAL.tra2, fog: mix(PAL.tra2, PAL.tra3, 0.4), kant: PAL.ink0, ljus: mix(PAL.tra2, PAL.tra1, 0.3), skugg: PAL.tra3, brador: true, lugn: true },
   brass: { yta: PAL.gold2, kant: selout(PAL.gold3), ljus: PAL.gold1, skugg: PAL.gold3, nitar: true },
   cream: { yta: PAL.cream, kant: PAL.tra4, ljus: PAL.cream0, skugg: PAL.cream3, hornlinje: true },
   muted: { yta: '#e6dac0', kant: PAL.st3, ljus: '#f0e4cc', skugg: '#d8c8ac' },
@@ -157,7 +158,7 @@ export function panel(c, x, y, w, h, kind = 'stone', deco = true) {
     for (let rad = 0; 9 * (rad + 1) < h - 3; rad++) {
       const fy = 9 * (rad + 1);
       r(1, fy, w - 2, 1, R.fog); r(2, fy + 1, w - 4, 1, R.ljus);
-      for (let sx = rad % 2 ? 22 : 48; sx < w - 6; sx += 56) { r(sx, fy - 8, 1, 8, R.fog); r(sx + 1, fy - 8, 1, 8, R.ljus); }
+      if (!R.lugn) for (let sx = rad % 2 ? 22 : 48; sx < w - 6; sx += 56) { r(sx, fy - 8, 1, 8, R.fog); r(sx + 1, fy - 8, 1, 8, R.ljus); }
     }
   }
   r(2, 1, w - 4, 1, R.ljus); r(1, 2, 1, h - 4, R.ljus);       // ljus uppe och till vänster

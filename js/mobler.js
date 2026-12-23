@@ -78,3 +78,20 @@ export function ritaFluga(on, w, stor, guld) {
   P.bage(-6.4, -2.4, -7, -6, -9.4, -6.4, 0.8, F.mork[2]); P.bage(-4.6, -2.6, -4, -6.4, -5.6, -7.6, 0.8, F.mork[2]); P.px(-6.8, 0, V); P.px(-5.8, 0, V); P.px(-6.8, 1, '#2a1c1e'); if (stor) for (const x of [-2, 1, 4]) P.streck(x, 4, x - 0.6, 6, 0.7, F.mork[2]);
   return P.kontur().canvas();
 }
+// en såpbubbla (bubbelleken och lekvalets kort): ringen i färgen, ljust innandöme och två reflexer
+const bubb = new Map();
+export function bubbla(r, col) {
+  let k = bubb.get(r + col);
+  if (!k) {
+    const P = new Rit(2 * r + 5, 2 * r + 5, 1, r + 2.5, r + 2.5), M = mix(col, '#2c2650', 0.4);
+    P.fyll(-r - 1, -r - 1, r + 1, r + 1, (x, y) => x * x + y * y <= (r + 0.8) ** 2, (x, y) => {
+      const d = Math.hypot(x, y), s = -x * 0.6 - y * 0.8;
+      if (d > r - 0.3) return M;
+      if (d > r - 2.4) return s > r * 0.5 ? mix(col, V, 0.7) : s < -r * 0.6 ? mix(col, M, 0.35) : col;
+      return s < -r * 0.45 ? mix(col, V, 0.3) : mix(col, V, 0.6);
+    });
+    P.fyll(-r, -r, 0, 0, (x, y) => (x + r * 0.42) ** 2 + (y + r * 0.45) ** 2 <= (r * 0.26) ** 2, V); P.px(r * 0.42, r * 0.4, V); P.px(r * 0.3, r * 0.55, V);
+    k = P.canvas(); bubb.set(r + col, k);
+  }
+  return k;
+}
