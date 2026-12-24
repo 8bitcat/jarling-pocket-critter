@@ -118,7 +118,7 @@ export const furnOf = (id) => FURN.find((f) => f.id === id);
 // möbelnivåerna 1–20 (balansrundan 23 dec): små steg med glimmer på möbler man redan har. Nivå 4, 7 och 10 ger nytt utseende, 11–20 är för den som vill samla vidare
 // (art.js: blad och blommor, guldkant, gnistor), och varje nivå på en möbel i burken gör att glädjen håller längre.
 export const LV_MAX = 20;
-export const lvCost = (f, n) => 5 * Math.round((20 + 0.12 * (f.cost || 200)) * (1 + 0.5 * (n - 2)) / 5);   // priset för att nå nivå n
+export const lvCost = (f, n) => 5 * Math.round((20 + 0.12 * (f.cost || 200)) * (1 + 0.45 * (n - 2)) / 5);   // priset för att nå nivå n
 export const lvStil = (lv) => (lv >= 10 ? 3 : lv >= 7 ? 2 : lv >= 4 ? 1 : 0);
 
 // ---------- små mål i lekarna: ett per lek, nya varje morgon, mitt på dagen och på kvällen. Missade mål kostar inget ----------

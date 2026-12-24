@@ -151,3 +151,4 @@
 - 2026-12-23 **Självuppdatering 1.3.0 släppt** (`4c900e1`, tagg v1.3.0). version.json och paketet svarar på webben med rätt sha256.
 - 2026-12-23 **1.3 inskickad** med bygge 5 i inskicket `f05aefd7`, WAITING_FOR_REVIEW, AFTER_APPROVAL. Nya ikoner, App Store-bilder (bara 6,9") och What's New på 15 språk. inskickskoll 0 fel. Kampanjtexten om vinterveckan är satt. Ordet tamagotchi (varumärke) är borttaget ur de polska nyckelorden.
 - 2026-12-23 Ikontestet fortsätter orört. App Store-bilderna och ikonerna byts när 1.3 går ut, så siffrorna före och efter går inte att jämföra rakt av.
+- 2026-12-24 **Möbelnivåerna är lite billigare** (`lvCost` i js/data.js, stigningen 0,5 → 0,45 per nivå). Nio av tio köp kommer nu inom 4,9 min (förut 5,1, mål högst 5). Alla priser är lika eller lägre, så den som redan spelar förlorar inget. Balanskravet: «I BALANS: Jarling: Pocket Critter – 13 av 18 mål klaras (mätt 2026-12-24 00:06 UTC)», de fem andra målen passar inte spelet.
